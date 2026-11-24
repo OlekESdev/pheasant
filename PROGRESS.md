@@ -111,6 +111,7 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 
 - Mostek plików: zapis do `.npmrc` jest zablokowany. Ponowny commit z tej samej ścieżki `stagedPath` potrafi wysłać starą treść — przy poprawkach kopiuj plik do NOWEGO katalogu w `/mnt/user-data/outputs/` i po zapisie sprawdź przez `device_stage_files` + `cmp`.
 - Sterowanie komputerem: Eksplorator, Terminal i cmd są tylko w trybie „click” (bez pisania). Nawigacja: Ten komputer → C: → Użytkownicy → olesl → Documents → beat-maker; dwuklik na .bat. Okno programu to `electron.exe` (dostęp „full”); po uruchomieniu kliknąć jego ikonę na pasku zadań.
+- **Windows nie rozróżnia wielkości liter w nazwach plików:** `Glossary.tsx` i `glossary.ts` w jednym folderze zepsuły build u użytkownika (komponent przemianowany na `GlossaryPanel.tsx`). Test `electron/filenames.test.ts` pilnuje tego. Na komputerze użytkownika został plik-zaślepka `src/ui/tutorial/Glossary.tsx` z `@usuniety` (most nie kasuje plików) — test go pomija.
 - Słownik pisowni Chromium wyłączony w `main.ts` (próbował łączyć się z redirector.gvt1.com).
 
 - Testowanie okna w workspace: Electron nie startuje jako root z sandboxem; uruchamiać jako zwykły użytkownik pod `xvfb-run`.
