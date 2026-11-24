@@ -53,3 +53,26 @@ export function createDefaultProject(): ProjectDoc {
     arrangement: { tracks: 8, clips: [{ id: 'clip-1', patternId: 'pat-1', track: 0, start: 0, length: 64 }], lanes: [] },
   };
 }
+
+/** Projekt ćwiczebny do lekcji „Pierwszy bit”: cztery dźwięki, pusty jeden takt, pusta playlista. */
+export function createPracticeProject(): ProjectDoc {
+  const channels: Channel[] = [
+    fromPreset('ch-kick', 'kick-trap-punch', 'Kick', 0),
+    fromPreset('ch-clap', 'clap-trap', 'Clap', 1),
+    fromPreset('ch-hat', 'hat-trap-closed', 'Hi-hat', 2),
+    fromPreset('ch-808', '808-trap-long', '808', 4, 29),
+  ];
+  const empty = () => new Array<number>(MAX_STEPS).fill(0);
+  return {
+    version: 4,
+    name: 'Pierwszy bit',
+    bpm: 140,
+    swing: 0,
+    key: { root: 5, mode: 'minor' },
+    channels,
+    patterns: [{ id: 'pat-1', name: 'Pattern 1', length: 16, steps: Object.fromEntries(channels.map((c) => [c.id, empty()])), notes: Object.fromEntries(channels.map((c) => [c.id, []])) }],
+    activePatternId: 'pat-1',
+    mixer: defaultMixer(),
+    arrangement: { tracks: 8, clips: [], lanes: [] },
+  };
+}

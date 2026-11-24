@@ -1,6 +1,8 @@
 import { DockArea } from './ui/DockArea';
 import { FileDialogs } from './ui/file/FileDialogs';
 import { SettingsDrawer } from './ui/settings/SettingsDrawer';
+import { GlossaryTip } from './ui/tutorial/Glossary';
+import { LessonOffer, TutorialOverlay } from './ui/tutorial/TutorialOverlay';
 import { StatusBar } from './ui/StatusBar';
 import { TopBar } from './ui/TopBar';
 
@@ -14,6 +16,9 @@ export function App() {
       </main>
       <StatusBar />
       <FileDialogs />
+      <TutorialOverlay />
+      <LessonOffer />
+      <GlossaryTip />
     </div>
   );
 }

@@ -2,13 +2,24 @@ import { create } from 'zustand';
 import { saveProjectFile } from '../../project/files';
 import { useProject } from '../../project/store';
 
-export type DialogId = 'open' | 'saveAs' | 'export' | 'palette' | null;
+export type DialogId = 'open' | 'saveAs' | 'export' | 'palette' | 'glossary' | null;
 
-export const useDialogs = create<{ open: DialogId; drawer: boolean; show: (d: DialogId) => void; toggleDrawer: (v?: boolean) => void }>((set) => ({
+export type DrawerTab = 'theme' | 'keys';
+
+export const useDialogs = create<{
+  open: DialogId;
+  drawer: boolean;
+  drawerTab: DrawerTab;
+  show: (d: DialogId) => void;
+  toggleDrawer: (v?: boolean, tab?: DrawerTab) => void;
+  setDrawerTab: (t: DrawerTab) => void;
+}>((set) => ({
   open: null,
   drawer: false,
+  drawerTab: 'theme',
   show: (open) => set({ open }),
-  toggleDrawer: (v) => set((s) => ({ drawer: v ?? !s.drawer })),
+  toggleDrawer: (v, tab) => set((s) => ({ drawer: v ?? !s.drawer, ...(tab ? { drawerTab: tab } : {}) })),
+  setDrawerTab: (drawerTab) => set({ drawerTab }),
 }));
 
 /** Zapisz (Ctrl+S): pod bieżącą nazwą, a jeśli projekt jej nie ma — okno „Zapisz jako”. */

@@ -13,7 +13,10 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - **Etap 5 (playlista, automatyzacja, eksport, pliki projektów): ZBUDOWANY 2026-11-24**, 197 testów. W Electronie: głośność na żywo vs eksport różni się o 0,1 LU (utwór −14,99 vs −15,10; pattern −12,89 vs −12,97). Czeka na test i OK użytkownika.
 - Etap 5 zaakceptowany („dalej”, 2026-11-24).
 - **Etap 6 (motywy i układ): ZBUDOWANY 2026-11-24**, 216 testów. W Electronie: zmiana suwaka/koloru widoczna od razu i zapisana do pliku; ręczna zmiana pliku motywu wczytuje się sama (hot reload). Czeka na test i OK użytkownika.
-- **Następny krok:** etap 7 (samouczek „Pierwszy bit”, słowniczek).
+- Glass przerobiony na styl Liquid Glass (iOS) na prośbę użytkownika (zrzut z iPhone’a): jasne mleczne szkło, blur 30 px + saturate 180%, białe krawędzie (`semantic.glass.*`), pigułki, zielono-złota tapeta z 4 kolorów (`primitive.color.backdrop-1..3/base`). Canvasy czyszczą się co klatkę (`clearRect`), bo półprzezroczyste kolory się nakładały.
+- Użytkownik: „na razie nie sprawdzam… rób kolejny etap” — etap 6 nie był jeszcze testowany przez użytkownika.
+- **Etap 7 (samouczek): ZBUDOWANY 2026-11-24**, 220 testów. W Electronie: propozycja lekcji przy pierwszym starcie, przejście kroków, przerwanie (powrót do projektu użytkownika) i wznowienie od tego samego kroku, dymki słowniczka, słowniczek F1. Czeka na test i OK użytkownika.
+- **Następny krok:** etap 8 (pełna biblioteka ~400 dźwięków, tagi, wyszukiwarka, import CC0 z rejestrem).
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -90,6 +93,13 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Paleta poleceń Ctrl+K (`ui/palette/`): akcje + patterny + własne motywy, wyszukiwanie bez polskich znaków.
 - Przestrzenie robocze: `DockArea` z domyślnymi układami Compose / Arrange (duża playlista) / Mix (duży mixer); układ każdej w localStorage (`beatmaker.layout.<ws>`, wersja 3); ostatnia przestrzeń pamiętana; „Reset widoku” resetuje bieżącą.
 - Panel „Ustawienia” po prawej (nie zasłania programu): zakładki Wygląd (edytor motywu) i Skróty (edytor skrótów).
+
+## Etap 7: co jest zrobione (2026-11-24)
+
+- `src/tutorial/`: `types.ts` (Lesson, LessonStep: target = selektor CSS, title, text, button dla kroków bez zadania, panel/workspace do pokazania, `check(ctx)` na stanie projektu), `checks.ts`, `lessons/firstBeat.ts` (17 kroków: intro → kick → clap → hi-hat → play → 808 → nuty → glide → dodaj synth → akordy → mikser: ścisz hi-hat → reverb melodii → kopia patternu → playlista ≥4 klipy z 2 patternów → tryb Utwór + Play → eksport → gratulacje), `tutorial.ts` (stan w localStorage `sb.tutorial`: step/finished/seen/returnTo; projekt ćwiczebny „Pierwszy bit (ćwiczenie)” z `createPracticeProject()`; start/wznów/od nowa/przerwij; sprawdzanie przy każdej zmianie projektu/eksportu + co 500 ms; „Dobrze! ✓” i przejście po 0,9 s). Test `lesson.test.ts` przechodzi całą lekcję komendami (każdy krok najpierw niespełniony, po akcji spełniony, przedostatni = eksport).
+- UI: `ui/tutorial/TutorialOverlay.tsx` (driver.js: `allowPageInteraction`, przyciski Wstecz/Przerwij/Pomiń/Zaczynamy w stopce okienka, odświeżanie pozycji co 400 ms; obrys aktywnego elementu w CSS), `LessonOffer` (karta przy pierwszym starcie), `HelpMenu` (Pomoc: wznów/od nowa/słowniczek/skróty), `Glossary.tsx` (okno słowniczka + dymek po 650 ms nad elementem, którego tekst to termin; `glossary.ts` dopasowuje też pierwsze/ostatnie słowo, np. „140 BPM”, „808/Bass”).
+- Akcje `lesson` i `glossary` (F1) w palecie i skrótach. Wiersze step sequencera mają `data-channel`.
+- Okna (z-index 10050) i menu są nad nakładką samouczka (10000).
 
 ## Znane problemy / do decyzji
 

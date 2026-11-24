@@ -3,6 +3,7 @@ import { pl } from '../locale/pl';
 import { newProject } from '../project/files';
 import { useProject, type WorkspaceId } from '../project/store';
 import { setActiveTheme } from '../theme/themeStore';
+import { startTutorial } from '../tutorial/tutorial';
 import { saveCommand, useDialogs } from './file/dialogs';
 import { ACTION_IDS, comboIndex, DEFAULT_BINDINGS, mergeBindings, type ActionId, type Bindings } from './keys';
 
@@ -51,6 +52,8 @@ const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }
   themeGraphite: { group: 'theme', keywords: 'motyw graphite ciemny', run: () => setActiveTheme('graphite') },
   themeFlat: { group: 'theme', keywords: 'motyw flat szary płaski', run: () => setActiveTheme('flat') },
   themeGlass: { group: 'theme', keywords: 'motyw glass szkło rozmycie', run: () => setActiveTheme('glass') },
+  lesson: { group: 'help', keywords: 'lekcja samouczek pierwszy bit nauka pomoc', run: () => void startTutorial() },
+  glossary: { group: 'help', keywords: 'słowniczek pojęcia co to znaczy pomoc', run: () => useDialogs.getState().show('glossary') },
 };
 
 export function getActions(): ActionDef[] {

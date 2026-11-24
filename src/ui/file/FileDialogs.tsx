@@ -6,6 +6,7 @@ import { pl } from '../../locale/pl';
 import { openProjectFile, saveProjectAs } from '../../project/files';
 import { useProject } from '../../project/store';
 import { CommandPalette } from '../palette/CommandPalette';
+import { GlossaryDialog } from '../tutorial/Glossary';
 import { useDialogs } from './dialogs';
 
 export function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {
@@ -206,5 +207,6 @@ export function FileDialogs() {
   if (open === 'saveAs') return <SaveAsDialog onClose={close} />;
   if (open === 'export') return <ExportDialog onClose={close} />;
   if (open === 'palette') return <CommandPalette onClose={close} />;
+  if (open === 'glossary') return <GlossaryDialog onClose={close} />;
   return null;
 }

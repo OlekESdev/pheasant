@@ -8,6 +8,7 @@ import { startAutosave } from './project/files';
 import { loadProject, saveProject } from './project/persistence';
 import { useProject } from './project/store';
 import { initThemes } from './theme/themeStore';
+import { installTutorial } from './tutorial/tutorial';
 import { loadHotkeys } from './ui/actions';
 import { installHotkeys } from './ui/hotkeys';
 import { browserStorage } from './ui/layoutStorage';
@@ -30,6 +31,7 @@ installHotkeys();
 void loadHotkeys();
 startEngine();
 startAutosave();
+installTutorial();
 
 const rootEl = document.getElementById('root');
 if (rootEl) {

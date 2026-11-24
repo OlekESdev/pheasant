@@ -4,6 +4,7 @@ import logoMark from './logo-mark.png';
 import { useDialogs } from './file/dialogs';
 import { FileMenu } from './file/FileMenu';
 import { Transport } from './transport/Transport';
+import { HelpMenu } from './tutorial/HelpMenu';
 
 const WORKSPACES: { id: WorkspaceId; label: string; hint: string }[] = [
   { id: 'compose', label: pl.topbar.compose, hint: pl.topbar.composeHint },
@@ -52,6 +53,7 @@ export function TopBar() {
         <button type="button" className="button button--ghost" title={pl.topbar.resetLayoutHint} onClick={requestLayoutReset}>
           {pl.topbar.resetLayout}
         </button>
+        <HelpMenu />
         <button type="button" className={`button${drawer ? ' button--on' : ''}`} aria-pressed={drawer} title={pl.topbar.settingsHint} onClick={() => toggleDrawer()}>
           ⚙ {pl.topbar.settings}
         </button>

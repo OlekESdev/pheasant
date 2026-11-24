@@ -29,6 +29,10 @@ Kliknij dwukrotnie `start.bat`.
 | Skróty i ustawienia | `Dokumenty\Słuchaj Bażancie\Ustawienia` (`skroty.json`, `ustawienia.json`) |
 | Układ paneli | Pamięć programu, osobno dla przestrzeni Compose, Arrange i Mix |
 
+## Samouczek
+
+Przy pierwszym uruchomieniu program proponuje lekcję „Pierwszy bit” (ok. 10 minut: perkusja → 808 → melodia → mikser → układ utworu → eksport). Lekcja działa w osobnym projekcie „Pierwszy bit (ćwiczenie)”, więc Twój bit jest bezpieczny. Przerwiesz ją przyciskiem „Przerwij”, a wznowisz lub zaczniesz od nowa z menu **Pomoc**. Najedź myszą na angielskie słowo (Kick, Swing, Reverb…), żeby zobaczyć jego wyjaśnienie po polsku.
+
 ## Skróty
 
 Większość skrótów zmienisz w Ustawienia → Skróty. Poniżej domyślne.
@@ -39,6 +43,7 @@ Większość skrótów zmienisz w Ustawienia → Skróty. Poniżej domyślne.
 | Ctrl+Z | Cofnij |
 | Ctrl+Y lub Ctrl+Shift+Z | Ponów |
 | Ctrl+K | Paleta poleceń (wpisz, co chcesz zrobić) |
+| F1 | Słowniczek pojęć |
 | Ctrl+1 / 2 / 3 | Przestrzeń Compose / Arrange / Mix |
 | F5 / F6 / F7 / F8 / F9 | Playlista / step sequencer / piano roll / przeglądarka / mixer |
 | Ctrl+L | Przełącz Pattern / Utwór |

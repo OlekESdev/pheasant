@@ -27,6 +27,8 @@ export const ACTION_IDS = [
   'themeGraphite',
   'themeFlat',
   'themeGlass',
+  'lesson',
+  'glossary',
 ] as const;
 export type ActionId = (typeof ACTION_IDS)[number];
 
@@ -56,6 +58,8 @@ export const DEFAULT_BINDINGS: Bindings = {
   themeGraphite: [],
   themeFlat: [],
   themeGlass: [],
+  lesson: [],
+  glossary: ['F1'],
 };
 
 const MODIFIER_CODES = new Set(['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'CapsLock', 'OSLeft', 'OSRight']);

@@ -23,6 +23,7 @@ export const ChannelRow = memo(function ChannelRow({ channel: ch, steps, noteCou
 
   return (
     <div
+      data-channel={ch.id}
       className={`seq__row${selected ? ' is-selected' : ''}${ch.mute ? ' is-muted' : ''}`}
       style={{ ['--ch-color' as string]: `var(--p-color-channel-${ch.color + 1})` }}
     >

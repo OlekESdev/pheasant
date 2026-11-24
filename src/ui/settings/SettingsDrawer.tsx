@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { pl } from '../../locale/pl';
 import { useDialogs } from '../file/dialogs';
 import { HotkeyEditor } from './HotkeyEditor';
@@ -8,7 +7,8 @@ import { ThemeEditor } from './ThemeEditor';
 export function SettingsDrawer() {
   const open = useDialogs((s) => s.drawer);
   const toggle = useDialogs((s) => s.toggleDrawer);
-  const [tab, setTab] = useState<'theme' | 'keys'>('theme');
+  const tab = useDialogs((s) => s.drawerTab);
+  const setTab = useDialogs((s) => s.setDrawerTab);
   if (!open) return null;
   return (
     <aside className="drawer" aria-label={pl.settings.title}>

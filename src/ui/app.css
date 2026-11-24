@@ -2115,3 +2115,196 @@ body {
 canvas {
   text-shadow: none;
 }
+
+/* ---------- Etap 7: samouczek, pomoc, słowniczek ---------- */
+.modal {
+  z-index: 10050;
+}
+
+.menu {
+  z-index: 10060;
+}
+
+.menu--right {
+  right: 0;
+  left: auto;
+}
+
+.drawer {
+  position: relative;
+  z-index: 1;
+}
+
+.driver-popover.sb-tour {
+  min-width: 300px;
+  max-width: 380px;
+  padding: var(--p-space-4);
+  border: var(--p-line-thin) solid var(--c-modal-border);
+  border-radius: var(--c-modal-radius);
+  background: var(--c-modal-bg);
+  color: var(--s-text-primary);
+  font-family: var(--c-app-font-family);
+  box-shadow: var(--c-menu-shadow), var(--s-glass-edge);
+  backdrop-filter: blur(var(--s-blur)) saturate(var(--s-glass-saturate));
+}
+
+.driver-popover.sb-tour .driver-popover-title {
+  color: var(--s-text-primary);
+  font-size: var(--p-font-size-lg);
+  font-weight: var(--p-font-weight-bold);
+  font-family: inherit;
+}
+
+.driver-popover.sb-tour .driver-popover-description {
+  color: var(--s-text-secondary);
+  font-size: var(--p-font-size-md);
+  line-height: 1.45;
+  font-family: inherit;
+}
+
+.driver-popover.sb-tour .driver-popover-footer {
+  align-items: center;
+  gap: var(--p-space-2);
+  margin-top: var(--p-space-3);
+}
+
+.driver-popover.sb-tour .driver-popover-progress-text {
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+}
+
+.driver-popover.sb-tour .driver-popover-navigation-btns {
+  gap: var(--p-space-1);
+}
+
+.driver-popover.sb-tour .button {
+  text-shadow: none;
+  font-family: inherit;
+}
+
+.driver-popover.sb-tour .driver-popover-arrow {
+  border-color: var(--c-modal-bg);
+}
+
+.driver-popover.sb-tour .driver-popover-arrow-side-left,
+.driver-popover.sb-tour .driver-popover-arrow-side-right,
+.driver-popover.sb-tour .driver-popover-arrow-side-top,
+.driver-popover.sb-tour .driver-popover-arrow-side-bottom {
+  border-color: transparent;
+}
+
+.driver-popover.sb-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--c-modal-bg);
+}
+
+.driver-popover.sb-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--c-modal-bg);
+}
+
+.driver-popover.sb-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--c-modal-bg);
+}
+
+.driver-popover.sb-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--c-modal-bg);
+}
+
+.offer {
+  position: fixed;
+  right: 20px;
+  bottom: 40px;
+  z-index: 10040;
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  width: 340px;
+  padding: var(--p-space-4);
+  border: var(--p-line-thin) solid var(--c-modal-border);
+  border-radius: var(--c-modal-radius);
+  background: var(--c-modal-bg);
+  color: var(--s-text-primary);
+  box-shadow: var(--c-menu-shadow), var(--s-glass-edge);
+  backdrop-filter: blur(var(--s-blur)) saturate(var(--s-glass-saturate));
+}
+
+.offer strong {
+  font-size: var(--p-font-size-lg);
+}
+
+.offer p {
+  margin: 0;
+  color: var(--s-text-secondary);
+  font-size: var(--p-font-size-sm);
+  line-height: 1.45;
+}
+
+.offer__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--p-space-2);
+}
+
+.glossary {
+  display: flex;
+  flex-direction: column;
+  max-height: 380px;
+  margin: 0;
+  overflow: auto;
+}
+
+.glossary__row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: var(--p-space-3);
+  padding: var(--p-space-2) 0;
+  border-bottom: var(--p-line-thin) solid var(--s-border-subtle);
+}
+
+.glossary dt {
+  color: var(--s-text-primary);
+  font-weight: var(--p-font-weight-medium);
+}
+
+.glossary dd {
+  margin: 0;
+  color: var(--s-text-secondary);
+  font-size: var(--p-font-size-sm);
+  line-height: 1.4;
+}
+
+.glossary-tip {
+  position: fixed;
+  z-index: 10100;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 290px;
+  padding: var(--p-space-2) var(--p-space-3);
+  border: var(--p-line-thin) solid var(--c-menu-border);
+  border-radius: var(--p-radius-md);
+  background: var(--c-menu-bg);
+  color: var(--s-text-primary);
+  font-size: var(--p-font-size-sm);
+  line-height: 1.4;
+  box-shadow: var(--c-menu-shadow);
+  backdrop-filter: blur(var(--s-blur)) saturate(var(--s-glass-saturate));
+  pointer-events: none;
+  animation: tip-in var(--s-motion-fast) var(--s-motion-easing);
+}
+
+.glossary-tip span {
+  color: var(--s-text-secondary);
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.driver-active .driver-active-element {
+  outline: var(--p-line-thick) solid var(--s-accent-base);
+  outline-offset: 3px;
+  border-radius: var(--p-radius-sm);
+}
