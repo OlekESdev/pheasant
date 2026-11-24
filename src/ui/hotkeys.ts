@@ -1,18 +1,16 @@
 import { useProject } from '../project/store';
-import { saveCommand, useDialogs } from './file/dialogs';
+import { runAction, useHotkeys } from './actions';
+import { useDialogs } from './file/dialogs';
 import { handlePianoKeyDown, handlePianoKeyUp, releaseAllPianoKeys } from './keyboardPiano';
+import { comboFromEvent, hasModifier } from './keys';
 
-// Skróty klawiszowe. W etapie 6 da się je zmienić w ustawieniach.
-export const HOTKEYS = {
-  playStop: 'Space',
-  octaveDown: 'Minus',
-  octaveUp: 'Equal',
-  undo: 'Ctrl+Z',
-  redo: ['Ctrl+Y', 'Ctrl+Shift+Z'],
-  save: 'Ctrl+S',
-  open: 'Ctrl+O',
-  export: 'Ctrl+E',
-} as const;
+// Obsługa klawiatury: najpierw skróty z pliku skroty.json, potem klawiatura-pianino.
+
+/** Edytor skrótów nagrywa klawisze — wtedy skróty są wyłączone. */
+let suspended = false;
+export function suspendHotkeys(v: boolean): void {
+  suspended = v;
+}
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -21,49 +19,44 @@ function isTyping(target: EventTarget | null): boolean {
   if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
   if (tag === 'INPUT') {
     const type = (target as HTMLInputElement).type;
-    return type !== 'checkbox' && type !== 'radio' && type !== 'button';
+    return type !== 'checkbox' && type !== 'radio' && type !== 'button' && type !== 'range' && type !== 'color';
   }
   return false;
 }
 
 export function installHotkeys(): () => void {
   const onKeyDown = (e: KeyboardEvent) => {
-    const mod = e.ctrlKey || e.metaKey;
-    const letter = e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.key.toLowerCase();
-    if (mod && !e.shiftKey && !e.altKey && (letter === 's' || letter === 'o' || letter === 'e')) {
-      e.preventDefault();
-      if (letter === 's') saveCommand();
-      else if (!useDialogs.getState().open) useDialogs.getState().show(letter === 'o' ? 'open' : 'export');
-      return;
+    if (suspended) return;
+    const combo = comboFromEvent(e);
+    const id = combo ? useHotkeys.getState().index.get(combo) : undefined;
+    const modal = useDialogs.getState().open !== null;
+    const typing = isTyping(e.target);
+    if (id) {
+      // W polu tekstowym działają tylko skróty z Ctrl/Alt (bez cofania — tam cofa samo pole).
+      const allowed = (!typing || (hasModifier(combo!) && !combo!.startsWith('Shift+') && id !== 'undo' && id !== 'redo')) && (!modal || id === 'palette');
+      if (allowed) {
+        e.preventDefault();
+        if (id === 'palette' && modal) useDialogs.getState().show(null);
+        else if (!e.repeat || id === 'undo' || id === 'redo') runAction(id);
+        return;
+      }
     }
-    if (useDialogs.getState().open) return;
-    if (isTyping(e.target)) return;
-    const s = useProject.getState();
-    const ctrl = e.ctrlKey || e.metaKey;
-    if (e.code === 'Space' && !ctrl && !e.altKey) {
-      e.preventDefault();
-      s.togglePlaying();
-    } else if (ctrl && !e.shiftKey && e.code === 'KeyZ') {
-      e.preventDefault();
-      s.undo();
-    } else if (ctrl && (e.code === 'KeyY' || (e.shiftKey && e.code === 'KeyZ'))) {
-      e.preventDefault();
-      s.redo();
-    } else if (handlePianoKeyDown(e)) {
-      e.preventDefault();
-    }
+    if (modal || typing) return;
+    if (handlePianoKeyDown(e)) e.preventDefault();
   };
   // Spacja nie może „klikać” przycisku, który ma fokus.
   const onKeyUp = (e: KeyboardEvent) => {
     if (handlePianoKeyUp(e)) return;
     if (e.code === 'Space' && !isTyping(e.target)) e.preventDefault();
   };
+  const onBlur = () => releaseAllPianoKeys();
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
-  window.addEventListener('blur', releaseAllPianoKeys);
+  window.addEventListener('blur', onBlur);
   return () => {
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
-    window.removeEventListener('blur', releaseAllPianoKeys);
+    window.removeEventListener('blur', onBlur);
+    void useProject;
   };
 }

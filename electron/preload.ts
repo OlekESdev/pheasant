@@ -16,7 +16,7 @@ export interface SampleFile {
 const invoke = <T>(channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args) as Promise<T>;
 
 const api = Object.freeze({
-  apiVersion: 2 as const,
+  apiVersion: 3 as const,
   platform: process.platform,
   projects: Object.freeze({
     list: () => invoke<ProjectInfo[]>('project:list'),
@@ -26,6 +26,23 @@ const api = Object.freeze({
     save: (name: string, json: string, samples: SampleFile[]) => invoke<{ name: string; changed: boolean }>('project:save', name, json, samples),
     load: (name: string) => invoke<{ name: string; json: string; samples: SampleFile[] }>('project:load', name),
     showFolder: () => invoke<void>('project:showFolder'),
+  }),
+  themes: Object.freeze({
+    list: () => invoke<{ file: string; text: string }[]>('theme:list'),
+    save: (name: string, text: string) => invoke<string>('theme:save', name, text),
+    showFolder: () => invoke<void>('theme:showFolder'),
+    /** Wywołuje `cb`, gdy plik w folderze motywów się zmieni. Zwraca funkcję wyłączającą. */
+    onChanged: (cb: () => void) => {
+      const listener = () => cb();
+      ipcRenderer.on('theme:changed', listener);
+      return () => {
+        ipcRenderer.removeListener('theme:changed', listener);
+      };
+    },
+  }),
+  settings: Object.freeze({
+    read: (key: 'skroty' | 'ustawienia') => invoke<string | null>('settings:read', key),
+    write: (key: 'skroty' | 'ustawienia', text: string) => invoke<void>('settings:write', key, text),
   }),
   exports: Object.freeze({
     saveWav: (suggested: string, bytes: ArrayBuffer) => invoke<string | null>('export:wav', suggested, bytes),

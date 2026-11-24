@@ -5,9 +5,10 @@ import type { PlayMode } from '../../engine/sequence';
 import { pl } from '../../locale/pl';
 import { openProjectFile, saveProjectAs } from '../../project/files';
 import { useProject } from '../../project/store';
+import { CommandPalette } from '../palette/CommandPalette';
 import { useDialogs } from './dialogs';
 
-function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {
+export function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !busy) onClose();
@@ -204,5 +205,6 @@ export function FileDialogs() {
   if (open === 'open') return <OpenDialog onClose={close} />;
   if (open === 'saveAs') return <SaveAsDialog onClose={close} />;
   if (open === 'export') return <ExportDialog onClose={close} />;
+  if (open === 'palette') return <CommandPalette onClose={close} />;
   return null;
 }

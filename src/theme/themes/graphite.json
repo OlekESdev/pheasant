@@ -39,7 +39,8 @@
         "6": "#a68bff",
         "7": "#ff6fb5",
         "8": "#ff5468"
-      }
+      },
+      "backdrop": "#08090a"
     },
     "space": {
       "0": "0px",
@@ -138,7 +139,8 @@
   "component": {
     "app": {
       "font-family": "{primitive.font.family.ui}",
-      "font-size": "{primitive.font.size.md}"
+      "font-size": "{primitive.font.size.md}",
+      "backdrop": "{primitive.color.backdrop}"
     },
     "topbar": {
       "height": "44px",
@@ -308,6 +310,9 @@
       "head-bg": "{semantic.bg.raised}",
       "head-text": "{semantic.text.secondary}",
       "progress": "{semantic.accent.base}"
+    },
+    "drawer": {
+      "width": "340px"
     }
   }
 }

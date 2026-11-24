@@ -158,3 +158,58 @@ export function freeName(root: string, base: string): string {
   }
   return safeName(`${safe} ${Date.now()}`);
 }
+
+// ---------- Motywy i ustawienia (pliki JSON w folderach programu) ----------
+
+export const MAX_JSON_BYTES = 1024 * 1024;
+export const SETTINGS_KEYS = ['skroty', 'ustawienia'] as const;
+export type SettingsKey = (typeof SETTINGS_KEYS)[number];
+
+export function isSettingsKey(v: unknown): v is SettingsKey {
+  return typeof v === 'string' && (SETTINGS_KEYS as readonly string[]).includes(v);
+}
+
+/** Wszystkie pliki .json z folderu (bez podfolderów), najwyżej `max` sztuk. */
+export function listJson(dir: string, max = 100): { file: string; text: string }[] {
+  if (!fs.existsSync(dir)) return [];
+  const out: { file: string; text: string }[] = [];
+  for (const f of fs.readdirSync(dir).sort()) {
+    if (out.length >= max) break;
+    if (!f.toLowerCase().endsWith('.json')) continue;
+    const name = f.slice(0, -5);
+    if (safeName(name, '') !== name) continue;
+    const full = path.join(dir, f);
+    try {
+      const st = fs.statSync(full);
+      if (!st.isFile() || st.size > MAX_JSON_BYTES) continue;
+      out.push({ file: name, text: fs.readFileSync(full, 'utf8') });
+    } catch {
+      // plik zniknął w międzyczasie
+    }
+  }
+  return out;
+}
+
+export function readJson(dir: string, name: string): string | null {
+  const file = inside(dir, `${safeName(name)}.json`);
+  try {
+    if (fs.statSync(file).size > MAX_JSON_BYTES) return null;
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** Zapis atomowy; treść musi być poprawnym JSON-em. Zwraca użytą nazwę pliku (bez .json). */
+export function writeJson(dir: string, name: string, text: string): string {
+  if (typeof text !== 'string' || text.length > MAX_JSON_BYTES) throw new Error('za duży plik');
+  JSON.parse(text);
+  fs.mkdirSync(dir, { recursive: true });
+  const safe = safeName(name, 'plik');
+  const file = inside(dir, `${safe}.json`);
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) return safe;
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+  return safe;
+}

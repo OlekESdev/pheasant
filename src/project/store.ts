@@ -9,6 +9,16 @@ import type { ProjectDoc } from './types';
 
 export type WorkspaceId = 'compose' | 'arrange' | 'mix';
 
+function initialWorkspace(): WorkspaceId {
+  try {
+    const v = globalThis.localStorage?.getItem('sb.workspace');
+    if (v === 'arrange' || v === 'mix') return v;
+  } catch {
+    // brak pamięci
+  }
+  return 'compose';
+}
+
 export interface EngineStatus {
   state: 'off' | 'starting' | 'running' | 'suspended' | 'error';
   sampleRate: number;
@@ -34,7 +44,7 @@ export interface PianoRollPrefs {
   noteLength: number;
 }
 
-export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer';
+export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer' | 'playlist';
 export type PanelRequest = { id: PanelId; n: number; maximize?: boolean } | null;
 
 export type PlayMode = 'pattern' | 'song';
@@ -95,7 +105,7 @@ export const useProject = create<ProjectState>((set, get) => ({
   history: emptyHistory(),
   selectedChannelId: initialDoc.channels[0]?.id ?? null,
   playing: false,
-  workspace: 'compose',
+  workspace: initialWorkspace(),
   layoutResetCounter: 0,
   engine: { state: 'off', sampleRate: 0, latencyMs: 0, lateEvents: 0 },
   piano: { tool: 'draw', snap: 12, chord: 'none', lock: true, rollDiv: 6, noteLength: 12 },
@@ -134,7 +144,14 @@ export const useProject = create<ProjectState>((set, get) => ({
     set({ doc: { ...doc, activePatternId: id } });
   },
   togglePlaying: () => set((s) => ({ playing: !s.playing })),
-  setWorkspace: (workspace) => set({ workspace }),
+  setWorkspace: (workspace) => {
+    try {
+      localStorage.setItem('sb.workspace', workspace);
+    } catch {
+      // brak pamięci
+    }
+    set({ workspace });
+  },
   requestLayoutReset: () => set((s) => ({ layoutResetCounter: s.layoutResetCounter + 1 })),
   setEngineStatus: (status) => set((s) => ({ engine: { ...s.engine, ...status } })),
   setPiano: (prefs) => set((s) => ({ piano: { ...s.piano, ...prefs } })),

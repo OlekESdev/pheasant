@@ -25,15 +25,24 @@ Kliknij dwukrotnie `start.bat`.
 | Zaimportowane próbki audio | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
 | Projekty | `Dokumenty\Słuchaj Bażancie\Projekty\<nazwa>` — plik projektu, kopie próbek i 50 poprzednich wersji. Autozapis co 30 sekund |
 | Eksport WAV | Domyślnie `Dokumenty\Słuchaj Bażancie\Eksport` (miejsce wybierasz przy zapisie) |
-| Motywy wyglądu | `src/theme/themes/` (od etapu 6 także własne motywy) |
+| Motywy wyglądu | Fabryczne: Graphite, Flat, Glass. Własne: `Dokumenty\Słuchaj Bażancie\Motywy` (pliki JSON, zmiana pliku od razu widoczna w programie) |
+| Skróty i ustawienia | `Dokumenty\Słuchaj Bażancie\Ustawienia` (`skroty.json`, `ustawienia.json`) |
+| Układ paneli | Pamięć programu, osobno dla przestrzeni Compose, Arrange i Mix |
 
 ## Skróty
+
+Większość skrótów zmienisz w Ustawienia → Skróty. Poniżej domyślne.
 
 | Klawisz | Co robi |
 | --- | --- |
 | Spacja | Odtwarzaj / zatrzymaj |
 | Ctrl+Z | Cofnij |
 | Ctrl+Y lub Ctrl+Shift+Z | Ponów |
+| Ctrl+K | Paleta poleceń (wpisz, co chcesz zrobić) |
+| Ctrl+1 / 2 / 3 | Przestrzeń Compose / Arrange / Mix |
+| F5 / F6 / F7 / F8 / F9 | Playlista / step sequencer / piano roll / przeglądarka / mixer |
+| Ctrl+L | Przełącz Pattern / Utwór |
+| Ctrl+, | Ustawienia (motyw i skróty) |
 | Ctrl+S | Zapisz projekt |
 | Ctrl+O | Otwórz projekt |
 | Ctrl+E | Eksport do WAV |

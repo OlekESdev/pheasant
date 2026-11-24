@@ -7,13 +7,12 @@ import { startEngine } from './engine/engine';
 import { startAutosave } from './project/files';
 import { loadProject, saveProject } from './project/persistence';
 import { useProject } from './project/store';
-import { applyTheme } from './theme/applyTheme';
-import graphite from './theme/themes/graphite.json';
-import type { ThemeFile } from './theme/types';
+import { initThemes } from './theme/themeStore';
+import { loadHotkeys } from './ui/actions';
 import { installHotkeys } from './ui/hotkeys';
 import { browserStorage } from './ui/layoutStorage';
 
-applyTheme(graphite as ThemeFile);
+initThemes();
 
 // Wczytanie ostatniego bitu i autozapis co chwilę po każdej zmianie.
 const storage = browserStorage();
@@ -28,6 +27,7 @@ useProject.subscribe((s, prev) => {
 window.addEventListener('beforeunload', () => saveProject(storage, useProject.getState().doc));
 
 installHotkeys();
+void loadHotkeys();
 startEngine();
 startAutosave();
 

@@ -7,6 +7,7 @@ import { newId } from '../../project/ids';
 import { useProject } from '../../project/store';
 import { AUTO_PARAMS, MAX_TRACKS, MIN_TRACKS, type AutoLane, type AutoTarget, type Clip } from '../../project/types';
 import { token } from '../../theme/applyTheme';
+import { useTheme } from '../../theme/themeStore';
 import {
   contentHeight,
   hitClip,
@@ -67,6 +68,7 @@ export function Playlist() {
   // Pędzel podąża za patternem wybranym w step sequencerze.
   useEffect(() => setBrush(doc.activePatternId), [doc.activePatternId]);
 
+  const themeVersion = useTheme((t) => t.version);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 800, h: 300 });
@@ -268,7 +270,7 @@ export function Playlist() {
       g.fillStyle = lineBar;
       g.fillRect(Math.round(x), 5, 1, RULER_H - 5);
     }
-  }, [size, view, doc, clips, lanes, tracks, selectedClip, patternIndex]);
+  }, [size, view, doc, clips, lanes, tracks, selectedClip, patternIndex, themeVersion]);
 
   useEffect(() => draw());
 

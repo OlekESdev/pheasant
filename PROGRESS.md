@@ -11,7 +11,9 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - **Etap 4 (mikser): ZBUDOWANY 2026-11-24**, 156 testów. W Electronie: domyślny bit ok. −13 LUFS bez przesterów; przy wszystkich faderach +14 dB master zatrzymuje się na −1,00 dBFS. Czeka na test i OK użytkownika.
 - Etap 4 zaakceptowany („dalej”, 2026-11-24).
 - **Etap 5 (playlista, automatyzacja, eksport, pliki projektów): ZBUDOWANY 2026-11-24**, 197 testów. W Electronie: głośność na żywo vs eksport różni się o 0,1 LU (utwór −14,99 vs −15,10; pattern −12,89 vs −12,97). Czeka na test i OK użytkownika.
-- **Następny krok:** etap 6 (motywy i układ: przestrzenie Compose/Arrange/Mix, własne motywy).
+- Etap 5 zaakceptowany („dalej”, 2026-11-24).
+- **Etap 6 (motywy i układ): ZBUDOWANY 2026-11-24**, 216 testów. W Electronie: zmiana suwaka/koloru widoczna od razu i zapisana do pliku; ręczna zmiana pliku motywu wczytuje się sama (hot reload). Czeka na test i OK użytkownika.
+- **Następny krok:** etap 7 (samouczek „Pierwszy bit”, słowniczek).
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -76,6 +78,18 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Renderer: `project/files.ts` (zapis/otwarcie/nowy, kopiowanie próbek IndexedDB ↔ folder, autozapis co 30 s; projekt bez nazwy dostaje „Beat RRRR-MM-DD” przy pierwszym autozapisie). Menu „Plik” w górnym pasku, okna Otwórz / Zapisz jako / Eksport, skróty Ctrl+S, Ctrl+O, Ctrl+E.
 - UI: `ui/playlist/Playlist.tsx` (canvas: klipy, pędzel, siatka takt/ćwierćnuta/szesnastka, przesuwanie, wydłużanie, prawy przycisk usuwa, Ctrl+D kopia, dwuklik otwiera pattern, linie automatyzacji z punktami), `ui/sequencer/PatternPicker.tsx` (Nowy/Kopia/Nazwa/Usuń).
 - Diagnostyka: `window.__sbRender(mode, kind, group?)` nagrywa bez zapisu i zwraca LUFS/szczyt.
+
+## Etap 6: co jest zrobione (2026-11-24)
+
+- Motywy fabryczne `src/theme/themes/`: graphite, flat, glass (te same klucze tokenów — test). Nowe tokeny: `primitive.color.backdrop`, `component.app.backdrop` (tło okna; w Glass gradient), `component.drawer.width`. Glass: półprzezroczyste szarości rgba + `semantic.blur` → `blur.md`.
+- `theme/adjust.ts`: suwaki (gęstość, zaokrąglenia, tekst, rozmycie, wł./wył. rozmycia, ograniczenie animacji) liczone względem motywu fabrycznego (`base`), pozycje w polu `adjust`; kolory (`colorParts`, `withHex` zachowuje alfę, `setAccent` ustawia warianty akcentu).
+- `theme/validate.ts`: motyw z pliku → scalony z bazowym, wartości z `; { } < > \ url( @import` odrzucane (odwołania `{warstwa.ścieżka}` dozwolone), pętle odwołań → odrzucony motyw.
+- `theme/themeStore.ts`: motywy fabryczne + własne z `Dokumenty\Słuchaj Bażancie\Motywy\<id>.json`; edycja fabrycznego tworzy kopię `<id>-wlasny` „(własny)”; zapis 350 ms po zmianie; aktywny motyw w `Ustawienia\ustawienia.json` i kopia w localStorage (start bez mignięcia); `fs.watch` folderu → `theme:changed` → przeładowanie. `useTheme.version` przerysowuje canvasy.
+- IPC: `theme:list/save/showFolder`, `settings:read/write` (tylko klucze `skroty`, `ustawienia`), preload API v3.
+- Skróty: `ui/keys.ts` (akcje, domyślne, format „Ctrl+Shift+S” z kodów fizycznych, przypisywanie z zabieraniem innym akcjom, ostrzeżenie o klawiszach pianina), `ui/actions.ts` (rejestr poleceń wspólny dla skrótów i palety, plik `Ustawienia\skroty.json`), `ui/hotkeys.ts` (najpierw skróty, potem pianino; w polu tekstowym tylko skróty z Ctrl/Alt; przy otwartym oknie tylko Ctrl+K).
+- Paleta poleceń Ctrl+K (`ui/palette/`): akcje + patterny + własne motywy, wyszukiwanie bez polskich znaków.
+- Przestrzenie robocze: `DockArea` z domyślnymi układami Compose / Arrange (duża playlista) / Mix (duży mixer); układ każdej w localStorage (`beatmaker.layout.<ws>`, wersja 3); ostatnia przestrzeń pamiętana; „Reset widoku” resetuje bieżącą.
+- Panel „Ustawienia” po prawej (nie zasłania programu): zakładki Wygląd (edytor motywu) i Skróty (edytor skrótów).
 
 ## Znane problemy / do decyzji
 

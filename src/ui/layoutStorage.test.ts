@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearLayout, LAYOUT_KEY, loadLayout, saveLayout, type KeyValueStorage } from './layoutStorage';
+import { clearLayout, layoutKey, loadLayout, saveLayout, type KeyValueStorage } from './layoutStorage';
 
 function memory(): KeyValueStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -20,10 +20,22 @@ describe('zapis układu paneli', () => {
 
   it('uszkodzony zapis daje null zamiast błędu', () => {
     const s = memory();
-    s.data.set(LAYOUT_KEY, '{nie json');
+    s.data.set(layoutKey(), '{nie json');
     expect(loadLayout(s)).toBeNull();
-    s.data.set(LAYOUT_KEY, JSON.stringify({ version: 999, layout: {} }));
+    s.data.set(layoutKey(), JSON.stringify({ version: 999, layout: {} }));
     expect(loadLayout(s)).toBeNull();
+  });
+
+  it('każda przestrzeń robocza ma własny układ', () => {
+    const s = memory();
+    saveLayout(s, { a: 1 }, 'compose');
+    saveLayout(s, { b: 2 }, 'mix');
+    expect(loadLayout(s, 'compose')).toEqual({ a: 1 });
+    expect(loadLayout(s, 'mix')).toEqual({ b: 2 });
+    expect(loadLayout(s, 'arrange')).toBeNull();
+    clearLayout(s, 'mix');
+    expect(loadLayout(s, 'mix')).toBeNull();
+    expect(loadLayout(s, 'compose')).toEqual({ a: 1 });
   });
 
   it('brak pamięci i czyszczenie działają bez błędów', () => {

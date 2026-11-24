@@ -9,6 +9,7 @@ import { selectActivePattern, useProject, type PianoTool } from '../../project/s
 import { CHORD_TYPES, chordPitches, floorTick, humanize, inScale, ROLL_OPTIONS, rollNotes, SNAP_OPTIONS, snapTick, snapToScale } from '../../project/theory';
 import { TICKS_PER_STEP, type Channel, type Note } from '../../project/types';
 import { token } from '../../theme/applyTheme';
+import { useTheme } from '../../theme/themeStore';
 import { hitNote, isBlackKey, notesInRect, pitchToY, tickToX, xToTick, yToPitch, type Viewport } from './geometry';
 
 const KEYS_W = 58;
@@ -59,6 +60,7 @@ export function PianoRoll() {
   const lockActive = prefs.lock && !!gen?.tonal && !sliceMode;
   const totalTicks = pattern.length * TICKS_PER_STEP;
 
+  const themeVersion = useTheme((t) => t.version);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 800, h: 300 });
@@ -246,7 +248,7 @@ export function PianoRoll() {
     }
     g.fillStyle = col('semantic.bg.app', '#08090a');
     g.fillRect(0, 0, KEYS_W, RULER_H);
-  }, [size, view, notes, selected, channel, lockActive, key, prefs.snap, prefs.rollDiv, totalTicks, sliceMode, slices]);
+  }, [size, view, notes, selected, channel, lockActive, key, prefs.snap, prefs.rollDiv, totalTicks, sliceMode, slices, themeVersion]);
 
   useEffect(() => draw());
 

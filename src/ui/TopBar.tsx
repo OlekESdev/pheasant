@@ -1,18 +1,23 @@
 import { pl } from '../locale/pl';
 import { useProject, type WorkspaceId } from '../project/store';
 import logoMark from './logo-mark.png';
+import { useDialogs } from './file/dialogs';
 import { FileMenu } from './file/FileMenu';
 import { Transport } from './transport/Transport';
 
-const WORKSPACES: { id: WorkspaceId; label: string }[] = [
-  { id: 'compose', label: pl.topbar.compose },
-  { id: 'arrange', label: pl.topbar.arrange },
-  { id: 'mix', label: pl.topbar.mix },
+const WORKSPACES: { id: WorkspaceId; label: string; hint: string }[] = [
+  { id: 'compose', label: pl.topbar.compose, hint: pl.topbar.composeHint },
+  { id: 'arrange', label: pl.topbar.arrange, hint: pl.topbar.arrangeHint },
+  { id: 'mix', label: pl.topbar.mix, hint: pl.topbar.mixHint },
 ];
 
 export function TopBar() {
   const workspace = useProject((s) => s.workspace);
+  const setWorkspace = useProject((s) => s.setWorkspace);
   const requestLayoutReset = useProject((s) => s.requestLayoutReset);
+  const drawer = useDialogs((s) => s.drawer);
+  const toggleDrawer = useDialogs((s) => s.toggleDrawer);
+  const showDialog = useDialogs((s) => s.show);
 
   return (
     <header className="topbar">
@@ -30,8 +35,8 @@ export function TopBar() {
             type="button"
             className={`segment__item${w.id === workspace ? ' is-active' : ''}`}
             aria-pressed={w.id === workspace}
-            disabled={w.id !== workspace}
-            title={w.id === workspace ? undefined : pl.topbar.comingSoon}
+            title={w.hint}
+            onClick={() => setWorkspace(w.id)}
           >
             {w.label}
           </button>
@@ -41,8 +46,14 @@ export function TopBar() {
       <Transport />
 
       <div className="topbar__actions">
-        <button type="button" className="button" title={pl.topbar.resetLayoutHint} onClick={requestLayoutReset}>
+        <button type="button" className="button button--ghost button--icon" title={pl.topbar.paletteHint} aria-label={pl.topbar.palette} onClick={() => showDialog('palette')}>
+          ⌕
+        </button>
+        <button type="button" className="button button--ghost" title={pl.topbar.resetLayoutHint} onClick={requestLayoutReset}>
           {pl.topbar.resetLayout}
+        </button>
+        <button type="button" className={`button${drawer ? ' button--on' : ''}`} aria-pressed={drawer} title={pl.topbar.settingsHint} onClick={() => toggleDrawer()}>
+          ⚙ {pl.topbar.settings}
         </button>
       </div>
     </header>

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freeName, inside, isSampleId, listProjects, loadProject, MAX_VERSIONS, missingSamples, safeName, saveProject } from './storage';
+import { freeName, inside, isSampleId, isSettingsKey, listJson, listProjects, loadProject, MAX_VERSIONS, missingSamples, readJson, safeName, saveProject, writeJson } from './storage';
 
 let root = '';
 beforeEach(() => {
@@ -50,5 +50,18 @@ describe('zapis projektów', () => {
     expect(freeName(root, 'Beat')).toBe('Beat');
     saveProject(root, 'Beat', '{}');
     expect(freeName(root, 'Beat')).toBe('Beat 2');
+  });
+});
+
+describe('motywy i ustawienia', () => {
+  it('zapisuje i listuje pliki JSON, pomija inne i niebezpieczne nazwy', () => {
+    expect(writeJson(root, '../Mój motyw', '{"a":1}')).toBe('Mój motyw');
+    fs.writeFileSync(path.join(root, 'notatka.txt'), 'x');
+    expect(listJson(root)).toEqual([{ file: 'Mój motyw', text: '{"a":1}' }]);
+    expect(readJson(root, 'Mój motyw')).toBe('{"a":1}');
+    expect(readJson(root, 'brak')).toBeNull();
+    expect(() => writeJson(root, 'x', 'nie json')).toThrow();
+    expect(isSettingsKey('skroty')).toBe(true);
+    expect(isSettingsKey('../x')).toBe(false);
   });
 });

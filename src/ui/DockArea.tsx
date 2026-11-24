@@ -2,7 +2,7 @@ import { createDockview, type DockviewApi, type IContentRenderer } from 'dockvie
 import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { pl } from '../locale/pl';
-import { useProject } from '../project/store';
+import { useProject, type PanelId, type WorkspaceId } from '../project/store';
 import { browserStorage, clearLayout, loadLayout, saveLayout } from './layoutStorage';
 import { isPanelId } from './panels';
 import { Placeholder } from './Placeholder';
@@ -37,43 +37,69 @@ class ReactPanel implements IContentRenderer {
   }
 }
 
-function buildDefaultLayout(api: DockviewApi): void {
+type PanelSpec = { id: PanelId; position?: { referencePanel: PanelId; direction: 'left' | 'right' | 'above' | 'below' | 'within' }; width?: number; height?: number; inactive?: boolean };
+
+/** Domyślne układy przestrzeni roboczych: Compose (perkusja i nuty), Arrange (playlista), Mix (mikser). */
+const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
+  compose: [
+    { id: 'sequencer' },
+    { id: 'browser', position: { referencePanel: 'sequencer', direction: 'left' }, width: 280 },
+    { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'below' }, height: 320 },
+    { id: 'playlist', position: { referencePanel: 'pianoRoll', direction: 'within' }, inactive: true },
+    { id: 'mixer', position: { referencePanel: 'pianoRoll', direction: 'within' }, inactive: true },
+  ],
+  arrange: [
+    { id: 'playlist' },
+    { id: 'browser', position: { referencePanel: 'playlist', direction: 'left' }, width: 260 },
+    { id: 'sequencer', position: { referencePanel: 'playlist', direction: 'below' }, height: 300 },
+    { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
+    { id: 'mixer', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
+  ],
+  mix: [
+    { id: 'mixer' },
+    { id: 'browser', position: { referencePanel: 'mixer', direction: 'left' }, width: 240 },
+    { id: 'sequencer', position: { referencePanel: 'mixer', direction: 'below' }, height: 260 },
+    { id: 'playlist', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
+    { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
+  ],
+};
+
+function buildDefaultLayout(api: DockviewApi, workspace: WorkspaceId): void {
   api.clear();
-  api.addPanel({ id: 'sequencer', component: 'sequencer', title: pl.panels.sequencer.title });
-  api.addPanel({
-    id: 'browser',
-    component: 'browser',
-    title: pl.panels.browser.title,
-    position: { referencePanel: 'sequencer', direction: 'left' },
-    initialWidth: 280,
-  });
-  api.addPanel({
-    id: 'pianoRoll',
-    component: 'pianoRoll',
-    title: pl.panels.pianoRoll.title,
-    position: { referencePanel: 'sequencer', direction: 'below' },
-    initialHeight: 320,
-  });
-  api.addPanel({
-    id: 'playlist',
-    component: 'playlist',
-    title: pl.panels.playlist.title,
-    position: { referencePanel: 'pianoRoll', direction: 'within' },
-    inactive: true,
-  });
-  api.addPanel({
-    id: 'mixer',
-    component: 'mixer',
-    title: pl.panels.mixer.title,
-    position: { referencePanel: 'pianoRoll', direction: 'within' },
-    inactive: true,
-  });
+  for (const p of DEFAULT_LAYOUTS[workspace]) {
+    api.addPanel({
+      id: p.id,
+      component: p.id,
+      title: pl.panels[p.id].title,
+      ...(p.position ? { position: p.position } : {}),
+      ...(p.width ? { initialWidth: p.width } : {}),
+      ...(p.height ? { initialHeight: p.height } : {}),
+      ...(p.inactive ? { inactive: true } : {}),
+    });
+  }
+}
+
+function loadWorkspace(api: DockviewApi, workspace: WorkspaceId): void {
+  const storage = browserStorage();
+  const saved = loadLayout(storage, workspace);
+  if (saved) {
+    try {
+      api.fromJSON(saved as Parameters<DockviewApi['fromJSON']>[0]);
+      return;
+    } catch {
+      clearLayout(storage, workspace);
+    }
+  }
+  buildDefaultLayout(api, workspace);
 }
 
 export function DockArea() {
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<DockviewApi | null>(null);
   const resetCounter = useProject((s) => s.layoutResetCounter);
+  const workspace = useProject((s) => s.workspace);
+  const wsRef = useRef<WorkspaceId>(workspace);
+  const loading = useRef(false);
   const panelRequest = useProject((s) => s.panelRequest);
 
   useEffect(() => {
@@ -88,19 +114,13 @@ export function DockArea() {
     });
     apiRef.current = api;
 
-    const saved = loadLayout(storage);
-    if (saved) {
-      try {
-        api.fromJSON(saved as Parameters<DockviewApi['fromJSON']>[0]);
-      } catch {
-        clearLayout(storage);
-        buildDefaultLayout(api);
-      }
-    } else {
-      buildDefaultLayout(api);
-    }
+    loading.current = true;
+    loadWorkspace(api, wsRef.current);
+    loading.current = false;
 
-    const sub = api.onDidLayoutChange(() => saveLayout(storage, api.toJSON()));
+    const sub = api.onDidLayoutChange(() => {
+      if (!loading.current) saveLayout(storage, api.toJSON(), wsRef.current);
+    });
 
     return () => {
       sub.dispose();
@@ -109,10 +129,24 @@ export function DockArea() {
     };
   }, []);
 
+  // Zmiana przestrzeni roboczej: bieżący układ jest już zapisany, wczytaj układ nowej.
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api || wsRef.current === workspace) return;
+    saveLayout(browserStorage(), api.toJSON(), wsRef.current);
+    wsRef.current = workspace;
+    loading.current = true;
+    loadWorkspace(api, workspace);
+    loading.current = false;
+    saveLayout(browserStorage(), api.toJSON(), workspace);
+  }, [workspace]);
+
   useEffect(() => {
     if (resetCounter === 0 || !apiRef.current) return;
-    clearLayout(browserStorage());
-    buildDefaultLayout(apiRef.current);
+    clearLayout(browserStorage(), wsRef.current);
+    loading.current = true;
+    buildDefaultLayout(apiRef.current, wsRef.current);
+    loading.current = false;
   }, [resetCounter]);
 
   // „Otwórz piano roll” itp.: pokaż wskazany panel.

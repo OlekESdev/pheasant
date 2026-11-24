@@ -3,11 +3,30 @@
 import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { freeName, listProjects, loadProject, MAX_EXPORT_BYTES, missingSamples, projectExists, safeName, saveProject, type SampleFile } from './storage';
+import {
+  freeName,
+  isSettingsKey,
+  listJson,
+  listProjects,
+  loadProject,
+  MAX_EXPORT_BYTES,
+  missingSamples,
+  projectExists,
+  readJson,
+  safeName,
+  saveProject,
+  writeJson,
+  type SampleFile,
+} from './storage';
 
 export function appFolders() {
   const base = path.join(app.getPath('documents'), 'Słuchaj Bażancie');
-  return { projects: path.join(base, 'Projekty'), exports: path.join(base, 'Eksport') };
+  return {
+    projects: path.join(base, 'Projekty'),
+    exports: path.join(base, 'Eksport'),
+    themes: path.join(base, 'Motywy'),
+    settings: path.join(base, 'Ustawienia'),
+  };
 }
 
 /** Pliki zapisane w tej sesji (tylko je wolno pokazać w Eksploratorze). */
@@ -93,9 +112,39 @@ export function registerIpc(): void {
     return file;
   });
 
+  // Motywy: pliki JSON w Dokumenty\Słuchaj Bażancie\Motywy, obserwowane — ręczna zmiana pliku od razu trafia do programu.
+  fs.mkdirSync(dirs.themes, { recursive: true });
+  handle('theme:list', () => listJson(dirs.themes));
+  handle('theme:save', (_e, name: unknown, text: unknown) => writeJson(dirs.themes, safeName(name, 'motyw'), String(text)));
+  handle('theme:showFolder', () => {
+    void shell.openPath(dirs.themes);
+  });
+  watchThemes(dirs.themes);
+
+  handle('settings:read', (_e, key: unknown) => (isSettingsKey(key) ? readJson(dirs.settings, key) : null));
+  handle('settings:write', (_e, key: unknown, text: unknown) => {
+    if (!isSettingsKey(key)) throw new Error('nieznane ustawienie');
+    writeJson(dirs.settings, key, String(text));
+  });
+
   handle('shell:showItem', (_e, file: unknown) => {
     if (typeof file === 'string' && written.has(file)) shell.showItemInFolder(file);
   });
 }
 
 const pickedFolders = new Set<string>();
+
+let watchTimer: ReturnType<typeof setTimeout> | null = null;
+function watchThemes(dir: string): void {
+  try {
+    fs.watch(dir, { persistent: false }, (_type, file) => {
+      if (file && !String(file).toLowerCase().endsWith('.json')) return;
+      if (watchTimer) clearTimeout(watchTimer);
+      watchTimer = setTimeout(() => {
+        for (const w of BrowserWindow.getAllWindows()) w.webContents.send('theme:changed');
+      }, 200);
+    });
+  } catch {
+    // obserwowanie folderu niedostępne — motywy wczytają się przy następnym starcie
+  }
+}

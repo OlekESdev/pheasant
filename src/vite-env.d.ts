@@ -12,7 +12,7 @@ interface SbSampleFile {
 
 /** API udostępniane przez preload (electron/preload.ts). */
 interface BeatMakerApi {
-  readonly apiVersion: 2;
+  readonly apiVersion: 3;
   readonly platform: string;
   readonly projects: {
     list(): Promise<SbProjectInfo[]>;
@@ -22,6 +22,16 @@ interface BeatMakerApi {
     save(name: string, json: string, samples: SbSampleFile[]): Promise<{ name: string; changed: boolean }>;
     load(name: string): Promise<{ name: string; json: string; samples: SbSampleFile[] }>;
     showFolder(): Promise<void>;
+  };
+  readonly themes: {
+    list(): Promise<{ file: string; text: string }[]>;
+    save(name: string, text: string): Promise<string>;
+    showFolder(): Promise<void>;
+    onChanged(cb: () => void): () => void;
+  };
+  readonly settings: {
+    read(key: 'skroty' | 'ustawienia'): Promise<string | null>;
+    write(key: 'skroty' | 'ustawienia', text: string): Promise<void>;
   };
   readonly exports: {
     saveWav(suggested: string, bytes: ArrayBuffer): Promise<string | null>;

@@ -14,6 +14,24 @@ export interface ThemeFile {
   semantic: TokenGroup;
   /** Konkretne elementy interfejsu. Odwołuje się do semantic lub primitive. */
   component: TokenGroup;
+  /** Motyw fabryczny, z którego powstał (punkt odniesienia dla suwaków edytora). */
+  base?: string;
+  /** Pozycje suwaków edytora (wartości tokenów są już w warstwach powyżej). */
+  adjust?: ThemeAdjust;
+}
+
+/** Suwaki edytora motywu. */
+export interface ThemeAdjust {
+  /** Gęstość: odstępy i wysokości elementów (0,8…1,25). */
+  density: number;
+  /** Zaokrąglenia narożników (0…2). */
+  radius: number;
+  /** Rozmiar tekstu (0,85…1,3). */
+  text: number;
+  /** Siła rozmycia w pikselach (0…40). */
+  blur: number;
+  blurOn: boolean;
+  reduceMotion: boolean;
 }
 
 export type TokenLayer = 'primitive' | 'semantic' | 'component';

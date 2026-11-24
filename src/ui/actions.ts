@@ -1,0 +1,97 @@
+import { create } from 'zustand';
+import { pl } from '../locale/pl';
+import { newProject } from '../project/files';
+import { useProject, type WorkspaceId } from '../project/store';
+import { setActiveTheme } from '../theme/themeStore';
+import { saveCommand, useDialogs } from './file/dialogs';
+import { ACTION_IDS, comboIndex, DEFAULT_BINDINGS, mergeBindings, type ActionId, type Bindings } from './keys';
+
+// Wszystkie polecenia programu w jednym miejscu: skróty klawiszowe i paleta poleceń korzystają z tej samej listy.
+
+export interface ActionDef {
+  id: ActionId;
+  label: string;
+  group: string;
+  /** Dodatkowe słowa do wyszukiwania w palecie. */
+  keywords: string;
+  run: () => void;
+}
+
+const ws = (id: WorkspaceId) => () => useProject.getState().setWorkspace(id);
+const files = () => !!window.beatmaker?.projects;
+
+const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }> = {
+  playStop: { group: 'transport', keywords: 'play stop graj start spacja', run: () => useProject.getState().togglePlaying() },
+  modeToggle: {
+    group: 'transport',
+    keywords: 'pattern utwór song tryb',
+    run: () => {
+      const s = useProject.getState();
+      s.setPlayMode(s.playMode === 'song' ? 'pattern' : 'song');
+    },
+  },
+  undo: { group: 'edit', keywords: 'cofnij undo', run: () => useProject.getState().undo() },
+  redo: { group: 'edit', keywords: 'ponów redo', run: () => useProject.getState().redo() },
+  newProject: { group: 'file', keywords: 'nowy pusty projekt', run: () => files() && void newProject() },
+  open: { group: 'file', keywords: 'otwórz wczytaj projekt', run: () => files() && useDialogs.getState().show('open') },
+  save: { group: 'file', keywords: 'zapisz save', run: saveCommand },
+  saveAs: { group: 'file', keywords: 'zapisz jako nazwa', run: () => files() && useDialogs.getState().show('saveAs') },
+  export: { group: 'file', keywords: 'eksport wav stems stemy plik render', run: () => useDialogs.getState().show('export') },
+  palette: { group: 'view', keywords: 'polecenia szukaj', run: () => useDialogs.getState().show('palette') },
+  settings: { group: 'view', keywords: 'ustawienia motyw kolory skróty klawisze', run: () => useDialogs.getState().toggleDrawer() },
+  workspaceCompose: { group: 'view', keywords: 'compose komponowanie układ', run: ws('compose') },
+  workspaceArrange: { group: 'view', keywords: 'arrange aranżacja playlista układ', run: ws('arrange') },
+  workspaceMix: { group: 'view', keywords: 'mix miks mixer układ', run: ws('mix') },
+  resetLayout: { group: 'view', keywords: 'reset widok układ paneli', run: () => useProject.getState().requestLayoutReset() },
+  showPlaylist: { group: 'view', keywords: 'playlist playlista aranżacja', run: () => useProject.getState().showPanel('playlist') },
+  showSequencer: { group: 'view', keywords: 'step sequencer perkusja kroki', run: () => useProject.getState().showPanel('sequencer') },
+  showPianoRoll: { group: 'view', keywords: 'piano roll nuty melodia', run: () => useProject.getState().showPanel('pianoRoll') },
+  showBrowser: { group: 'view', keywords: 'przeglądarka dźwięki sample', run: () => useProject.getState().showPanel('browser') },
+  showMixer: { group: 'view', keywords: 'mixer mikser głośność', run: () => useProject.getState().showPanel('mixer') },
+  themeGraphite: { group: 'theme', keywords: 'motyw graphite ciemny', run: () => setActiveTheme('graphite') },
+  themeFlat: { group: 'theme', keywords: 'motyw flat szary płaski', run: () => setActiveTheme('flat') },
+  themeGlass: { group: 'theme', keywords: 'motyw glass szkło rozmycie', run: () => setActiveTheme('glass') },
+};
+
+export function getActions(): ActionDef[] {
+  return ACTION_IDS.map((id) => ({ id, label: pl.actions[id] ?? id, ...RUN[id] }));
+}
+
+export function runAction(id: ActionId): void {
+  RUN[id].run();
+}
+
+// ---------- Skróty (plik skroty.json) ----------
+
+export const useHotkeys = create<{ bindings: Bindings; index: Map<string, ActionId> }>(() => ({
+  bindings: DEFAULT_BINDINGS,
+  index: comboIndex(DEFAULT_BINDINGS),
+}));
+
+export function setBindings(bindings: Bindings): void {
+  useHotkeys.setState({ bindings, index: comboIndex(bindings) });
+  const api = window.beatmaker?.settings;
+  const text = JSON.stringify({ version: 1, bindings }, null, 2);
+  try {
+    localStorage.setItem('sb.hotkeys', text);
+  } catch {
+    // brak pamięci
+  }
+  if (api) void api.write('skroty', text).catch((err) => console.warn('Zapis skrótów', err));
+}
+
+export async function loadHotkeys(): Promise<void> {
+  let raw: string | null = null;
+  try {
+    raw = (await window.beatmaker?.settings.read('skroty')) ?? localStorage.getItem('sb.hotkeys');
+  } catch {
+    raw = null;
+  }
+  if (!raw) return;
+  try {
+    const bindings = mergeBindings(JSON.parse(raw));
+    useHotkeys.setState({ bindings, index: comboIndex(bindings) });
+  } catch {
+    console.warn('Uszkodzony plik skrótów — używam domyślnych');
+  }
+}

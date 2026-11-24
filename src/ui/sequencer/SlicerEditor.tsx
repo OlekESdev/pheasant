@@ -8,6 +8,7 @@ import { setSample, setSlices, updateSlice } from '../../project/commands';
 import { useProject } from '../../project/store';
 import type { Channel, Slice } from '../../project/types';
 import { token } from '../../theme/applyTheme';
+import { useTheme } from '../../theme/themeStore';
 
 const H = 96;
 
@@ -41,6 +42,7 @@ export function SlicerEditor({ channel }: { channel: Channel }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
   const [sel, setSel] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const themeVersion = useTheme((t) => t.version);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(600);
   const slices = sample.slices;
@@ -126,7 +128,7 @@ export function SlicerEditor({ channel }: { channel: Channel }) {
       g.fillRect(x, 0, 1, H);
       g.fillText(`${i + 1}${s.reverse ? ' ⟲' : ''}${s.pitch ? ` ${s.pitch > 0 ? '+' : ''}${s.pitch}` : ''}`, x + 3, 11);
     });
-  }, [peaks, slices, width, sel, channel.color]);
+  }, [peaks, slices, width, sel, channel.color, themeVersion]);
 
   const sliceAt = (x: number) => {
     const f = x / width;
