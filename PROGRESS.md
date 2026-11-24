@@ -5,7 +5,7 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 ## Stan
 
 - **Aktualny etap:** 1 (szkielet i bezpieczeństwo) — UKOŃCZONY 2026-11-23. Claude sam uruchomił `install.bat` i `start.bat` na komputerze użytkownika: oba raporty CZYSTE (0 podatności, podpisy OK, licencje OK), okno działa, „Reset widoku” działa.
-- **Etap 2 (dźwięk i perkusja): ZBUDOWANY 2026-11-24**, sprawdzony w workspace (92 testy, 5 min odtwarzania w Electronie bez spóźnień). Czeka na test użytkownika (odsłuch 5 min).
+- **Etap 2 (dźwięk i perkusja): ZBUDOWANY 2026-11-24**, sprawdzony w workspace (92 testy, 5 min odtwarzania w Electronie bez spóźnień). Na komputerze użytkownika: 5 min gry startowego bitu, 0 spóźnionych uderzeń, opóźnienie 10 ms. Czeka na odsłuch i OK użytkownika.
 - **Następny krok:** etap 3 (melodia: piano roll, syntezator, sampler ze slicerem), po OK użytkownika.
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
