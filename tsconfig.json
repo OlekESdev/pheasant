@@ -16,5 +16,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["src", "electron/**/*.test.ts", "electron/security.ts"]
+  "include": ["src", "electron/security.test.ts", "electron/security.ts"]
 }

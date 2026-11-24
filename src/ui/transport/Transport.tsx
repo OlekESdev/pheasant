@@ -7,7 +7,9 @@ import { Knob } from '../controls/Knob';
 
 function Position() {
   const step = usePlayhead((s) => s.step);
-  const s = Math.max(0, step);
+  const songStep = usePlayhead((s) => s.songStep);
+  const mode = useProject((st) => st.playMode);
+  const s = Math.max(0, mode === 'song' ? songStep : step);
   const text = `${Math.floor(s / 16) + 1}.${Math.floor((s % 16) / 4) + 1}.${(s % 4) + 1}`;
   return (
     <span className="transport__pos" title={pl.transport.position}>
@@ -104,6 +106,24 @@ function Meter() {
   );
 }
 
+function ModeToggle() {
+  const mode = useProject((s) => s.playMode);
+  const setMode = useProject((s) => s.setPlayMode);
+  const opts = [
+    { id: 'pattern' as const, label: pl.transport.modePattern, hint: pl.transport.modePatternHint },
+    { id: 'song' as const, label: pl.transport.modeSong, hint: pl.transport.modeSongHint },
+  ];
+  return (
+    <div className="segment" role="group" aria-label={pl.transport.mode}>
+      {opts.map((o) => (
+        <button key={o.id} type="button" className={`segment__item${mode === o.id ? ' is-active' : ''}`} aria-pressed={mode === o.id} title={o.hint} onClick={() => setMode(o.id)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Transport() {
   const playing = useProject((s) => s.playing);
   const toggle = useProject((s) => s.togglePlaying);
@@ -133,6 +153,7 @@ export function Transport() {
       >
         {playing ? '■' : '▶'}
       </button>
+      <ModeToggle />
       <Position />
       <BpmField />
       <div className="transport__swing">

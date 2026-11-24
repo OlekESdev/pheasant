@@ -1,0 +1,101 @@
+// Jedyne miejsce, w którym okno programu dostaje dostęp do dysku: kilka wąskich kanałów IPC.
+// Okno nigdy nie podaje pełnych ścieżek — tylko nazwy projektów; pliki eksportu wybiera użytkownik w oknie systemowym.
+import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+import { freeName, listProjects, loadProject, MAX_EXPORT_BYTES, missingSamples, projectExists, safeName, saveProject, type SampleFile } from './storage';
+
+export function appFolders() {
+  const base = path.join(app.getPath('documents'), 'Słuchaj Bażancie');
+  return { projects: path.join(base, 'Projekty'), exports: path.join(base, 'Eksport') };
+}
+
+/** Pliki zapisane w tej sesji (tylko je wolno pokazać w Eksploratorze). */
+const written = new Set<string>();
+
+function trusted(e: IpcMainInvokeEvent): boolean {
+  const url = e.senderFrame?.url ?? '';
+  const win = BrowserWindow.fromWebContents(e.sender);
+  return !!win && e.senderFrame === e.sender.mainFrame && url.startsWith('file://');
+}
+
+function handle<A extends unknown[], R>(channel: string, fn: (e: IpcMainInvokeEvent, ...args: A) => R | Promise<R>): void {
+  ipcMain.handle(channel, async (e, ...args) => {
+    if (!trusted(e)) throw new Error('odmowa');
+    return fn(e, ...(args as A));
+  });
+}
+
+function toBytes(v: unknown): Uint8Array {
+  if (v instanceof Uint8Array) return v;
+  if (v instanceof ArrayBuffer) return new Uint8Array(v);
+  throw new Error('złe dane');
+}
+
+function toSamples(v: unknown): SampleFile[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 500).map((s: { id?: unknown; name?: unknown; bytes?: unknown }) => ({ id: String(s.id), name: String(s.name ?? ''), bytes: toBytes(s.bytes) }));
+}
+
+export function registerIpc(): void {
+  const dirs = appFolders();
+  fs.mkdirSync(dirs.projects, { recursive: true });
+
+  handle('project:list', () => listProjects(dirs.projects));
+  handle('project:exists', (_e, name: unknown) => projectExists(dirs.projects, safeName(name)));
+  handle('project:freeName', (_e, base: unknown) => freeName(dirs.projects, safeName(base, 'Beat')));
+  handle('project:missingSamples', (_e, name: unknown, ids: unknown) => missingSamples(dirs.projects, safeName(name), Array.isArray(ids) ? ids : []));
+  handle('project:save', (_e, name: unknown, json: unknown, samples: unknown) => saveProject(dirs.projects, safeName(name), String(json), toSamples(samples)));
+  handle('project:load', (_e, name: unknown) => loadProject(dirs.projects, safeName(name)));
+  handle('project:showFolder', () => {
+    void shell.openPath(dirs.projects);
+  });
+
+  handle('export:wav', async (e, suggested: unknown, data: unknown) => {
+    const bytes = toBytes(data);
+    if (bytes.byteLength > MAX_EXPORT_BYTES) throw new Error('za duży plik');
+    fs.mkdirSync(dirs.exports, { recursive: true });
+    const win = BrowserWindow.fromWebContents(e.sender)!;
+    const res = await dialog.showSaveDialog(win, {
+      title: 'Zapisz plik WAV',
+      defaultPath: path.join(dirs.exports, `${safeName(suggested, 'beat')}.wav`),
+      filters: [{ name: 'Plik WAV', extensions: ['wav'] }],
+      properties: ['showOverwriteConfirmation'],
+    });
+    if (res.canceled || !res.filePath) return null;
+    const file = res.filePath.toLowerCase().endsWith('.wav') ? res.filePath : `${res.filePath}.wav`;
+    fs.writeFileSync(file, bytes);
+    written.add(file);
+    return file;
+  });
+
+  /** Stemy: użytkownik wybiera folder, w nim powstaje podfolder z plikami. */
+  handle('export:pickFolder', async (e) => {
+    fs.mkdirSync(dirs.exports, { recursive: true });
+    const win = BrowserWindow.fromWebContents(e.sender)!;
+    const res = await dialog.showOpenDialog(win, { title: 'Wybierz folder na stemy', defaultPath: dirs.exports, properties: ['openDirectory', 'createDirectory'] });
+    if (res.canceled || !res.filePaths[0]) return null;
+    const token = res.filePaths[0];
+    pickedFolders.add(token);
+    return token;
+  });
+
+  handle('export:stem', (_e, folder: unknown, sub: unknown, fileName: unknown, data: unknown) => {
+    if (typeof folder !== 'string' || !pickedFolders.has(folder)) throw new Error('folder nie został wybrany');
+    const bytes = toBytes(data);
+    if (bytes.byteLength > MAX_EXPORT_BYTES) throw new Error('za duży plik');
+    const dir = path.join(folder, safeName(sub, 'stemy'));
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, `${safeName(fileName, 'stem')}.wav`);
+    fs.writeFileSync(file, bytes);
+    written.add(file);
+    written.add(dir);
+    return file;
+  });
+
+  handle('shell:showItem', (_e, file: unknown) => {
+    if (typeof file === 'string' && written.has(file)) shell.showItemInFolder(file);
+  });
+}
+
+const pickedFolders = new Set<string>();

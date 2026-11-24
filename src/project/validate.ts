@@ -3,13 +3,22 @@ import { resolveParams, type GeneratorKind } from '../instruments/types';
 import { CHANNEL_MIX_RANGES, defaultChannelMix, defaultGroup, defaultMixer } from '../mixer/defaults';
 import {
   CHANNEL_COLORS,
+  AUTO_PARAMS,
   GROUP_IDS,
   MAX_BPM,
+  MAX_SONG_STEPS,
+  MAX_TRACKS,
+  MIN_TRACKS,
   MAX_STEPS,
   MIN_BPM,
   PATTERN_LENGTHS,
   TICKS_PER_STEP,
+  type Arrangement,
+  type AutoLane,
+  type AutoParam,
+  type AutoTarget,
   type BusMix,
+  type Clip,
   type Channel,
   type ChannelMix,
   type DelayTime,
@@ -137,12 +146,55 @@ function validateMixer(v: unknown): MixerState {
   };
 }
 
+function validateTarget(v: unknown, channelIds: Set<string>): AutoTarget | null {
+  if (!isObj(v)) return null;
+  if (v['kind'] === 'master') return { kind: 'master', param: 'volume' };
+  if (v['kind'] === 'channel' && typeof v['channelId'] === 'string' && channelIds.has(v['channelId']) && AUTO_PARAMS.includes(v['param'] as AutoParam)) {
+    return { kind: 'channel', channelId: v['channelId'], param: v['param'] as AutoParam };
+  }
+  return null;
+}
+
+function validateArrangement(v: unknown, patterns: Pattern[], channelIds: Set<string>): Arrangement {
+  const patternIds = new Set(patterns.map((p) => p.id));
+  if (!isObj(v)) {
+    const first = patterns[0]!;
+    return { tracks: 8, clips: [{ id: 'clip-1', patternId: first.id, track: 0, start: 0, length: first.length }], lanes: [] };
+  }
+  const tracks = Math.round(num(v['tracks'], 8, MIN_TRACKS, MAX_TRACKS));
+  const clips: Clip[] = [];
+  for (const c of Array.isArray(v['clips']) ? v['clips'].slice(0, 4000) : []) {
+    if (!isObj(c) || typeof c['patternId'] !== 'string' || !patternIds.has(c['patternId'])) continue;
+    const start = Math.round(num(c['start'], 0, 0, MAX_SONG_STEPS - 1));
+    clips.push({
+      id: typeof c['id'] === 'string' ? c['id'] : `clip-${clips.length}`,
+      patternId: c['patternId'],
+      track: Math.round(num(c['track'], 0, 0, tracks - 1)),
+      start,
+      length: Math.round(num(c['length'], 16, 1, MAX_SONG_STEPS - start)),
+    });
+  }
+  const lanes: AutoLane[] = [];
+  for (const l of Array.isArray(v['lanes']) ? v['lanes'].slice(0, 64) : []) {
+    if (!isObj(l)) continue;
+    const target = validateTarget(l['target'], channelIds);
+    if (!target) continue;
+    const points = (Array.isArray(l['points']) ? l['points'] : [])
+      .filter(isObj)
+      .map((p) => ({ step: num(p['step'], 0, 0, MAX_SONG_STEPS), value: num(p['value'], 0.5, 0, 1) }))
+      .sort((a, b) => a.step - b.step)
+      .slice(0, 2000);
+    lanes.push({ id: typeof l['id'] === 'string' ? l['id'] : `lane-${lanes.length}`, target, points });
+  }
+  return { tracks, clips, lanes };
+}
+
 /**
- * Sprawdza i naprawia wczytany projekt (wersje 1–3). Zwraca null, jeśli nie da się go użyć.
- * Brakujące lub błędne pola dostają bezpieczne wartości domyślne; wynik ma zawsze wersję 3.
+ * Sprawdza i naprawia wczytany projekt (wersje 1–4). Zwraca null, jeśli nie da się go użyć.
+ * Brakujące lub błędne pola dostają bezpieczne wartości domyślne; wynik ma zawsze wersję 4.
  */
 export function validateProject(raw: unknown): ProjectDoc | null {
-  if (!isObj(raw) || ![1, 2, 3].includes(raw['version'] as number) || !Array.isArray(raw['channels']) || !Array.isArray(raw['patterns'])) {
+  if (!isObj(raw) || ![1, 2, 3, 4].includes(raw['version'] as number) || !Array.isArray(raw['channels']) || !Array.isArray(raw['patterns'])) {
     return null;
   }
 
@@ -196,7 +248,7 @@ export function validateProject(raw: unknown): ProjectDoc | null {
       : patterns[0]!.id;
 
   return {
-    version: 3,
+    version: 4,
     name: typeof raw['name'] === 'string' && raw['name'].trim() ? raw['name'] : 'Nowy bit',
     bpm: num(raw['bpm'], 140, MIN_BPM, MAX_BPM),
     swing: num(raw['swing'], 0, 0, 100),
@@ -205,5 +257,6 @@ export function validateProject(raw: unknown): ProjectDoc | null {
     patterns,
     activePatternId: activeId,
     mixer: validateMixer(raw['mixer']),
+    arrangement: validateArrangement(raw['arrangement'], patterns, ids),
   };
 }

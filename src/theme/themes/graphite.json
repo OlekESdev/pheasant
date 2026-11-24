@@ -288,6 +288,26 @@
       "thumb": "{primitive.color.gray.200}",
       "thumb-border": "{primitive.color.gray.500}",
       "zero": "{primitive.color.gray.500}"
+    },
+    "menu": {
+      "bg": "{semantic.bg.raised}",
+      "hover": "{semantic.bg.active}",
+      "border": "{semantic.border.default}",
+      "shadow": "{semantic.shadow}"
+    },
+    "modal": {
+      "backdrop": "rgba(0, 0, 0, 0.55)",
+      "bg": "{semantic.bg.panel}",
+      "border": "{semantic.border.default}",
+      "radius": "{primitive.radius.lg}",
+      "width": "460px",
+      "choice-active": "{semantic.accent.soft}"
+    },
+    "playlist": {
+      "head-width": "170px",
+      "head-bg": "{semantic.bg.raised}",
+      "head-text": "{semantic.text.secondary}",
+      "progress": "{semantic.accent.base}"
     }
   }
 }

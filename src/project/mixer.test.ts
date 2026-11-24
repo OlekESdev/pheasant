@@ -47,7 +47,7 @@ describe('mikser w projekcie', () => {
       delete c.mix;
     }
     const fixed = validateProject(v2)!;
-    expect(fixed.version).toBe(3);
+    expect(fixed.version).toBe(4);
     expect(fixed.mixer).toEqual(defaultMixer());
     expect(fixed.channels.find((c) => c.kind === 'hat')!.mix).toEqual(defaultChannelMix('hat', 'drums'));
     expect(fixed.channels.find((c) => c.kind === 'bass808')!.group).toBe('bass');

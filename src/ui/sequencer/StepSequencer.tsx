@@ -5,6 +5,7 @@ import { selectActivePattern, usePlayhead, useProject } from '../../project/stor
 import { DEFAULT_VELOCITY, PATTERN_LENGTHS, STEPS_PER_BAR } from '../../project/types';
 import { ChannelEditor } from './ChannelEditor';
 import { ChannelRow } from './ChannelRow';
+import { PatternPicker } from './PatternPicker';
 
 /** Podświetlenie aktualnie granego kroku przez jedną regułę CSS (bez przerysowywania siatki). */
 function PlayheadStyle() {
@@ -50,6 +51,8 @@ export function StepSequencer() {
     <div className="seq">
       <PlayheadStyle />
       <div className="seq__toolbar">
+        <PatternPicker />
+        <span className="piano__sep" />
         <span className="seq__toolbar-label">{pl.sequencer.length}</span>
         <div className="segment" role="group" aria-label={pl.sequencer.length}>
           {PATTERN_LENGTHS.map((len) => (

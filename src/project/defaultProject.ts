@@ -41,7 +41,7 @@ export function createDefaultProject(): ProjectDoc {
     'ch-perc': pattern(['................', '.......x........', '................', '.......x.....x..'], 80),
   };
   return {
-    version: 3,
+    version: 4,
     name: 'Nowy bit',
     bpm: 140,
     swing: 0,
@@ -50,5 +50,6 @@ export function createDefaultProject(): ProjectDoc {
     patterns: [{ id: 'pat-1', name: 'Pattern 1', length: 64, steps, notes: Object.fromEntries(channels.map((c) => [c.id, []])) }],
     activePatternId: 'pat-1',
     mixer: defaultMixer(),
+    arrangement: { tracks: 8, clips: [{ id: 'clip-1', patternId: 'pat-1', track: 0, start: 0, length: 64 }], lanes: [] },
   };
 }

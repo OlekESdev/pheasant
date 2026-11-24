@@ -13,6 +13,9 @@ export interface MasterParams {
   volumeDb: number;
 }
 
+/** Opóźnienie limitera (wyprzedzenie 2 ms) w próbkach. */
+export const limiterLatency = (sr: number) => Math.max(1, Math.round(0.002 * sr));
+
 /** Sufit limitera: −1 dBFS. */
 export const CEILING = 10 ** (-1 / 20);
 const KNEE = 0.8;
@@ -53,7 +56,7 @@ export class MasterDsp {
     this.eqL = new ThreeBandEq(sr);
     this.eqR = new ThreeBandEq(sr);
     this.glue = new Compressor(sr);
-    this.look = Math.max(1, Math.round(0.002 * sr));
+    this.look = limiterLatency(sr);
     this.dl = new Float32Array(this.look);
     this.dr = new Float32Array(this.look);
     this.req = new Float32Array(this.look).fill(1);
@@ -71,9 +74,10 @@ export class MasterDsp {
     this.glue.set({ threshold: -g * 16, ratio: 2, attack: 0.01, release: 0.15, makeup: g * 4, knee: 6 });
   }
 
-  process(inL: Float32Array, inR: Float32Array, outL: Float32Array, outR: Float32Array): void {
+  /** @param autoGain automatyzacja głośności mastera (mnożnik 0…1). */
+  process(inL: Float32Array, inR: Float32Array, outL: Float32Array, outR: Float32Array, autoGain = 1): void {
     const n = outL.length;
-    const tVol = this.p.volumeDb <= -59.9 ? 0 : 10 ** (this.p.volumeDb / 20);
+    const tVol = (this.p.volumeDb <= -59.9 ? 0 : 10 ** (this.p.volumeDb / 20)) * autoGain;
     const tClip = 10 ** (this.p.clipDb / 20);
     const dVol = (tVol - this.vol) / n;
     const dClip = (tClip - this.clipGain) / n;

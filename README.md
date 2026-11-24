@@ -23,7 +23,8 @@ Kliknij dwukrotnie `start.bat`.
 | Program | Ten folder |
 | Ułożenie paneli | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
 | Zaimportowane próbki audio | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
-| Bieżący bit | Zapisuje się sam, w pamięci programu w `%APPDATA%\Słuchaj Bażancie` (zapis do plików dojdzie razem z eksportem) |
+| Projekty | `Dokumenty\Słuchaj Bażancie\Projekty\<nazwa>` — plik projektu, kopie próbek i 50 poprzednich wersji. Autozapis co 30 sekund |
+| Eksport WAV | Domyślnie `Dokumenty\Słuchaj Bażancie\Eksport` (miejsce wybierasz przy zapisie) |
 | Motywy wyglądu | `src/theme/themes/` (od etapu 6 także własne motywy) |
 
 ## Skróty
@@ -33,6 +34,9 @@ Kliknij dwukrotnie `start.bat`.
 | Spacja | Odtwarzaj / zatrzymaj |
 | Ctrl+Z | Cofnij |
 | Ctrl+Y lub Ctrl+Shift+Z | Ponów |
+| Ctrl+S | Zapisz projekt |
+| Ctrl+O | Otwórz projekt |
+| Ctrl+E | Eksport do WAV |
 | Podwójne kliknięcie pokrętła | Wartość domyślna |
 | Shift + przeciąganie pokrętła | Precyzyjne ustawianie |
 | Z S X D C V G B H N J M | Granie na klawiaturze jak na pianinie (dolny rząd) |
@@ -42,6 +46,11 @@ Kliknij dwukrotnie `start.bat`.
 | W piano rollu: Shift + przeciąganie | Zaznacz kilka nut |
 | W piano rollu: Delete | Usuń zaznaczone nuty |
 | W piano rollu: Ctrl + kółko myszy | Przybliż / oddal |
+| Playlista: kliknięcie w pustym miejscu | Postaw pattern (wybrany w „Pędzel”) |
+| Playlista: prawy przycisk | Usuń klip albo punkt automatyzacji |
+| Playlista: Ctrl+D | Kopia zaznaczonego klipu zaraz za nim |
+| Playlista: podwójne kliknięcie klipu | Edytuj ten pattern |
+| Playlista: Ctrl + kółko myszy | Przybliż / oddal |
 | Mikser: podwójne kliknięcie suwaka | Głośność domyślna |
 | Mikser: przycisk „Pełny ekran” | Powiększa mikser na całe okno |
 

@@ -1,6 +1,7 @@
 import { pl } from '../locale/pl';
 import { useProject, type WorkspaceId } from '../project/store';
 import logoMark from './logo-mark.png';
+import { FileMenu } from './file/FileMenu';
 import { Transport } from './transport/Transport';
 
 const WORKSPACES: { id: WorkspaceId; label: string }[] = [
@@ -19,6 +20,8 @@ export function TopBar() {
         <img className="topbar__logo" src={logoMark} alt="" aria-hidden="true" />
         {pl.app.name}
       </div>
+
+      <FileMenu />
 
       <nav className="segment" aria-label={pl.topbar.workspaces}>
         {WORKSPACES.map((w) => (

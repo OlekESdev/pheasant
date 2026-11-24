@@ -1,6 +1,7 @@
 import type { MasterParams } from './dsp/master';
 import type { StripParams } from './dsp/strip';
 import { GROUP_IDS, type Channel, type GroupId, type ProjectDoc } from '../project/types';
+import { autoToCutoff, autoToGain, autoToPan } from '../engine/sequence';
 import mixerUrl from './worklets/mixer.worklet.ts?worker&url';
 
 export interface MeterMessage {
@@ -25,9 +26,48 @@ interface ChannelNodes {
   group: GroupId;
   last: string;
   duckAmount: number;
+  reverb: number;
+  delay: number;
 }
 
 const dbToGain = (db: number) => (db <= -59.9 ? 0 : 10 ** (db / 20));
+
+const NODE_OPTS: AudioWorkletNodeOptions = {
+  numberOfInputs: 1,
+  numberOfOutputs: 1,
+  outputChannelCount: [2],
+  channelCount: 2,
+  channelCountMode: 'explicit',
+  channelInterpretation: 'speakers',
+};
+
+function stripParams(ch: Channel, anySolo: boolean): StripParams {
+  return {
+    trimDb: ch.mix.trim,
+    hpf: ch.mix.hpf,
+    low: ch.mix.low,
+    mid: ch.mix.mid,
+    high: ch.mix.high,
+    comp: ch.mix.comp,
+    sat: ch.mix.sat,
+    volumeDb: ch.volume,
+    pan: ch.pan,
+    mute: anySolo ? !ch.solo : ch.mute,
+  };
+}
+
+function busParams(bus: ProjectDoc['mixer']['groups'][GroupId]): StripParams {
+  return { trimDb: 0, hpf: 20, low: bus.low, mid: bus.mid, high: bus.high, comp: bus.comp, sat: 0, volumeDb: bus.volume, pan: bus.pan, mute: bus.mute };
+}
+
+function masterParams(m: ProjectDoc['mixer']['master']): MasterParams {
+  return { low: m.low, mid: m.mid, high: m.high, glue: m.glue, clipDb: m.clip, volumeDb: m.volume };
+}
+
+/** Węzeł procesora z ustawieniami startowymi (w eksporcie offline wiadomości mogą dojść za późno). */
+function node(ctx: BaseAudioContext, name: string, processorOptions?: unknown): AudioWorkletNode {
+  return new AudioWorkletNode(ctx, name, processorOptions === undefined ? NODE_OPTS : { ...NODE_OPTS, processorOptions });
+}
 
 /** Ładuje procesory miksera do kontekstu audio (raz na kontekst). */
 export async function loadMixerWorklet(ctx: BaseAudioContext): Promise<void> {
@@ -52,30 +92,31 @@ export class MixerGraph {
   readonly previewInput: GainNode;
   private lastMaster = '';
   private lastFx = '';
+  /** Parametry sterowane teraz automatyzacją (sync ich nie nadpisuje). */
+  private readonly automated = new Set<string>();
 
   constructor(
     private readonly ctx: BaseAudioContext,
     private readonly onMeter: MeterSink | null,
     destination: AudioNode = ctx.destination,
+    /** Projekt, którego ustawienia węzły dostają od razu przy tworzeniu. */
+    initial?: ProjectDoc,
   ) {
-    const opts: AudioWorkletNodeOptions = {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
-      outputChannelCount: [2],
-      channelCount: 2,
-      channelCountMode: 'explicit',
-      channelInterpretation: 'speakers',
-    };
-    this.master = new AudioWorkletNode(ctx, 'sb-master', opts);
+    this.master = node(ctx, 'sb-master', initial ? { params: masterParams(initial.mixer.master) } : undefined);
     this.master.connect(destination);
     this.listen(this.master, 'master');
 
-    this.reverb = new AudioWorkletNode(ctx, 'sb-reverb', opts);
-    this.delay = new AudioWorkletNode(ctx, 'sb-delay', opts);
+    const fx = initial?.mixer.fx;
+    this.reverb = node(ctx, 'sb-reverb', fx ? { size: fx.reverbSize, damp: fx.reverbDamp } : undefined);
+    this.delay = node(ctx, 'sb-delay', fx && initial ? { bpm: initial.bpm, time: fx.delayTime, feedback: fx.delayFeedback } : undefined);
     this.revSend = ctx.createGain();
     this.delSend = ctx.createGain();
     this.revReturn = ctx.createGain();
     this.delReturn = ctx.createGain();
+    if (fx) {
+      this.revReturn.gain.value = dbToGain(fx.reverbReturn);
+      this.delReturn.gain.value = dbToGain(fx.delayReturn);
+    }
     this.revSend.connect(this.reverb);
     this.delSend.connect(this.delay);
     this.reverb.connect(this.revReturn);
@@ -84,10 +125,10 @@ export class MixerGraph {
     this.delReturn.connect(this.master);
 
     for (const g of GROUP_IDS) {
-      const node = new AudioWorkletNode(ctx, 'sb-strip', opts);
-      node.connect(this.master);
-      this.listen(node, `group:${g}`);
-      this.groups.set(g, { node, last: '' });
+      const n = node(ctx, 'sb-strip', initial ? { params: busParams(initial.mixer.groups[g]) } : undefined);
+      n.connect(this.master);
+      this.listen(n, `group:${g}`);
+      this.groups.set(g, { node: n, last: '' });
     }
 
     this.previewInput = ctx.createGain();
@@ -116,50 +157,29 @@ export class MixerGraph {
     }
     const t = this.ctx.currentTime;
     for (const ch of doc.channels) {
+      const params = stripParams(ch, anySolo);
       let n = this.channels.get(ch.id);
-      if (!n) n = this.createChannel(ch);
+      if (!n) n = this.createChannel(ch, params);
       if (n.group !== ch.group) {
         n.strip.disconnect(this.groups.get(n.group)!.node);
         n.strip.connect(this.groups.get(ch.group)!.node);
         n.group = ch.group;
       }
-      const params: StripParams = {
-        trimDb: ch.mix.trim,
-        hpf: ch.mix.hpf,
-        low: ch.mix.low,
-        mid: ch.mix.mid,
-        high: ch.mix.high,
-        comp: ch.mix.comp,
-        sat: ch.mix.sat,
-        volumeDb: ch.volume,
-        pan: ch.pan,
-        mute: anySolo ? !ch.solo : ch.mute,
-      };
       const key = JSON.stringify(params);
       if (key !== n.last) {
         n.strip.port.postMessage({ type: 'set', params });
         n.last = key;
       }
-      n.rev.gain.setTargetAtTime(ch.mix.reverb, t, 0.02);
-      n.del.gain.setTargetAtTime(ch.mix.delay, t, 0.02);
+      if (!this.automated.has(`${ch.id}:reverb`)) n.rev.gain.setTargetAtTime(ch.mix.reverb, t, 0.02);
+      if (!this.automated.has(`${ch.id}:delay`)) n.del.gain.setTargetAtTime(ch.mix.delay, t, 0.02);
       n.duckAmount = ch.mix.duck;
+      n.reverb = ch.mix.reverb;
+      n.delay = ch.mix.delay;
     }
 
     for (const g of GROUP_IDS) {
-      const bus = doc.mixer.groups[g];
       const entry = this.groups.get(g)!;
-      const params: StripParams = {
-        trimDb: 0,
-        hpf: 20,
-        low: bus.low,
-        mid: bus.mid,
-        high: bus.high,
-        comp: bus.comp,
-        sat: 0,
-        volumeDb: bus.volume,
-        pan: bus.pan,
-        mute: bus.mute,
-      };
+      const params = busParams(doc.mixer.groups[g]);
       const key = JSON.stringify(params);
       if (key !== entry.last) {
         entry.node.port.postMessage({ type: 'set', params });
@@ -167,8 +187,7 @@ export class MixerGraph {
       }
     }
 
-    const m = doc.mixer.master;
-    const mp: MasterParams = { low: m.low, mid: m.mid, high: m.high, glue: m.glue, clipDb: m.clip, volumeDb: m.volume };
+    const mp = masterParams(doc.mixer.master);
     const mk = JSON.stringify(mp);
     if (mk !== this.lastMaster) {
       this.master.port.postMessage({ type: 'set', params: mp });
@@ -186,17 +205,9 @@ export class MixerGraph {
     }
   }
 
-  private createChannel(ch: Channel): ChannelNodes {
-    const opts: AudioWorkletNodeOptions = {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
-      outputChannelCount: [2],
-      channelCount: 2,
-      channelCountMode: 'explicit',
-      channelInterpretation: 'speakers',
-    };
+  private createChannel(ch: Channel, params: StripParams): ChannelNodes {
     const duck = this.ctx.createGain();
-    const strip = new AudioWorkletNode(this.ctx, 'sb-strip', opts);
+    const strip = node(this.ctx, 'sb-strip', { params });
     const rev = this.ctx.createGain();
     const del = this.ctx.createGain();
     rev.gain.value = ch.mix.reverb;
@@ -208,7 +219,7 @@ export class MixerGraph {
     rev.connect(this.revSend);
     del.connect(this.delSend);
     this.listen(strip, ch.id);
-    const n: ChannelNodes = { duck, strip, rev, del, group: ch.group, last: '', duckAmount: ch.mix.duck };
+    const n: ChannelNodes = { duck, strip, rev, del, group: ch.group, last: '', duckAmount: ch.mix.duck, reverb: ch.mix.reverb, delay: ch.mix.delay };
     this.channels.set(ch.id, n);
     return n;
   }
@@ -238,6 +249,71 @@ export class MixerGraph {
       n.duck.gain.cancelScheduledValues(t);
       n.duck.gain.setTargetAtTime(1, t, 0.01);
     }
+  }
+
+  /** AudioParam sterowany automatyzacją dla klucza „kanał:parametr” albo „master:volume”. */
+  private autoParam(key: string): { param: AudioParam; map: (v: number) => number } | null {
+    if (key === 'master:volume') {
+      const p = this.master.parameters.get('autoGain');
+      return p ? { param: p, map: autoToGain } : null;
+    }
+    const i = key.lastIndexOf(':');
+    const n = this.channels.get(key.slice(0, i));
+    if (!n) return null;
+    switch (key.slice(i + 1)) {
+      case 'volume': {
+        const p = n.strip.parameters.get('autoGain');
+        return p ? { param: p, map: autoToGain } : null;
+      }
+      case 'pan': {
+        const p = n.strip.parameters.get('autoPan');
+        return p ? { param: p, map: autoToPan } : null;
+      }
+      case 'filter': {
+        const p = n.strip.parameters.get('autoLpf');
+        return p ? { param: p, map: autoToCutoff } : null;
+      }
+      case 'reverb':
+        return { param: n.rev.gain, map: (v) => v };
+      case 'delay':
+        return { param: n.del.gain, map: (v) => v };
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * Ustawia wartość automatyzacji na czas `time`. Pierwsze wywołanie (jump) skacze do wartości,
+   * kolejne płynnie przechodzą liniowo od poprzedniej.
+   */
+  automate(key: string, value: number, time: number, jump: boolean): void {
+    const a = this.autoParam(key);
+    if (!a) return;
+    const v = a.map(value);
+    const t = Math.max(time, this.ctx.currentTime);
+    if (jump || !this.automated.has(key)) {
+      a.param.cancelScheduledValues(t);
+      a.param.setValueAtTime(v, t);
+      this.automated.add(key);
+    } else {
+      a.param.linearRampToValueAtTime(v, t);
+    }
+  }
+
+  /** Wyłącza automatyzację: wszystkie parametry wracają do neutralnych (lub do pokręteł w mikserze). */
+  resetAutomation(): void {
+    const t = this.ctx.currentTime;
+    for (const key of this.automated) {
+      const a = this.autoParam(key);
+      if (!a) continue;
+      a.param.cancelScheduledValues(t);
+      const param = key.slice(key.lastIndexOf(':') + 1);
+      const n = this.channels.get(key.slice(0, key.lastIndexOf(':')));
+      const neutral =
+        param === 'volume' ? 1 : param === 'pan' ? 0 : param === 'filter' ? 20000 : param === 'reverb' ? (n?.reverb ?? 0) : (n?.delay ?? 0);
+      a.param.setTargetAtTime(neutral, t, 0.02);
+    }
+    this.automated.clear();
   }
 
   resetLufs(): void {

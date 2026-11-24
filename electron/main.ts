@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, session } from 'electron';
 import path from 'node:path';
+import { registerIpc } from './ipc';
 import { isAllowedUrl, SECURE_WEB_PREFERENCES } from './security';
 
 // Każdy proces renderujący w piaskownicy.
@@ -89,6 +90,7 @@ app.on('web-contents-created', (_event, contents) => {
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   hardenSession();
+  registerIpc();
   createWindow();
 });
 

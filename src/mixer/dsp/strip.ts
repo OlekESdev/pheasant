@@ -18,6 +18,14 @@ export interface StripParams {
   mute: boolean;
 }
 
+/** Automatyzacja na blok: głośność (mnożnik), przesunięcie panoramy, filtr dolnoprzepustowy. */
+export interface AutoInput {
+  gain: number;
+  pan: number;
+  lpf: number;
+}
+export const NO_AUTO: AutoInput = { gain: 1, pan: 0, lpf: 20000 };
+
 export const DEFAULT_STRIP: StripParams = { trimDb: 0, hpf: 20, low: 0, mid: 0, high: 0, comp: 0, sat: 0, volumeDb: 0, pan: 0, mute: false };
 
 const dbToGain = (db: number) => (db <= -59.9 ? 0 : 10 ** (db / 20));
@@ -44,6 +52,10 @@ export class StripDsp {
   private trim = 1;
   readonly meter = new LevelMeter();
   private maxGr = 0;
+  // automatyzacja (filtr dolnoprzepustowy do „zamulania”)
+  private readonly lpL: Biquad;
+  private readonly lpR: Biquad;
+  private lpFreq = 20000;
 
   constructor(private readonly sr: number) {
     this.hpL = new Biquad(sr, 'highpass', 20, Math.SQRT1_2);
@@ -51,6 +63,8 @@ export class StripDsp {
     this.eqL = new ThreeBandEq(sr);
     this.eqR = new ThreeBandEq(sr);
     this.comp = new Compressor(sr);
+    this.lpL = new Biquad(sr, 'lowpass', 20000, Math.SQRT1_2);
+    this.lpR = new Biquad(sr, 'lowpass', 20000, Math.SQRT1_2);
     this.set(DEFAULT_STRIP);
   }
 
@@ -65,15 +79,25 @@ export class StripDsp {
     this.p = { ...p };
   }
 
-  private targets(): [number, number, number] {
-    const [pl, pr] = panGains(this.p.pan);
-    const g = this.p.mute ? 0 : dbToGain(this.p.volumeDb);
+  private targets(auto: AutoInput): [number, number, number] {
+    const [pl, pr] = panGains(this.p.pan + auto.pan);
+    const g = this.p.mute ? 0 : dbToGain(this.p.volumeDb) * auto.gain;
     return [g * pl, g * pr, dbToGain(this.p.trimDb)];
   }
 
-  process(inL: Float32Array, inR: Float32Array, outL: Float32Array, outR: Float32Array): void {
+  /**
+   * @param auto wartości automatyzacji dla tego bloku (głośność 0…1, przesunięcie panoramy, filtr w Hz).
+   */
+  process(inL: Float32Array, inR: Float32Array, outL: Float32Array, outR: Float32Array, auto: AutoInput = NO_AUTO): void {
     const n = outL.length;
-    const [tL, tR, tTrim] = this.targets();
+    const [tL, tR, tTrim] = this.targets(auto);
+    const lp = Math.min(20000, Math.max(60, auto.lpf));
+    if (Math.abs(lp - this.lpFreq) > this.lpFreq * 0.003) {
+      this.lpL.set('lowpass', lp, Math.SQRT1_2);
+      this.lpR.set('lowpass', lp, Math.SQRT1_2);
+      this.lpFreq = lp;
+    }
+    const useLp = this.lpFreq < 19900;
     const dL = (tL - this.gainL) / n;
     const dR = (tR - this.gainR) / n;
     const dT = (tTrim - this.trim) / n;
@@ -100,6 +124,10 @@ export class StripDsp {
       if (sat > 0.001) {
         l = Math.tanh(l * drive) * norm;
         r = Math.tanh(r * drive) * norm;
+      }
+      if (useLp) {
+        l = this.lpL.process(l);
+        r = this.lpR.process(r);
       }
       this.gainL += dL;
       this.gainR += dR;

@@ -6,6 +6,7 @@ import { useProject } from '../project/store';
 import { browserStorage, clearLayout, loadLayout, saveLayout } from './layoutStorage';
 import { isPanelId } from './panels';
 import { Placeholder } from './Placeholder';
+import { Playlist } from './playlist/Playlist';
 import { SoundBrowser } from './browser/SoundBrowser';
 import { StepSequencer } from './sequencer/StepSequencer';
 import { PianoRoll } from './pianoroll/PianoRoll';
@@ -24,7 +25,7 @@ class ReactPanel implements IContentRenderer {
   init(): void {
     this.root = createRoot(this.element);
     const content =
-      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
+      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : this.name === 'playlist' ? <Playlist /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
     this.root.render(content);
   }
 

@@ -10,13 +10,21 @@ import {
   MAX_STEPS,
   MIN_BPM,
   TICKS_PER_STEP,
+  MAX_SONG_STEPS,
+  MAX_TRACKS,
+  MIN_TRACKS,
+  type AutoLane,
+  type AutoPoint,
+  type AutoTarget,
   type BusMix,
   type Channel,
+  type Clip,
   type ChannelMix,
   type FxMix,
   type GroupId,
   type MasterMix,
   type Note,
+  type Pattern,
   type PatternLength,
   type ProjectDoc,
   type ProjectKey,
@@ -178,7 +186,8 @@ export const removeChannel = (channelId: string): Command => ({
       delete notes[channelId];
       return { ...p, steps, notes };
     });
-    return { ...doc, channels: doc.channels.filter((c) => c.id !== channelId), patterns };
+    const lanes = doc.arrangement.lanes.filter((l) => !(l.target.kind === 'channel' && l.target.channelId === channelId));
+    return { ...doc, channels: doc.channels.filter((c) => c.id !== channelId), patterns, arrangement: { ...doc.arrangement, lanes } };
   },
 });
 
@@ -396,4 +405,164 @@ export const setFxMix = (patch: Partial<FxMix>, mergeKey?: string): Command => (
   label: 'Zmiana efektów',
   ...(mergeKey ? { mergeKey } : {}),
   apply: (doc) => ({ ...doc, mixer: { ...doc.mixer, fx: { ...doc.mixer.fx, ...clampMix<FxMix>(patch, FX_RANGES) } } }),
+});
+
+// ---------- Patterny ----------
+
+function emptyPattern(doc: ProjectDoc, id: string, name: string, length: PatternLength): Pattern {
+  return {
+    id,
+    name,
+    length,
+    steps: Object.fromEntries(doc.channels.map((c) => [c.id, new Array<number>(MAX_STEPS).fill(0)])),
+    notes: Object.fromEntries(doc.channels.map((c) => [c.id, []])),
+  };
+}
+
+/** Następna wolna nazwa „Pattern N”. */
+export function nextPatternName(doc: ProjectDoc): string {
+  let n = doc.patterns.length + 1;
+  const names = new Set(doc.patterns.map((p) => p.name));
+  while (names.has(`Pattern ${n}`)) n++;
+  return `Pattern ${n}`;
+}
+
+export const addPattern = (id = newId('pat'), name?: string): Command => ({
+  label: 'Nowy pattern',
+  apply: (doc) => {
+    const active = doc.patterns.find((p) => p.id === doc.activePatternId);
+    const pattern = emptyPattern(doc, id, name ?? nextPatternName(doc), active?.length ?? 16);
+    return { ...doc, patterns: [...doc.patterns, pattern], activePatternId: id };
+  },
+});
+
+export const duplicatePattern = (sourceId: string, id = newId('pat')): Command => ({
+  label: 'Kopia patternu',
+  apply: (doc) => {
+    const src = doc.patterns.find((p) => p.id === sourceId);
+    if (!src) return doc;
+    const copy: Pattern = {
+      ...src,
+      id,
+      name: `${src.name} (kopia)`.slice(0, 40),
+      steps: Object.fromEntries(Object.entries(src.steps).map(([k, v]) => [k, [...v]])),
+      notes: Object.fromEntries(Object.entries(src.notes).map(([k, v]) => [k, v.map((n) => ({ ...n, id: newId('n') }))])),
+    };
+    const i = doc.patterns.indexOf(src);
+    const patterns = [...doc.patterns.slice(0, i + 1), copy, ...doc.patterns.slice(i + 1)];
+    return { ...doc, patterns, activePatternId: id };
+  },
+});
+
+export const renamePattern = (id: string, name: string): Command => ({
+  label: 'Zmiana nazwy patternu',
+  apply: (doc) => {
+    const clean = name.trim().slice(0, 40);
+    if (!clean) return doc;
+    return { ...doc, patterns: doc.patterns.map((p) => (p.id === id ? { ...p, name: clean } : p)) };
+  },
+});
+
+export const removePattern = (id: string): Command => ({
+  label: 'Usunięcie patternu',
+  apply: (doc) => {
+    if (doc.patterns.length <= 1 || !doc.patterns.some((p) => p.id === id)) return doc;
+    const i = doc.patterns.findIndex((p) => p.id === id);
+    const patterns = doc.patterns.filter((p) => p.id !== id);
+    const activePatternId = doc.activePatternId === id ? patterns[Math.max(0, i - 1)]!.id : doc.activePatternId;
+    const clips = doc.arrangement.clips.filter((c) => c.patternId !== id);
+    return { ...doc, patterns, activePatternId, arrangement: { ...doc.arrangement, clips } };
+  },
+});
+
+// ---------- Playlista ----------
+
+function cleanClip(c: Clip, doc: ProjectDoc): Clip {
+  const start = Math.max(0, Math.min(MAX_SONG_STEPS - 1, Math.round(c.start)));
+  return {
+    id: c.id,
+    patternId: c.patternId,
+    track: Math.max(0, Math.min(doc.arrangement.tracks - 1, Math.round(c.track))),
+    start,
+    length: Math.max(1, Math.min(MAX_SONG_STEPS - start, Math.round(c.length))),
+  };
+}
+
+function mapArrangement(doc: ProjectDoc, fn: (a: ProjectDoc['arrangement']) => ProjectDoc['arrangement']): ProjectDoc {
+  return { ...doc, arrangement: fn(doc.arrangement) };
+}
+
+export const addClip = (clip: Clip, mergeKey?: string): Command => ({
+  label: 'Dodanie klipu',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) =>
+    doc.patterns.some((p) => p.id === clip.patternId)
+      ? mapArrangement(doc, (a) => ({ ...a, clips: [...a.clips, cleanClip(clip, doc)] }))
+      : doc,
+});
+
+export const updateClips = (clips: Clip[], mergeKey?: string): Command => ({
+  label: 'Zmiana klipów',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => {
+    const byId = new Map(clips.map((c) => [c.id, cleanClip(c, doc)]));
+    return mapArrangement(doc, (a) => ({ ...a, clips: a.clips.map((c) => byId.get(c.id) ?? c) }));
+  },
+});
+
+export const removeClips = (ids: string[]): Command => ({
+  label: 'Usunięcie klipów',
+  apply: (doc) => {
+    const set = new Set(ids);
+    return mapArrangement(doc, (a) => ({ ...a, clips: a.clips.filter((c) => !set.has(c.id)) }));
+  },
+});
+
+export const setTrackCount = (tracks: number): Command => ({
+  label: 'Liczba ścieżek',
+  apply: (doc) => {
+    const n = Math.max(MIN_TRACKS, Math.min(MAX_TRACKS, Math.round(tracks)));
+    const used = doc.arrangement.clips.reduce((m, c) => Math.max(m, c.track + 1), 0);
+    return mapArrangement(doc, (a) => ({ ...a, tracks: Math.max(n, used) }));
+  },
+});
+
+// ---------- Automatyzacja ----------
+
+function cleanPoints(points: AutoPoint[]): AutoPoint[] {
+  const sorted = points
+    .map((p) => ({ step: Math.max(0, Math.min(MAX_SONG_STEPS, Math.round(p.step * 4) / 4)), value: Math.max(0, Math.min(1, p.value)) }))
+    .sort((a, b) => a.step - b.step);
+  const out: AutoPoint[] = [];
+  for (const p of sorted) {
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.step - p.step) < 1e-6) out[out.length - 1] = p;
+    else out.push(p);
+  }
+  return out.slice(0, 2000);
+}
+
+export const addLane = (target: AutoTarget, id = newId('lane')): Command => ({
+  label: 'Nowa automatyzacja',
+  apply: (doc) => {
+    if (target.kind === 'channel' && !doc.channels.some((c) => c.id === target.channelId)) return doc;
+    const lane: AutoLane = { id, target, points: [] };
+    return mapArrangement(doc, (a) => ({ ...a, lanes: [...a.lanes, lane] }));
+  },
+});
+
+export const setLaneTarget = (laneId: string, target: AutoTarget): Command => ({
+  label: 'Zmiana celu automatyzacji',
+  apply: (doc) => mapArrangement(doc, (a) => ({ ...a, lanes: a.lanes.map((l) => (l.id === laneId ? { ...l, target } : l)) })),
+});
+
+export const setLanePoints = (laneId: string, points: AutoPoint[], mergeKey?: string): Command => ({
+  label: 'Zmiana automatyzacji',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => mapArrangement(doc, (a) => ({ ...a, lanes: a.lanes.map((l) => (l.id === laneId ? { ...l, points: cleanPoints(points) } : l)) })),
+});
+
+export const removeLane = (laneId: string): Command => ({
+  label: 'Usunięcie automatyzacji',
+  apply: (doc) => mapArrangement(doc, (a) => ({ ...a, lanes: a.lanes.filter((l) => l.id !== laneId) })),
 });

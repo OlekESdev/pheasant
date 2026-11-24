@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { startEngine } from './engine/engine';
+import { startAutosave } from './project/files';
 import { loadProject, saveProject } from './project/persistence';
 import { useProject } from './project/store';
 import { applyTheme } from './theme/applyTheme';
@@ -28,6 +29,7 @@ window.addEventListener('beforeunload', () => saveProject(storage, useProject.ge
 
 installHotkeys();
 startEngine();
+startAutosave();
 
 const rootEl = document.getElementById('root');
 if (rootEl) {

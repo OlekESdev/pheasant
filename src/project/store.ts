@@ -37,8 +37,18 @@ export interface PianoRollPrefs {
 export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer';
 export type PanelRequest = { id: PanelId; n: number; maximize?: boolean } | null;
 
+export type PlayMode = 'pattern' | 'song';
+
 export interface ProjectState {
   doc: ProjectDoc;
+  /** Co gra Play: pojedynczy pattern czy cały utwór z playlisty. */
+  playMode: PlayMode;
+  /** Nazwa projektu na dysku (null = jeszcze nie zapisany). */
+  projectName: string | null;
+  /** Wersja dokumentu ostatnio zapisana na dysk (do sprawdzania zmian). */
+  savedDoc: ProjectDoc | null;
+  /** Ostatni komunikat o pliku (zapisano, błąd…) dla paska stanu. */
+  fileStatus: { text: string; at: number; error?: boolean } | null;
   history: History;
   selectedChannelId: string | null;
   playing: boolean;
@@ -59,6 +69,10 @@ export interface ProjectState {
   loadDoc: (doc: ProjectDoc) => void;
   selectChannel: (id: string | null) => void;
   setPlaying: (playing: boolean) => void;
+  setPlayMode: (mode: PlayMode) => void;
+  setFileState: (state: Partial<Pick<ProjectState, 'projectName' | 'savedDoc' | 'fileStatus'>>) => void;
+  /** Wybór patternu do edycji (bez wpisu w historii cofania). */
+  setActivePattern: (id: string) => void;
   togglePlaying: () => void;
   setWorkspace: (id: WorkspaceId) => void;
   requestLayoutReset: () => void;
@@ -74,6 +88,10 @@ const initialDoc = createDefaultProject();
 
 export const useProject = create<ProjectState>((set, get) => ({
   doc: initialDoc,
+  playMode: 'pattern',
+  projectName: null,
+  savedDoc: null,
+  fileStatus: null,
   history: emptyHistory(),
   selectedChannelId: initialDoc.channels[0]?.id ?? null,
   playing: false,
@@ -108,6 +126,13 @@ export const useProject = create<ProjectState>((set, get) => ({
     set({ selectedChannelId: ok ? id : (get().doc.channels[0]?.id ?? null) });
   },
   setPlaying: (playing) => set({ playing }),
+  setPlayMode: (playMode) => set({ playMode }),
+  setFileState: (state) => set(state),
+  setActivePattern: (id) => {
+    const { doc } = get();
+    if (doc.activePatternId === id || !doc.patterns.some((p) => p.id === id)) return;
+    set({ doc: { ...doc, activePatternId: id } });
+  },
   togglePlaying: () => set((s) => ({ playing: !s.playing })),
   setWorkspace: (workspace) => set({ workspace }),
   requestLayoutReset: () => set((s) => ({ layoutResetCounter: s.layoutResetCounter + 1 })),
@@ -120,10 +145,12 @@ export const useProject = create<ProjectState>((set, get) => ({
 
 /** Pozycja odtwarzania: osobny, lekki magazyn, bo zmienia się kilkanaście razy na sekundę. */
 export interface PlayheadState {
-  /** Krok w patternie (0…63) albo −1, gdy stoi. */
+  /** Krok w edytowanym patternie (0…63) albo −1, gdy stoi lub ten pattern teraz nie gra. */
   step: number;
+  /** Krok utworu w trybie „Utwór” (−1 gdy stoi). */
+  songStep: number;
 }
-export const usePlayhead = create<PlayheadState>(() => ({ step: -1 }));
+export const usePlayhead = create<PlayheadState>(() => ({ step: -1, songStep: -1 }));
 
 /** Aktywny pattern (wygodny selektor). */
 export const selectActivePattern = (s: ProjectState) =>

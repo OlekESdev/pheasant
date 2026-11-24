@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.electron.json",
+  "compilerOptions": { "noEmit": true, "rootDir": "." },
+  "include": ["electron/storage.ts", "electron/storage.test.ts"],
+  "exclude": []
+}

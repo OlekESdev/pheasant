@@ -1,4 +1,5 @@
 import { useProject } from '../project/store';
+import { saveCommand, useDialogs } from './file/dialogs';
 import { handlePianoKeyDown, handlePianoKeyUp, releaseAllPianoKeys } from './keyboardPiano';
 
 // Skróty klawiszowe. W etapie 6 da się je zmienić w ustawieniach.
@@ -8,6 +9,9 @@ export const HOTKEYS = {
   octaveUp: 'Equal',
   undo: 'Ctrl+Z',
   redo: ['Ctrl+Y', 'Ctrl+Shift+Z'],
+  save: 'Ctrl+S',
+  open: 'Ctrl+O',
+  export: 'Ctrl+E',
 } as const;
 
 function isTyping(target: EventTarget | null): boolean {
@@ -24,6 +28,15 @@ function isTyping(target: EventTarget | null): boolean {
 
 export function installHotkeys(): () => void {
   const onKeyDown = (e: KeyboardEvent) => {
+    const mod = e.ctrlKey || e.metaKey;
+    const letter = e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.key.toLowerCase();
+    if (mod && !e.shiftKey && !e.altKey && (letter === 's' || letter === 'o' || letter === 'e')) {
+      e.preventDefault();
+      if (letter === 's') saveCommand();
+      else if (!useDialogs.getState().open) useDialogs.getState().show(letter === 'o' ? 'open' : 'export');
+      return;
+    }
+    if (useDialogs.getState().open) return;
     if (isTyping(e.target)) return;
     const s = useProject.getState();
     const ctrl = e.ctrlKey || e.metaKey;

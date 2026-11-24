@@ -9,7 +9,9 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Etap 2 zaakceptowany przez użytkownika („ok”, 2026-11-24).
 - Etap 3 zaakceptowany („dalej”, 2026-11-24).
 - **Etap 4 (mikser): ZBUDOWANY 2026-11-24**, 156 testów. W Electronie: domyślny bit ok. −13 LUFS bez przesterów; przy wszystkich faderach +14 dB master zatrzymuje się na −1,00 dBFS. Czeka na test i OK użytkownika.
-- **Następny krok:** etap 5 (playlista, automatyzacja, eksport WAV i stems; przy okazji zapis projektów do plików).
+- Etap 4 zaakceptowany („dalej”, 2026-11-24).
+- **Etap 5 (playlista, automatyzacja, eksport, pliki projektów): ZBUDOWANY 2026-11-24**, 197 testów. W Electronie: głośność na żywo vs eksport różni się o 0,1 LU (utwór −14,99 vs −15,10; pattern −12,89 vs −12,97). Czeka na test i OK użytkownika.
+- **Następny krok:** etap 6 (motywy i układ: przestrzenie Compose/Arrange/Mix, własne motywy).
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -61,6 +63,19 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - „Duck from kick”: silnik przy każdym uderzeniu kicka planuje automatykę głośności duck (atak 3 ms, powrót ~150 ms) na kanałach z duck > 0.
 - Mierniki: `project/meters.ts` (meterBus poza Reactem), rysowane na canvasie w jednej pętli (`ui/mixer/meterLoop.ts`). Master „za głośno” = redukcja limitera > 6 dB.
 - UI: `ui/mixer/MixerPanel.tsx` (paski kanałów pogrupowane, grupy, Reverb, Delay, Master z LUFS, podpowiedź przy przesterze, przycisk „Pełny ekran” = maksymalizacja panelu w dockview), `Fader.tsx`, `MeterCanvas.tsx`, `faderMath.ts`. Knob ma `showValue`.
+
+## Etap 5: co jest zrobione (2026-11-24)
+
+- Format projektu **v4**: `doc.arrangement` (tracks, clips {patternId, track, start, length w krokach}, lanes {target kanał:volume|pan|filter|reverb|delay albo master:volume, points {step, value 0…1}}). Migracja v1–v3 w `validate.ts` (domyślnie klip pierwszego patternu).
+- `engine/sequence.ts` (czyste): eventsAt / slicesAt / loopLength / songLength / automationAt + przeliczniki (głośność v², panorama, filtr 100 Hz·200^v). `engine/voices.ts` (VoicePlayer) i `engine/playStep.ts` (scheduleStep) są wspólne dla grania na żywo i eksportu — dlatego plik brzmi jak program.
+- Automatyzacja: AudioParamy w worklecie (`autoGain`, `autoPan`, `autoLpf` na pasku, `autoGain` na masterze) + GainNode wysyłek; `MixerGraph.automate()` / `resetAutomation()`. Działa tylko w trybie „Utwór”.
+- Silnik: `playMode` w store (Pattern/Utwór, przełącznik w transporcie; zmiana w trakcie grania restartuje od początku). `usePlayhead.songStep`; w trybie Utwór step sequencer pokazuje krok edytowanego patternu, jeśli właśnie gra.
+- Węzły miksera dostają ustawienia startowe przez `processorOptions` (w OfflineAudioContext wiadomości przez port mogą dojść za późno).
+- Eksport (`src/export/`): `plan.ts` (czasy kroków przez ten sam `advance` co na żywo, swing; pętla = 2 przebiegi, do pliku drugi; utwór z ogonem do −80 dB, maks. 6 s), `render.ts` (OfflineAudioContext 44,1 kHz, kompensacja opóźnienia limitera, LUFS pliku), `wav.ts` (PCM 24-bit), stemy = kopia projektu z jedną grupą, master bez kleju i clippera; puste stemy pomijane. `exporter.ts` + okno „Eksport do WAV”.
+- Pliki projektów: `electron/storage.ts` (czyste fs, testy) + `electron/ipc.ts` (kanały project:* i export:*, sprawdzanie nadawcy, nazwy czyszczone, ścieżki tylko wewnątrz `Dokumenty\Słuchaj Bażancie\Projekty`; eksport przez systemowe okno zapisu, domyślnie `...\Eksport`). Preload API v2. Folder projektu: `projekt.json`, `samples\<id>.bin` (+ .json z nazwą), `versions\` (50 ostatnich). Zapis atomowy (tmp → rename).
+- Renderer: `project/files.ts` (zapis/otwarcie/nowy, kopiowanie próbek IndexedDB ↔ folder, autozapis co 30 s; projekt bez nazwy dostaje „Beat RRRR-MM-DD” przy pierwszym autozapisie). Menu „Plik” w górnym pasku, okna Otwórz / Zapisz jako / Eksport, skróty Ctrl+S, Ctrl+O, Ctrl+E.
+- UI: `ui/playlist/Playlist.tsx` (canvas: klipy, pędzel, siatka takt/ćwierćnuta/szesnastka, przesuwanie, wydłużanie, prawy przycisk usuwa, Ctrl+D kopia, dwuklik otwiera pattern, linie automatyzacji z punktami), `ui/sequencer/PatternPicker.tsx` (Nowy/Kopia/Nazwa/Usuń).
+- Diagnostyka: `window.__sbRender(mode, kind, group?)` nagrywa bez zapisu i zwraca LUFS/szczyt.
 
 ## Znane problemy / do decyzji
 

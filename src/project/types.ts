@@ -149,10 +149,49 @@ export interface ProjectKey {
   mode: 'minor' | 'major';
 }
 
-export const PROJECT_VERSION = 3;
+// ---------- Playlista i automatyzacja ----------
+
+/** Klip patternu na playliście. Czas w krokach (szesnastkach). Dłuższy klip zapętla pattern. */
+export interface Clip {
+  id: string;
+  patternId: string;
+  track: number;
+  start: number;
+  length: number;
+}
+
+export type AutoParam = 'volume' | 'pan' | 'filter' | 'reverb' | 'delay';
+export const AUTO_PARAMS: readonly AutoParam[] = ['volume', 'pan', 'filter', 'reverb', 'delay'];
+
+export type AutoTarget = { kind: 'channel'; channelId: string; param: AutoParam } | { kind: 'master'; param: 'volume' };
+
+/** Punkt automatyzacji: krok utworu i wartość 0…1. */
+export interface AutoPoint {
+  step: number;
+  value: number;
+}
+
+export interface AutoLane {
+  id: string;
+  target: AutoTarget;
+  points: AutoPoint[];
+}
+
+export interface Arrangement {
+  tracks: number;
+  clips: Clip[];
+  lanes: AutoLane[];
+}
+
+export const MIN_TRACKS = 4;
+export const MAX_TRACKS = 32;
+/** Najdłuższy utwór: 256 taktów. */
+export const MAX_SONG_STEPS = 256 * 16;
+
+export const PROJECT_VERSION = 4;
 
 export interface ProjectDoc {
-  version: 3;
+  version: 4;
   name: string;
   bpm: number;
   /** Swing 0…100 %. */
@@ -162,6 +201,7 @@ export interface ProjectDoc {
   patterns: Pattern[];
   activePatternId: string;
   mixer: MixerState;
+  arrangement: Arrangement;
 }
 
 export const MIN_BPM = 40;
