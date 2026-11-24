@@ -16,6 +16,8 @@ describe('nazwy plików', () => {
         }
         const m = /^(.*?)\.(tsx?|jsx?|mts|json|css)$/.exec(e.name);
         if (!m || /\.test$/.test(m[1]!)) continue;
+        // pliki-zaślepki po usuniętych modułach (most do komputera użytkownika nie umie kasować plików)
+        if (fs.statSync(full).size < 200 && fs.readFileSync(full, 'utf8').includes('@usuniety')) continue;
         const key = m[1]!.toLowerCase();
         const prev = seen.get(key);
         if (prev && prev !== m[1]) clashes.push(`${dir}: ${prev} / ${e.name}`);
