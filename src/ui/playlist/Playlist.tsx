@@ -102,6 +102,8 @@ export function Playlist() {
     const g = cv.getContext('2d');
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // półprzezroczyste kolory (motyw Glass) nie mogą się nakładać klatka po klatce
+    g.clearRect(0, 0, g.canvas.width, g.canvas.height);
     const v = view;
     const W = size.w;
     const H = size.h;

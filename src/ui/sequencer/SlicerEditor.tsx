@@ -99,6 +99,8 @@ export function SlicerEditor({ channel }: { channel: Channel }) {
     const g = cv.getContext('2d');
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // półprzezroczyste kolory (motyw Glass) nie mogą się nakładać klatka po klatce
+    g.clearRect(0, 0, g.canvas.width, g.canvas.height);
     const ch = token(`primitive.color.channel.${channel.color + 1}`) || '#ff7a2f';
     g.fillStyle = token('component.piano.bg') || '#0e0f11';
     g.fillRect(0, 0, width, H);

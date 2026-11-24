@@ -133,6 +133,7 @@ export const pl = {
     warn: 'Uwaga / żółty',
     danger: 'Za głośno / czerwony',
     channelColors: 'Kolory dźwięków',
+    backdrop: 'Tapeta za szkłem',
     channel: (n: number) => `Kolor ${n}`,
     folder: 'Otwórz folder motywów',
     folderHint: 'Motywy to pliki JSON. Zmiana pliku w edytorze tekstu od razu pojawi się w programie.',

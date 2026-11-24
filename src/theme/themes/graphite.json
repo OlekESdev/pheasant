@@ -40,7 +40,11 @@
         "7": "#ff6fb5",
         "8": "#ff5468"
       },
-      "backdrop": "#08090a"
+      "backdrop": "#08090a",
+      "backdrop-1": "#08090a",
+      "backdrop-2": "#08090a",
+      "backdrop-3": "#08090a",
+      "backdrop-base": "#08090a"
     },
     "space": {
       "0": "0px",
@@ -134,7 +138,13 @@
       "normal": "calc({primitive.duration.normal} * var(--s-motion-scale))",
       "easing": "{primitive.easing.standard}"
     },
-    "density": "1"
+    "density": "1",
+    "glass": {
+      "edge": "none",
+      "edge-sm": "none",
+      "saturate": "100%",
+      "text-shadow": "none"
+    }
   },
   "component": {
     "app": {
@@ -180,7 +190,9 @@
       "text": "{semantic.text.primary}",
       "border": "{semantic.border.default}",
       "primary-bg": "{semantic.accent.base}",
-      "primary-text": "{semantic.text.on-accent}"
+      "primary-text": "{semantic.text.on-accent}",
+      "on-bg": "transparent",
+      "on-text": "{semantic.accent.base}"
     },
     "segment": {
       "bg": "{semantic.bg.raised}",

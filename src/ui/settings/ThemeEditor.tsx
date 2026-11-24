@@ -108,6 +108,16 @@ export function ThemeEditor() {
             <Swatch key={c.path} theme={current} label={c.label} layer={c.layer} path={c.path} onPick={pick(c.layer, c.path)} />
           ))}
         </div>
+        {(getToken(current, 'primitive', 'color.backdrop') ?? '').includes('gradient') && (
+          <>
+            <h4>{pl.settings.backdrop}</h4>
+            <div className="swatches swatches--row">
+              {['backdrop-1', 'backdrop-2', 'backdrop-3', 'backdrop-base'].map((k) => (
+                <Swatch key={k} theme={current} label="" layer="primitive" path={`color.${k}`} onPick={pick('primitive', `color.${k}`)} />
+              ))}
+            </div>
+          </>
+        )}
         <h4>{pl.settings.channelColors}</h4>
         <div className="swatches swatches--row">
           {Array.from({ length: 8 }, (_, i) => (

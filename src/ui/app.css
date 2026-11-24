@@ -897,7 +897,8 @@ button {
 
 .button--on {
   border-color: var(--s-accent-base);
-  color: var(--s-accent-base);
+  background: var(--c-button-on-bg);
+  color: var(--c-button-on-text);
 }
 
 .seq__notes {
@@ -2073,4 +2074,44 @@ button {
 .topbar__actions {
   margin-left: auto;
   flex-shrink: 0;
+}
+
+/* ---------- Szkło (Liquid Glass): w Graphite i Flat te tokeny są neutralne ---------- */
+body {
+  text-shadow: var(--s-glass-text-shadow);
+}
+
+.topbar,
+.statusbar {
+  backdrop-filter: blur(var(--s-blur)) saturate(var(--s-glass-saturate));
+}
+
+.bm-dock .dv-groupview {
+  backdrop-filter: blur(var(--c-panel-blur)) saturate(var(--s-glass-saturate));
+  box-shadow: var(--s-glass-edge);
+}
+
+.menu,
+.modal__box,
+.palette,
+.drawer {
+  backdrop-filter: blur(var(--s-blur)) saturate(var(--s-glass-saturate));
+  box-shadow: var(--s-glass-edge);
+}
+
+.button,
+.segment,
+.chip,
+.theme-card,
+.patterns__select,
+.piano__field select {
+  box-shadow: var(--s-glass-edge-sm);
+}
+
+.step {
+  box-shadow: var(--s-glass-edge-sm);
+}
+
+canvas {
+  text-shadow: none;
 }
