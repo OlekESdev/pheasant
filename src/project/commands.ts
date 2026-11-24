@@ -1,6 +1,7 @@
 import { getGenerator } from '../instruments/registry';
 import { mulberry32 } from '../instruments/dsp/random';
 import { defaultParams, resolveParams, type GeneratorKind, type Params } from '../instruments/types';
+import { CHANNEL_MIX_RANGES, defaultChannelMix, defaultGroup } from '../mixer/defaults';
 import { newId } from './ids';
 import {
   CHANNEL_COLORS,
@@ -9,7 +10,12 @@ import {
   MAX_STEPS,
   MIN_BPM,
   TICKS_PER_STEP,
+  type BusMix,
   type Channel,
+  type ChannelMix,
+  type FxMix,
+  type GroupId,
+  type MasterMix,
   type Note,
   type PatternLength,
   type ProjectDoc,
@@ -122,10 +128,14 @@ export interface NewChannelInput {
   note?: number;
   volume?: number;
   sample?: SamplerSettings;
+  /** Tagi presetu (np. „bass” kieruje syntezator do grupy 808/Bass). */
+  tags?: readonly string[];
+  group?: GroupId;
 }
 
 export function makeChannel(input: NewChannelInput, color: number, id = newId('ch')): Channel {
   const gen = getGenerator(input.kind);
+  const group = input.group ?? defaultGroup(input.kind, input.tags ?? []);
   return {
     id,
     name: input.name,
@@ -139,6 +149,8 @@ export function makeChannel(input: NewChannelInput, color: number, id = newId('c
     solo: false,
     color: color % CHANNEL_COLORS,
     ...(input.sample ? { sample: input.sample } : {}),
+    group,
+    mix: defaultChannelMix(input.kind, group),
   };
 }
 
@@ -314,4 +326,74 @@ export const updateSlice = (channelId: string, index: number, patch: Partial<Sli
       const slices = c.sample.slices.map((s, i) => (i === index ? { ...s, ...patch } : s));
       return { ...c, sample: { ...c.sample, slices: cleanSlices(slices) } };
     }),
+});
+
+// ---------- Mikser ----------
+
+function clampMix<T extends object>(patch: Partial<T>, ranges: Partial<Record<keyof T, [number, number]>>): Partial<T> {
+  const out: Partial<T> = { ...patch };
+  for (const k of Object.keys(out) as (keyof T)[]) {
+    const v = out[k];
+    const r = ranges[k];
+    if (typeof v === 'number' && r) (out as Record<keyof T, unknown>)[k] = clamp(v, r[0], r[1]);
+  }
+  return out;
+}
+
+export const setChannelMix = (channelId: string, patch: Partial<ChannelMix>, mergeKey?: string): Command => ({
+  label: 'Zmiana w mikserze',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => mapChannel(doc, channelId, (c) => ({ ...c, mix: { ...c.mix, ...clampMix<ChannelMix>(patch, CHANNEL_MIX_RANGES) } })),
+});
+
+export const setChannelGroup = (channelId: string, group: GroupId): Command => ({
+  label: 'Zmiana grupy',
+  apply: (doc) => mapChannel(doc, channelId, (c) => ({ ...c, group })),
+});
+
+const BUS_RANGES: Partial<Record<keyof BusMix, [number, number]>> = {
+  volume: [-60, 6],
+  pan: [-1, 1],
+  low: [-12, 12],
+  mid: [-12, 12],
+  high: [-12, 12],
+  comp: [0, 1],
+};
+
+export const setGroupMix = (group: GroupId, patch: Partial<BusMix>, mergeKey?: string): Command => ({
+  label: 'Zmiana grupy w mikserze',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => ({
+    ...doc,
+    mixer: { ...doc.mixer, groups: { ...doc.mixer.groups, [group]: { ...doc.mixer.groups[group], ...clampMix<BusMix>(patch, BUS_RANGES) } } },
+  }),
+});
+
+const MASTER_RANGES: Partial<Record<keyof MasterMix, [number, number]>> = {
+  volume: [-60, 6],
+  low: [-12, 12],
+  mid: [-12, 12],
+  high: [-12, 12],
+  glue: [0, 1],
+  clip: [0, 6],
+};
+
+export const setMasterMix = (patch: Partial<MasterMix>, mergeKey?: string): Command => ({
+  label: 'Zmiana mastera',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => ({ ...doc, mixer: { ...doc.mixer, master: { ...doc.mixer.master, ...clampMix<MasterMix>(patch, MASTER_RANGES) } } }),
+});
+
+const FX_RANGES: Partial<Record<keyof FxMix, [number, number]>> = {
+  reverbSize: [0, 1],
+  reverbDamp: [0, 1],
+  reverbReturn: [-60, 6],
+  delayFeedback: [0, 0.9],
+  delayReturn: [-60, 6],
+};
+
+export const setFxMix = (patch: Partial<FxMix>, mergeKey?: string): Command => ({
+  label: 'Zmiana efektów',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => ({ ...doc, mixer: { ...doc.mixer, fx: { ...doc.mixer.fx, ...clampMix<FxMix>(patch, FX_RANGES) } } }),
 });

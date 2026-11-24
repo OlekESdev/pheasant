@@ -14,6 +14,8 @@ export interface KnobProps extends KnobRange {
   bipolar?: boolean;
   title?: string;
   showLabel?: boolean;
+  /** Pokaż wartość pod etykietą (domyślnie tak). */
+  showValue?: boolean;
 }
 
 const START = -135;
@@ -36,7 +38,7 @@ function arc(cx: number, cy: number, r: number, a0: number, a1: number): string 
  * podwójne kliknięcie przywraca wartość domyślną.
  */
 export function Knob(props: KnobProps) {
-  const { label, value, defaultValue, unit, onChange, onCommit, size = 'md', bipolar = false, showLabel = true } = props;
+  const { label, value, defaultValue, unit, onChange, onCommit, size = 'md', bipolar = false, showLabel = true, showValue = true } = props;
   const range: KnobRange = { min: props.min, max: props.max, ...(props.curve ? { curve: props.curve } : {}) };
   const drag = useRef<{ y: number; norm: number } | null>(null);
   const [active, setActive] = useState(false);
@@ -85,7 +87,7 @@ export function Knob(props: KnobProps) {
   const text = formatValue(value, unit);
 
   return (
-    <div className={`knob knob--${size}${active ? ' is-active' : ''}`} title={props.title ?? `${label}: ${text}`}>
+    <div className={`knob knob--${size}${active ? ' is-active' : ''}`} title={props.title ? `${props.title} — ${text}` : `${label}: ${text}`}>
       <div
         className="knob__dial"
         role="slider"
@@ -121,7 +123,7 @@ export function Knob(props: KnobProps) {
       {showLabel && (
         <>
           <span className="knob__label">{label}</span>
-          <span className="knob__value-text">{text}</span>
+          {showValue && <span className="knob__value-text">{text}</span>}
         </>
       )}
     </div>

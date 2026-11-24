@@ -7,8 +7,9 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - **Aktualny etap:** 1 (szkielet i bezpieczeństwo) — UKOŃCZONY 2026-11-23. Claude sam uruchomił `install.bat` i `start.bat` na komputerze użytkownika: oba raporty CZYSTE (0 podatności, podpisy OK, licencje OK), okno działa, „Reset widoku” działa.
 - **Etap 2 (dźwięk i perkusja): ZBUDOWANY 2026-11-24**, sprawdzony w workspace (92 testy, 5 min odtwarzania w Electronie bez spóźnień). Na komputerze użytkownika: 5 min gry startowego bitu, 0 spóźnionych uderzeń, opóźnienie 10 ms. Czeka na odsłuch i OK użytkownika.
 - Etap 2 zaakceptowany przez użytkownika („ok”, 2026-11-24).
-- **Etap 3 (melodia): ZBUDOWANY 2026-11-24**, 130 testów, przeklikany w Electronie (808 z glide, akordy syntezatora, pętla pocięta na 11 kawałków, odtwarzanie bez spóźnień). Czeka na test i OK użytkownika.
-- **Następny krok:** etap 4 (mikser: kanały, grupy, wysyłki, master, mierniki, „Duck from kick”).
+- Etap 3 zaakceptowany („dalej”, 2026-11-24).
+- **Etap 4 (mikser): ZBUDOWANY 2026-11-24**, 156 testów. W Electronie: domyślny bit ok. −13 LUFS bez przesterów; przy wszystkich faderach +14 dB master zatrzymuje się na −1,00 dBFS. Czeka na test i OK użytkownika.
+- **Następny krok:** etap 5 (playlista, automatyzacja, eksport WAV i stems; przy okazji zapis projektów do plików).
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -51,6 +52,15 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Silnik: nuty planowane przy krokach z offsetem w tickach; głosy syntezatora (`engine/synthVoice.ts`, limit 48), sampler (`engine/sampleBank.ts`: pętle renderowane od ręki, importy z IndexedDB `sb-samples` przez `library/sampleStore.ts`), 808 glide (rampa playbackRate na grającym głosie; po przerwie nowa nuta startuje z poprzedniej wysokości), `noteOn/noteOff` dla klawiatury, `playheadTicks()` dla płynnej linii.
 - UI: `ui/pianoroll/PianoRoll.tsx` (canvas; narzędzia Rysuj/Rolka/Glide, pieczątki akordów, siatka, tonacja + blokada skali, humanizacja, zaznaczanie Shift+przeciąganie, Delete, Ctrl+A, prawy klik usuwa, kółko = przewijanie, Shift+kółko w poziomie, Ctrl+kółko zoom, środkowy przycisk = przesuwanie widoku), `ui/sequencer/SlicerEditor.tsx` (fala, cięcie, wysokość i odwracanie kawałka, „Inna pętla”), przeglądarka z kategoriami Synth i Pętle + „Importuj audio…” z przypomnieniem o clearance, `ui/keyboardPiano.ts` (Z…M, Q…U, oktawa −/=). Domyślny układ: piano roll pod step sequencerem (LAYOUT_VERSION 2).
 - Ograniczenie: importowane pliki są w IndexedDB programu (nie w folderze projektu) — do przeniesienia przy zapisie projektów do plików.
+
+## Etap 4: co jest zrobione (2026-11-24)
+
+- Format projektu **v3**: `Channel.group` (drums | bass | melody | fx, auto wg rodzaju; syntezator z tagiem „bass” → bass) i `Channel.mix` (trim, hpf, low/mid/high, comp, sat, reverb, delay, duck); `doc.mixer` (grupy, master, fx). Domyślne ustawienia w `src/mixer/defaults.ts` (np. HPF 300 Hz na hi-hatach, duck 0,35 na 808; grupy −4…−6 dB, master −1 dB).
+- DSP od zera w `src/mixer/dsp/` (z testami): `strip.ts` (trim → HPF → EQ 120/1k/8k → kompresor → saturacja → panorama stałej mocy → fader, wygładzanie w bloku, mierniki), `compressor.ts` (miękkie kolano), `master.ts` (EQ → klej → soft clipper → głośność → limiter z wyprzedzeniem 2 ms → twardy sufit −1 dBFS), `lufs.ts` (BS.1770: ważenie K, momentary/short-term/integrated z bramkowaniem), `reverb.ts` (Freeverb), `delay.ts` (ping-pong w tempie: 1/8, 1/8 z kropką, 1/4).
+- `src/mixer/worklets/mixer.worklet.ts` rejestruje sb-strip, sb-master, sb-reverb, sb-delay; `src/mixer/graph.ts` (MixerGraph): kanał (duck GainNode → pasek) → grupa → master → wyjście; wysyłki po faderze na Reverb/Delay, powroty do mastera; `previewInput` do mastera. Działa też w OfflineAudioContext (pod eksport w etapie 5). Stary `engine/worklets/master-limiter.worklet.ts` usunięty.
+- „Duck from kick”: silnik przy każdym uderzeniu kicka planuje automatykę głośności duck (atak 3 ms, powrót ~150 ms) na kanałach z duck > 0.
+- Mierniki: `project/meters.ts` (meterBus poza Reactem), rysowane na canvasie w jednej pętli (`ui/mixer/meterLoop.ts`). Master „za głośno” = redukcja limitera > 6 dB.
+- UI: `ui/mixer/MixerPanel.tsx` (paski kanałów pogrupowane, grupy, Reverb, Delay, Master z LUFS, podpowiedź przy przesterze, przycisk „Pełny ekran” = maksymalizacja panelu w dockview), `Fader.tsx`, `MeterCanvas.tsx`, `faderMath.ts`. Knob ma `showValue`.
 
 ## Znane problemy / do decyzji
 

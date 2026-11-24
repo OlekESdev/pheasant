@@ -34,7 +34,8 @@ export interface PianoRollPrefs {
   noteLength: number;
 }
 
-export type PanelRequest = { id: 'pianoRoll' | 'sequencer' | 'browser'; n: number } | null;
+export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer';
+export type PanelRequest = { id: PanelId; n: number; maximize?: boolean } | null;
 
 export interface ProjectState {
   doc: ProjectDoc;
@@ -64,7 +65,9 @@ export interface ProjectState {
   setEngineStatus: (status: Partial<EngineStatus>) => void;
   setPiano: (prefs: Partial<PianoRollPrefs>) => void;
   setKeyboardOctave: (octave: number) => void;
-  showPanel: (id: 'pianoRoll' | 'sequencer' | 'browser') => void;
+  showPanel: (id: PanelId) => void;
+  /** Powiększa panel na całe okno albo przywraca normalny układ. */
+  toggleMaximize: (id: PanelId) => void;
 }
 
 const initialDoc = createDefaultProject();
@@ -112,6 +115,7 @@ export const useProject = create<ProjectState>((set, get) => ({
   setPiano: (prefs) => set((s) => ({ piano: { ...s.piano, ...prefs } })),
   setKeyboardOctave: (octave) => set({ keyboardOctave: Math.max(0, Math.min(7, Math.round(octave))) }),
   showPanel: (id) => set((s) => ({ panelRequest: { id, n: (s.panelRequest?.n ?? 0) + 1 } })),
+  toggleMaximize: (id) => set((s) => ({ panelRequest: { id, n: (s.panelRequest?.n ?? 0) + 1, maximize: true } })),
 }));
 
 /** Pozycja odtwarzania: osobny, lekki magazyn, bo zmienia się kilkanaście razy na sekundę. */

@@ -1,4 +1,5 @@
 import { findPreset } from '../library/presets';
+import { defaultMixer } from '../mixer/defaults';
 import { makeChannel } from './commands';
 import { MAX_STEPS, type Channel, type ProjectDoc } from './types';
 
@@ -18,7 +19,7 @@ function pattern(bars: string[], velocity = 100): number[] {
 function fromPreset(id: string, presetId: string, name: string, color: number, note = 29): Channel {
   const p = findPreset(presetId);
   if (!p) throw new Error(`Brak presetu ${presetId}`);
-  return makeChannel({ name, kind: p.kind, params: p.params, seed: p.seed, note, ...(p.volume !== undefined ? { volume: p.volume } : {}) }, color, id);
+  return makeChannel({ name, kind: p.kind, params: p.params, seed: p.seed, note, tags: p.tags, ...(p.volume !== undefined ? { volume: p.volume } : {}) }, color, id);
 }
 
 /** Startowy bit: prosty trap 140 BPM w F-moll, żeby po naciśnięciu Play od razu coś grało. */
@@ -40,7 +41,7 @@ export function createDefaultProject(): ProjectDoc {
     'ch-perc': pattern(['................', '.......x........', '................', '.......x.....x..'], 80),
   };
   return {
-    version: 2,
+    version: 3,
     name: 'Nowy bit',
     bpm: 140,
     swing: 0,
@@ -48,5 +49,6 @@ export function createDefaultProject(): ProjectDoc {
     channels,
     patterns: [{ id: 'pat-1', name: 'Pattern 1', length: 64, steps, notes: Object.fromEntries(channels.map((c) => [c.id, []])) }],
     activePatternId: 'pat-1',
+    mixer: defaultMixer(),
   };
 }

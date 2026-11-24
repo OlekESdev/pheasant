@@ -166,12 +166,12 @@ describe('sampler', () => {
 });
 
 describe('migracja i walidacja', () => {
-  it('projekt w wersji 1 (bez nut) wczytuje się jako wersja 2', () => {
+  it('projekt w wersji 1 (bez nut) wczytuje się jako wersja 3', () => {
     const v1 = JSON.parse(JSON.stringify(createDefaultProject())) as Record<string, any>;
     v1['version'] = 1;
     delete v1['patterns'][0].notes;
     const fixed = validateProject(v1)!;
-    expect(fixed.version).toBe(2);
+    expect(fixed.version).toBe(3);
     expect(fixed.patterns[0]!.notes['ch-kick']).toEqual([]);
   });
 

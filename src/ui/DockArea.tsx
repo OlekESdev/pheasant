@@ -9,6 +9,7 @@ import { Placeholder } from './Placeholder';
 import { SoundBrowser } from './browser/SoundBrowser';
 import { StepSequencer } from './sequencer/StepSequencer';
 import { PianoRoll } from './pianoroll/PianoRoll';
+import { MixerPanel } from './mixer/MixerPanel';
 
 /** Treść panelu: osobny korzeń React wewnątrz elementu dostarczonego przez dockview. */
 class ReactPanel implements IContentRenderer {
@@ -23,7 +24,7 @@ class ReactPanel implements IContentRenderer {
   init(): void {
     this.root = createRoot(this.element);
     const content =
-      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
+      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
     this.root.render(content);
   }
 
@@ -116,7 +117,12 @@ export function DockArea() {
   // „Otwórz piano roll” itp.: pokaż wskazany panel.
   useEffect(() => {
     if (!panelRequest || !apiRef.current) return;
-    apiRef.current.getPanel(panelRequest.id)?.api.setActive();
+    const panel = apiRef.current.getPanel(panelRequest.id);
+    if (!panel) return;
+    if (panelRequest.maximize) {
+      if (panel.api.isMaximized()) panel.api.exitMaximized();
+      else panel.api.maximize();
+    } else panel.api.setActive();
   }, [panelRequest]);
 
   return <div ref={hostRef} className="dock-area bm-dock" />;

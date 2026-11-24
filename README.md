@@ -42,6 +42,8 @@ Kliknij dwukrotnie `start.bat`.
 | W piano rollu: Shift + przeciąganie | Zaznacz kilka nut |
 | W piano rollu: Delete | Usuń zaznaczone nuty |
 | W piano rollu: Ctrl + kółko myszy | Przybliż / oddal |
+| Mikser: podwójne kliknięcie suwaka | Głośność domyślna |
+| Mikser: przycisk „Pełny ekran” | Powiększa mikser na całe okno |
 
 ## Kopia zapasowa
 

@@ -1,6 +1,8 @@
 import { CHROMATIC_ROOT, SLICE_ROOT } from '../instruments/generators/sampler';
 import { getGenerator } from '../instruments/registry';
 import { dbToGain } from '../instruments/dsp/util';
+import { loadMixerWorklet, MixerGraph, type MeterMessage } from '../mixer/graph';
+import { MASTER_METER, meterBus, updateMeter } from '../project/meters';
 import { selectActivePattern, useMeter, usePlayhead, useProject, type ProjectState } from '../project/store';
 import { TICKS_PER_STEP, type Channel, type Note, type ProjectDoc, type SampleSource } from '../project/types';
 import { BufferCache } from './bufferCache';
@@ -8,14 +10,12 @@ import { Clock } from './clock';
 import { SampleBank } from './sampleBank';
 import { advance, startState, stepDuration, type SchedulerState } from './scheduler';
 import { createSynthVoice, type SynthVoice } from './synthVoice';
-import limiterUrl from './worklets/master-limiter.worklet.ts?worker&url';
 
 export const ENGINE_SAMPLE_RATE = 44_100;
 /** Jak daleko do przodu planujemy uderzenia (sekundy). */
 const LOOKAHEAD = 0.15;
 /** Odstęp startu od naciśnięcia Play. */
 const START_DELAY = 0.06;
-const MASTER_GAIN = 0.8;
 const MAX_SYNTH_VOICES = 48;
 const GATE_FADE = 0.025;
 
@@ -42,8 +42,8 @@ interface SynthVoiceRef {
 type Voice = BufferVoice | SynthVoiceRef;
 
 interface Strip {
-  input: GainNode;
-  pan: StereoPannerNode;
+  /** Wejście kanału w mikserze. */
+  input: AudioNode;
   voices: Voice[];
   /** Ostatni głos instrumentu mono (808), do ucinania i glide. */
   lastMono: BufferVoice | null;
@@ -90,8 +90,9 @@ export function stepPitch(ch: Channel): number {
  */
 export class AudioEngine {
   readonly ctx: AudioContext;
-  private readonly master: GainNode;
-  private limiter: AudioWorkletNode | null = null;
+  private mixer: MixerGraph | null = null;
+  /** Zapasowe wyjście, gdy mikser (AudioWorklet) nie zadziała. */
+  private fallbackOut: GainNode | null = null;
   private readonly cache: BufferCache;
   readonly samples: SampleBank;
   private readonly strips = new Map<string, Strip>();
@@ -109,9 +110,6 @@ export class AudioEngine {
 
   constructor() {
     this.ctx = new AudioContext({ sampleRate: ENGINE_SAMPLE_RATE, latencyHint: 'interactive' });
-    this.master = this.ctx.createGain();
-    this.master.gain.value = MASTER_GAIN;
-    this.master.connect(this.ctx.destination);
     this.cache = new BufferCache(this.ctx);
     this.samples = new SampleBank(this.ctx);
     this.clock = new Clock(() => this.tick());
@@ -121,17 +119,14 @@ export class AudioEngine {
     const store = useProject.getState();
     store.setEngineStatus({ state: 'starting', sampleRate: this.ctx.sampleRate });
     try {
-      await this.ctx.audioWorklet.addModule(limiterUrl);
-      const limiter = new AudioWorkletNode(this.ctx, 'sb-master-limiter', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
-      limiter.port.onmessage = (e: MessageEvent<{ peakL: number; peakR: number; clipped: boolean }>) => {
-        useMeter.setState({ peakL: e.data.peakL, peakR: e.data.peakR, ...(e.data.clipped ? { clipAt: performance.now() } : {}) });
-      };
-      this.master.disconnect();
-      this.master.connect(limiter);
-      limiter.connect(this.ctx.destination);
-      this.limiter = limiter;
+      await loadMixerWorklet(this.ctx);
+      this.mixer = new MixerGraph(this.ctx, (id, m) => this.onMeter(id, m));
     } catch (err) {
-      console.warn('Limiter niedostępny', err);
+      // Bez miksera program nadal gra (bez efektów); zapisujemy problem w konsoli.
+      console.warn('Mikser niedostępny', err);
+      this.fallbackOut = this.ctx.createGain();
+      this.fallbackOut.gain.value = 0.7;
+      this.fallbackOut.connect(this.ctx.destination);
     }
 
     this.syncStrips(store.doc);
@@ -147,6 +142,17 @@ export class AudioEngine {
     this.clock.stop();
     cancelAnimationFrame(this.raf);
     void this.ctx.close();
+  }
+
+  private onMeter(id: string, m: MeterMessage): void {
+    if (id === MASTER_METER) {
+      // Master nigdy nie przesterowuje (limiter); „za głośno” = limiter ścisza o ponad 6 dB.
+      const hot = m.gr > 6;
+      updateMeter(id, { ...m, clipped: hot });
+      useMeter.setState({ peakL: m.peakL, peakR: m.peakR, ...(hot ? { clipAt: performance.now() } : {}) });
+      return;
+    }
+    updateMeter(id, m);
   }
 
   private reportStatus(): void {
@@ -167,32 +173,19 @@ export class AudioEngine {
   }
 
   private syncStrips(doc: ProjectDoc): void {
+    this.mixer?.sync(doc);
     const ids = new Set(doc.channels.map((c) => c.id));
     for (const [id, strip] of this.strips) {
       if (!ids.has(id)) {
         this.killVoices(strip, this.ctx.currentTime);
-        setTimeout(() => {
-          strip.input.disconnect();
-          strip.pan.disconnect();
-        }, 300);
         this.strips.delete(id);
       }
     }
-    const t = this.ctx.currentTime;
     for (const ch of doc.channels) {
-      let strip = this.strips.get(ch.id);
-      if (!strip) {
-        const input = this.ctx.createGain();
-        const pan = this.ctx.createStereoPanner();
-        input.connect(pan);
-        pan.connect(this.master);
-        strip = { input, pan, voices: [], lastMono: null, lastMonoPitch: null };
-        this.strips.set(ch.id, strip);
-        input.gain.value = dbToGain(ch.volume);
-        pan.pan.value = ch.pan;
-      }
-      strip.input.gain.setTargetAtTime(dbToGain(ch.volume), t, 0.015);
-      strip.pan.pan.setTargetAtTime(ch.pan, t, 0.015);
+      if (this.strips.has(ch.id)) continue;
+      const input = this.mixer?.channelInput(ch.id) ?? this.fallbackOut;
+      if (!input) continue;
+      this.strips.set(ch.id, { input, voices: [], lastMono: null, lastMonoPitch: null });
     }
   }
 
@@ -208,6 +201,7 @@ export class AudioEngine {
   private startTransport(): void {
     void this.ctx.resume();
     const doc = useProject.getState().doc;
+    this.mixer?.resetLufs();
     this.sched = startState(this.ctx.currentTime + START_DELAY, doc.bpm);
     this.playheadQueue = [];
     this.lastTick = performance.now();
@@ -230,6 +224,7 @@ export class AudioEngine {
     usePlayhead.setState({ step: -1 });
     const t = this.ctx.currentTime;
     for (const strip of this.strips.values()) this.killVoices(strip, t);
+    this.mixer?.resetDuck();
   }
 
   /** Wywoływane przez zegar co ~20 ms: planuje uderzenia i nuty na najbliższe 150 ms. */
@@ -249,6 +244,7 @@ export class AudioEngine {
 
     const dur = stepDuration(doc.bpm);
     const anySolo = doc.channels.some((c) => c.solo);
+    const kickIds = new Set(doc.channels.filter((c) => c.kind === 'kick').map((c) => c.id));
     for (const ev of res.events) {
       let time = ev.time;
       if (time < this.ctx.currentTime) {
@@ -263,6 +259,7 @@ export class AudioEngine {
           const gen = getGenerator(ch.kind);
           const gate = gen.engine === 'buffer' ? null : dur;
           this.playNote(ch, stepPitch(ch), time, gate, vel / 100, false);
+          if (kickIds.has(ch.id)) this.mixer?.duckAt(time, vel / 100, kickIds);
           this.diag.scheduledEvents++;
         }
         const notes = pattern.notes[ch.id];
@@ -272,6 +269,7 @@ export class AudioEngine {
             for (const n of list) {
               const offset = ((n.start % TICKS_PER_STEP) / TICKS_PER_STEP) * dur;
               this.playNote(ch, n.pitch, time + offset, (n.length / TICKS_PER_STEP) * dur, n.velocity / 100, !!n.slide);
+              if (kickIds.has(ch.id)) this.mixer?.duckAt(time + offset, n.velocity / 100, kickIds);
               this.diag.scheduledEvents++;
             }
           }
@@ -532,9 +530,11 @@ export class AudioEngine {
   preview(sound: Pick<Channel, 'kind' | 'params' | 'seed' | 'note' | 'volume'> & { sample?: Channel['sample'] }, pitch?: number): void {
     void this.ctx.resume();
     const fake: Channel = { id: '__preview__', name: '', pan: 0, mute: false, solo: false, color: 0, ...sound } as Channel;
+    const out = this.mixer?.previewInput ?? this.fallbackOut;
+    if (!out) return;
     const gain = this.ctx.createGain();
     gain.gain.value = dbToGain(sound.volume);
-    gain.connect(this.master);
+    gain.connect(out);
     const gen = getGenerator(fake.kind);
     const p = pitch ?? stepPitch(fake);
     const gate = gen.engine === 'synth' ? 0.6 : gen.engine === 'sampler' ? 4 : null;
@@ -579,7 +579,9 @@ export function startEngine(): AudioEngine | null {
   try {
     engine = new AudioEngine();
     void engine.init();
-    (window as unknown as { __sbDiag?: EngineDiagnostics }).__sbDiag = engine.diag;
+    const w = window as unknown as { __sbDiag?: EngineDiagnostics; __sbMeters?: typeof meterBus };
+    w.__sbDiag = engine.diag;
+    w.__sbMeters = meterBus;
     return engine;
   } catch (err) {
     console.error('Nie udało się uruchomić dźwięku', err);

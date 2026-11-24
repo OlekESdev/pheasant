@@ -1,14 +1,21 @@
 import { GENERATORS } from '../instruments/registry';
 import { resolveParams, type GeneratorKind } from '../instruments/types';
+import { CHANNEL_MIX_RANGES, defaultChannelMix, defaultGroup, defaultMixer } from '../mixer/defaults';
 import {
   CHANNEL_COLORS,
+  GROUP_IDS,
   MAX_BPM,
   MAX_STEPS,
   MIN_BPM,
   PATTERN_LENGTHS,
   TICKS_PER_STEP,
+  type BusMix,
   type Channel,
+  type ChannelMix,
+  type DelayTime,
+  type GroupId,
   type LoopStyle,
+  type MixerState,
   type Note,
   type Pattern,
   type PatternLength,
@@ -76,12 +83,66 @@ function validateNotes(v: unknown): Note[] {
   return out.sort((a, b) => a.start - b.start || a.pitch - b.pitch);
 }
 
+function validateChannelMix(v: unknown, kind: GeneratorKind, group: GroupId): ChannelMix {
+  const def = defaultChannelMix(kind, group);
+  if (!isObj(v)) return def;
+  const out = { ...def };
+  for (const k of Object.keys(CHANNEL_MIX_RANGES) as (keyof ChannelMix)[]) {
+    const [min, max] = CHANNEL_MIX_RANGES[k];
+    out[k] = num(v[k], def[k], min, max);
+  }
+  return out;
+}
+
+function validateMixer(v: unknown): MixerState {
+  const def = defaultMixer();
+  if (!isObj(v)) return def;
+  const groupsRaw = isObj(v['groups']) ? v['groups'] : {};
+  const groups = { ...def.groups };
+  for (const g of GROUP_IDS) {
+    const r = isObj(groupsRaw[g]) ? groupsRaw[g] : {};
+    const d = def.groups[g];
+    const bus: BusMix = {
+      volume: num(r['volume'], d.volume, -60, 6),
+      pan: num(r['pan'], d.pan, -1, 1),
+      mute: r['mute'] === true,
+      low: num(r['low'], d.low, -12, 12),
+      mid: num(r['mid'], d.mid, -12, 12),
+      high: num(r['high'], d.high, -12, 12),
+      comp: num(r['comp'], d.comp, 0, 1),
+    };
+    groups[g] = bus;
+  }
+  const m = isObj(v['master']) ? v['master'] : {};
+  const f = isObj(v['fx']) ? v['fx'] : {};
+  const times: DelayTime[] = ['1/8', '3/16', '1/4'];
+  return {
+    groups,
+    master: {
+      volume: num(m['volume'], def.master.volume, -60, 6),
+      low: num(m['low'], def.master.low, -12, 12),
+      mid: num(m['mid'], def.master.mid, -12, 12),
+      high: num(m['high'], def.master.high, -12, 12),
+      glue: num(m['glue'], def.master.glue, 0, 1),
+      clip: num(m['clip'], def.master.clip, 0, 6),
+    },
+    fx: {
+      reverbSize: num(f['reverbSize'], def.fx.reverbSize, 0, 1),
+      reverbDamp: num(f['reverbDamp'], def.fx.reverbDamp, 0, 1),
+      reverbReturn: num(f['reverbReturn'], def.fx.reverbReturn, -60, 6),
+      delayTime: times.includes(f['delayTime'] as DelayTime) ? (f['delayTime'] as DelayTime) : def.fx.delayTime,
+      delayFeedback: num(f['delayFeedback'], def.fx.delayFeedback, 0, 0.9),
+      delayReturn: num(f['delayReturn'], def.fx.delayReturn, -60, 6),
+    },
+  };
+}
+
 /**
- * Sprawdza i naprawia wczytany projekt (wersje 1 i 2). Zwraca null, jeśli nie da się go użyć.
- * Brakujące lub błędne pola dostają bezpieczne wartości domyślne; wynik ma zawsze wersję 2.
+ * Sprawdza i naprawia wczytany projekt (wersje 1–3). Zwraca null, jeśli nie da się go użyć.
+ * Brakujące lub błędne pola dostają bezpieczne wartości domyślne; wynik ma zawsze wersję 3.
  */
 export function validateProject(raw: unknown): ProjectDoc | null {
-  if (!isObj(raw) || (raw['version'] !== 1 && raw['version'] !== 2) || !Array.isArray(raw['channels']) || !Array.isArray(raw['patterns'])) {
+  if (!isObj(raw) || ![1, 2, 3].includes(raw['version'] as number) || !Array.isArray(raw['channels']) || !Array.isArray(raw['patterns'])) {
     return null;
   }
 
@@ -91,6 +152,7 @@ export function validateProject(raw: unknown): ProjectDoc | null {
     const kind = c['kind'] as GeneratorKind;
     const sample = kind === 'sampler' ? validateSample(c['sample']) : undefined;
     if (kind === 'sampler' && !sample) continue;
+    const group = (GROUP_IDS as readonly string[]).includes(c['group'] as string) ? (c['group'] as GroupId) : defaultGroup(kind);
     channels.push({
       id: c['id'],
       name: typeof c['name'] === 'string' && c['name'].trim() ? c['name'].slice(0, 40) : kind,
@@ -104,6 +166,8 @@ export function validateProject(raw: unknown): ProjectDoc | null {
       solo: c['solo'] === true,
       color: Math.round(num(c['color'], 0, 0, CHANNEL_COLORS - 1)),
       ...(sample ? { sample } : {}),
+      group,
+      mix: validateChannelMix(c['mix'], kind, group),
     });
   }
   const ids = new Set(channels.map((c) => c.id));
@@ -132,7 +196,7 @@ export function validateProject(raw: unknown): ProjectDoc | null {
       : patterns[0]!.id;
 
   return {
-    version: 2,
+    version: 3,
     name: typeof raw['name'] === 'string' && raw['name'].trim() ? raw['name'] : 'Nowy bit',
     bpm: num(raw['bpm'], 140, MIN_BPM, MAX_BPM),
     swing: num(raw['swing'], 0, 0, 100),
@@ -140,5 +204,6 @@ export function validateProject(raw: unknown): ProjectDoc | null {
     channels,
     patterns,
     activePatternId: activeId,
+    mixer: validateMixer(raw['mixer']),
   };
 }

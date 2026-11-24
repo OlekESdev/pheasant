@@ -271,6 +271,23 @@
       "line-bar": "{primitive.color.gray.600}",
       "key-white": "{primitive.color.gray.200}",
       "key-black": "{primitive.color.gray.850}"
+    },
+    "mixer": {
+      "strip-width": "104px",
+      "strip-bg": "{semantic.bg.raised}",
+      "strip-border": "{semantic.border.subtle}",
+      "group-bg": "{primitive.color.gray.850}",
+      "master-bg": "{primitive.color.gray.850}",
+      "section-title": "{semantic.text.muted}",
+      "clip": "{primitive.color.red}",
+      "hint-bg": "rgba(255, 84, 104, 0.12)",
+      "hint-text": "{primitive.color.red}"
+    },
+    "fader": {
+      "track": "{primitive.color.gray.800}",
+      "thumb": "{primitive.color.gray.200}",
+      "thumb-border": "{primitive.color.gray.500}",
+      "zero": "{primitive.color.gray.500}"
     }
   }
 }

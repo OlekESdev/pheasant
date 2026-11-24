@@ -45,6 +45,71 @@ export interface SamplerSettings {
   slices: Slice[];
 }
 
+// ---------- Mikser ----------
+
+export type GroupId = 'drums' | 'bass' | 'melody' | 'fx';
+export const GROUP_IDS: readonly GroupId[] = ['drums', 'bass', 'melody', 'fx'];
+
+/** Ustawienia paska kanału (fader = Channel.volume, panorama = Channel.pan). */
+export interface ChannelMix {
+  /** Wzmocnienie wejściowe w dB (−24…+24). */
+  trim: number;
+  /** Filtr górnoprzepustowy w Hz (20 = wyłączony). */
+  hpf: number;
+  /** EQ w dB (−12…+12): niskie 120 Hz, środek 1 kHz, wysokie 8 kHz. */
+  low: number;
+  mid: number;
+  high: number;
+  /** Kompresja 0…1. */
+  comp: number;
+  /** Saturacja 0…1. */
+  sat: number;
+  /** Wysyłki 0…1. */
+  reverb: number;
+  delay: number;
+  /** Ściszanie w rytm kicka 0…1. */
+  duck: number;
+}
+
+export interface BusMix {
+  volume: number;
+  pan: number;
+  mute: boolean;
+  low: number;
+  mid: number;
+  high: number;
+  comp: number;
+}
+
+export interface MasterMix {
+  volume: number;
+  low: number;
+  mid: number;
+  high: number;
+  /** Kompresor klejący 0…1. */
+  glue: number;
+  /** Soft clipper: wejście w dB (0…+6). */
+  clip: number;
+}
+
+export type DelayTime = '1/8' | '3/16' | '1/4';
+
+export interface FxMix {
+  reverbSize: number;
+  reverbDamp: number;
+  /** Poziom powrotu efektu w dB. */
+  reverbReturn: number;
+  delayTime: DelayTime;
+  delayFeedback: number;
+  delayReturn: number;
+}
+
+export interface MixerState {
+  groups: Record<GroupId, BusMix>;
+  master: MasterMix;
+  fx: FxMix;
+}
+
 export interface Channel {
   id: string;
   name: string;
@@ -63,6 +128,9 @@ export interface Channel {
   color: number;
   /** Tylko dla samplera. */
   sample?: SamplerSettings;
+  /** Grupa w mikserze. */
+  group: GroupId;
+  mix: ChannelMix;
 }
 
 export interface Pattern {
@@ -81,10 +149,10 @@ export interface ProjectKey {
   mode: 'minor' | 'major';
 }
 
-export const PROJECT_VERSION = 2;
+export const PROJECT_VERSION = 3;
 
 export interface ProjectDoc {
-  version: 2;
+  version: 3;
   name: string;
   bpm: number;
   /** Swing 0…100 %. */
@@ -93,6 +161,7 @@ export interface ProjectDoc {
   channels: Channel[];
   patterns: Pattern[];
   activePatternId: string;
+  mixer: MixerState;
 }
 
 export const MIN_BPM = 40;
