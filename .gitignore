@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-electron/
+*.log
+build.log
+SECURITY_REPORT.md
+THIRD_PARTY_LICENSES.md
+.env

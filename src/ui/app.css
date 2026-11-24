@@ -1,0 +1,266 @@
+/* Wszystkie wartości pochodzą z tokenów motywu (zmienne --p-, --s-, --c-). Żadnych stałych kolorów tutaj. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --s-motion-scale: 0 !important;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--s-bg-app);
+  color: var(--s-text-primary);
+  font-family: var(--c-app-font-family);
+  font-size: var(--c-app-font-size);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--p-line-thick) solid var(--s-focus);
+  outline-offset: 1px;
+}
+
+.app {
+  display: grid;
+  grid-template-rows: var(--c-topbar-height) 1fr var(--c-statusbar-height);
+  height: 100%;
+}
+
+.app__main {
+  min-height: 0;
+  padding: var(--c-panel-gap);
+}
+
+/* ---------- Górny pasek ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-4);
+  padding: 0 var(--c-topbar-padding-x);
+  background: var(--c-topbar-bg);
+  border-bottom: var(--p-line-thin) solid var(--c-topbar-border);
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  font-weight: var(--p-font-weight-bold);
+  letter-spacing: 0.01em;
+}
+
+.topbar__logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+.topbar__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--p-space-2);
+}
+
+.segment {
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--c-segment-bg);
+  border-radius: var(--c-segment-radius);
+}
+
+.segment__item {
+  height: calc(var(--c-button-height) - 4px);
+  padding: 0 var(--p-space-3);
+  border: 0;
+  border-radius: var(--c-segment-radius);
+  background: transparent;
+  color: var(--c-segment-text);
+  font-size: var(--p-font-size-sm);
+  cursor: pointer;
+  transition: background var(--s-motion-fast) var(--s-motion-easing), color var(--s-motion-fast) var(--s-motion-easing);
+}
+
+.segment__item.is-active {
+  background: var(--c-segment-bg-active);
+  color: var(--c-segment-text-active);
+}
+
+.segment__item:disabled:not(.is-active) {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.button {
+  height: var(--c-button-height);
+  padding: 0 var(--c-button-padding-x);
+  border: var(--p-line-thin) solid var(--c-button-border);
+  border-radius: var(--c-button-radius);
+  background: var(--c-button-bg);
+  color: var(--c-button-text);
+  font-size: var(--p-font-size-sm);
+  cursor: pointer;
+  transition: background var(--s-motion-fast) var(--s-motion-easing), border-color var(--s-motion-fast) var(--s-motion-easing);
+}
+
+.button:hover {
+  background: var(--c-button-bg-hover);
+  border-color: var(--s-border-strong);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Pasek stanu ---------- */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-4);
+  padding: 0 var(--p-space-3);
+  background: var(--c-statusbar-bg);
+  color: var(--c-statusbar-text);
+  font-size: var(--c-statusbar-font-size);
+  border-top: var(--p-line-thin) solid var(--s-border-subtle);
+}
+
+.statusbar__spacer {
+  flex: 1;
+}
+
+.statusbar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--p-radius-full);
+  background: var(--s-status-ok);
+  margin-right: calc(var(--p-space-2) * -1);
+}
+
+/* ---------- Panele (dockview) ---------- */
+.dock-area {
+  height: 100%;
+}
+
+.bm-dock .dockview-theme-dark {
+  --dv-group-view-background-color: var(--c-panel-bg);
+  --dv-tabs-and-actions-container-background-color: var(--c-tab-bg);
+  --dv-tabs-and-actions-container-height: var(--c-tab-height);
+  --dv-tabs-and-actions-container-font-size: var(--c-tab-font-size);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--c-tab-bg-active);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--c-tab-bg);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--c-tab-bg-active);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--c-tab-bg);
+  --dv-activegroup-visiblepanel-tab-color: var(--c-tab-text-active);
+  --dv-activegroup-hiddenpanel-tab-color: var(--c-tab-text);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--c-tab-text-active);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--c-tab-text);
+  --dv-tab-divider-color: transparent;
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: var(--c-panel-border);
+  --dv-sash-color: var(--c-sash-color);
+  --dv-active-sash-color: var(--c-sash-active);
+  --dv-drag-over-background-color: var(--s-accent-soft);
+  --dv-drag-over-border-color: var(--s-accent-base);
+  --dv-edge-dock-indicator-color: var(--s-accent-base);
+  --dv-icon-hover-background-color: var(--s-bg-hover);
+  --dv-border-radius: var(--c-panel-radius);
+  --dv-tab-border-radius: var(--c-panel-radius) var(--c-panel-radius) 0 0;
+  --dv-scrollbar-background-color: var(--s-border-default);
+  background: transparent;
+}
+
+.bm-dock .dv-groupview {
+  border-radius: var(--c-panel-radius);
+  overflow: hidden;
+  border: var(--p-line-thin) solid var(--c-panel-border);
+  backdrop-filter: blur(var(--c-panel-blur));
+}
+
+.bm-dock .dv-tab.dv-active-tab {
+  box-shadow: inset 0 calc(var(--p-line-thick) * -1) 0 var(--c-tab-indicator);
+}
+
+.panel-content {
+  height: 100%;
+  overflow: auto;
+}
+
+/* ---------- Zaślepka panelu ---------- */
+.placeholder {
+  height: 100%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p-space-2);
+  padding: var(--c-panel-padding);
+  text-align: center;
+  animation: bm-fade-in var(--s-motion-normal) var(--s-motion-easing);
+}
+
+.placeholder__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--p-radius-lg);
+  background: var(--c-placeholder-icon-bg);
+  color: var(--c-placeholder-icon-text);
+  font-size: var(--p-font-size-xl);
+}
+
+.placeholder__title {
+  margin: var(--p-space-1) 0 0;
+  font-size: var(--c-placeholder-title-size);
+  font-weight: var(--p-font-weight-medium);
+}
+
+.placeholder__text {
+  margin: 0;
+  max-width: 420px;
+  color: var(--s-text-secondary);
+  font-size: var(--c-placeholder-text-size);
+  line-height: 1.5;
+}
+
+.placeholder__badge {
+  margin-top: var(--p-space-2);
+  padding: 2px var(--p-space-2);
+  border-radius: var(--p-radius-full);
+  border: var(--p-line-thin) solid var(--s-border-default);
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+}
+
+@keyframes bm-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* W v0.1 panele nie mają krzyżyka zamykania, żeby nie dało się ich zgubić. */
+.bm-dock .dv-tab .dv-default-tab .dv-default-tab-action {
+  display: none !important;
+}

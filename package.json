@@ -1,0 +1,37 @@
+{
+  "name": "sluchaj-bazancie",
+  "productName": "Słuchaj Bażancie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Słuchaj Bażancie — osobisty program do robienia bitów",
+  "author": "OlekESdev",
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "build:renderer": "vite build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build": "npm run build:renderer && npm run build:electron",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "test": "vitest run",
+    "start": "electron .",
+    "electron:install": "node node_modules/electron/install.js",
+    "report:security": "node scripts/security-report.mjs",
+    "report:licenses": "node scripts/licenses-report.mjs"
+  },
+  "dependencies": {
+    "dockview": "8.9.1",
+    "driver.js": "1.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.4.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  }
+}

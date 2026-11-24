@@ -1,0 +1,40 @@
+<p align="center"><img src="assets/logo.png" alt="Słuchaj Bażancie" width="520"></p>
+
+# Słuchaj Bażancie
+
+Twój osobisty program do robienia bitów. Działa w całości na Twoim komputerze, bez internetu.
+
+## Pierwsze uruchomienie
+
+1. Zainstaluj **Node.js LTS** ze strony [nodejs.org](https://nodejs.org) (zielony przycisk „LTS”). To jedyna rzecz instalowana ręcznie.
+2. Kliknij dwukrotnie **`install.bat`** i poczekaj, aż napisze „Gotowe!”. Robisz to tylko raz i po każdej większej aktualizacji, o którą poprosi Claude.
+3. Kliknij dwukrotnie **`start.bat`**. Otworzy się okno programu.
+
+Jeśli coś pójdzie nie tak, zrób zrzut ekranu okna z błędem i wyślij go Claude.
+
+## Codzienne uruchamianie
+
+Kliknij dwukrotnie `start.bat`.
+
+## Gdzie co jest zapisane
+
+| Co | Gdzie |
+| --- | --- |
+| Program | Ten folder |
+| Ułożenie paneli | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
+| Projekty (bity) | Pojawią się w etapie 2; ten opis zostanie wtedy uzupełniony |
+| Motywy wyglądu | `src/theme/themes/` (od etapu 6 także własne motywy) |
+
+## Kopia zapasowa
+
+Skopiuj cały ten folder na pendrive lub dysk w chmurze. Folderów `node_modules`, `dist` i `dist-electron` nie musisz kopiować, bo `install.bat` odtworzy je sam.
+
+## Pliki w folderze
+
+- `PROGRESS.md`: dziennik postępu prac (dla Claude).
+- `SECURITY_REPORT.md`: wynik kontroli bezpieczeństwa, tworzony przy instalacji.
+- `THIRD_PARTY_LICENSES.md`: licencje użytych bibliotek, tworzone przy instalacji.
+
+## Licencja
+
+Wszelkie prawa zastrzeżone, szczegóły w pliku [LICENSE](LICENSE). Bity i utwory zrobione w programie należą do Ciebie.

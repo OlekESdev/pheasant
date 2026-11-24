@@ -1,0 +1,12 @@
+{
+  "note": "Wyjątki zatwierdzone przez użytkownika 2026-11-23. Dotyczą tylko narzędzi budowania; nic z nich nie trafia do programu ani do bitów.",
+  "approved": [
+    { "package": "lightningcss", "license": "MPL-2.0", "reason": "Narzędzie Vite do przetwarzania CSS przy budowaniu; nie trafia do programu." },
+    { "package": "lightningcss-win32-x64-msvc", "license": "MPL-2.0", "reason": "Część lightningcss dla Windows; tylko budowanie." },
+    { "package": "lightningcss-win32-arm64-msvc", "license": "MPL-2.0", "reason": "Część lightningcss dla Windows ARM; tylko budowanie." },
+    { "package": "lightningcss-linux-x64-gnu", "license": "MPL-2.0", "reason": "Część lightningcss dla Linuksa (workspace Claude); tylko budowanie." },
+    { "package": "lightningcss-linux-x64-musl", "license": "MPL-2.0", "reason": "Część lightningcss dla Linuksa (workspace Claude); tylko budowanie." },
+    { "package": "graceful-fs", "license": "BlueOak-1.0.0", "reason": "Używany przez instalator Electrona (@electron/get); tylko instalacja." },
+    { "package": "tslib", "license": "0BSD", "reason": "Opcjonalna zależność narzędzi budowania (wasm); tylko budowanie." }
+  ]
+}
