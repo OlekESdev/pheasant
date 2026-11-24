@@ -157,7 +157,7 @@ describe('zapis i odczyt projektu', () => {
     const s = memory();
     s.data.set(PROJECT_KEY, '{oops');
     expect(loadProject(s)).toBeNull();
-    expect(validateProject({ version: 2 })).toBeNull();
+    expect(validateProject({ version: 3 })).toBeNull();
     expect(validateProject(null)).toBeNull();
   });
 

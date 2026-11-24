@@ -8,9 +8,14 @@ import {
   MAX_BPM,
   MAX_STEPS,
   MIN_BPM,
+  TICKS_PER_STEP,
   type Channel,
+  type Note,
   type PatternLength,
   type ProjectDoc,
+  type ProjectKey,
+  type SamplerSettings,
+  type Slice,
 } from './types';
 
 /**
@@ -116,6 +121,7 @@ export interface NewChannelInput {
   seed?: number;
   note?: number;
   volume?: number;
+  sample?: SamplerSettings;
 }
 
 export function makeChannel(input: NewChannelInput, color: number, id = newId('ch')): Channel {
@@ -132,6 +138,7 @@ export function makeChannel(input: NewChannelInput, color: number, id = newId('c
     mute: false,
     solo: false,
     color: color % CHANNEL_COLORS,
+    ...(input.sample ? { sample: input.sample } : {}),
   };
 }
 
@@ -139,7 +146,11 @@ export const addChannel = (input: NewChannelInput, id = newId('ch')): Command =>
   label: 'Dodanie dźwięku',
   apply: (doc) => {
     const channel = makeChannel(input, doc.channels.length, id);
-    const patterns = doc.patterns.map((p) => ({ ...p, steps: { ...p.steps, [id]: new Array<number>(MAX_STEPS).fill(0) } }));
+    const patterns = doc.patterns.map((p) => ({
+      ...p,
+      steps: { ...p.steps, [id]: new Array<number>(MAX_STEPS).fill(0) },
+      notes: { ...p.notes, [id]: [] },
+    }));
     return { ...doc, channels: [...doc.channels, channel], patterns };
   },
 });
@@ -151,7 +162,9 @@ export const removeChannel = (channelId: string): Command => ({
     const patterns = doc.patterns.map((p) => {
       const steps = { ...p.steps };
       delete steps[channelId];
-      return { ...p, steps };
+      const notes = { ...p.notes };
+      delete notes[channelId];
+      return { ...p, steps, notes };
     });
     return { ...doc, channels: doc.channels.filter((c) => c.id !== channelId), patterns };
   },
@@ -203,4 +216,102 @@ export const copyFirstBarToAll = (channelId?: string): Command => ({
     }
     return next;
   },
+});
+
+// ---------- Nuty (piano roll) ----------
+
+const MAX_TICK = MAX_STEPS * TICKS_PER_STEP;
+
+function cleanNote(n: Note): Note {
+  const length = Math.max(1, Math.min(MAX_TICK, Math.round(n.length)));
+  const start = Math.max(0, Math.min(MAX_TICK - 1, Math.round(n.start)));
+  const out: Note = {
+    id: n.id,
+    pitch: Math.max(0, Math.min(127, Math.round(n.pitch))),
+    start,
+    length: Math.min(length, MAX_TICK - start),
+    velocity: Math.max(1, Math.min(127, Math.round(n.velocity))),
+  };
+  if (n.slide) out.slide = true;
+  return out;
+}
+
+function mapActivePatternNotes(doc: ProjectDoc, channelId: string, fn: (notes: Note[]) => Note[]): ProjectDoc {
+  if (!doc.channels.some((c) => c.id === channelId)) return doc;
+  const patterns = doc.patterns.map((p) => {
+    if (p.id !== doc.activePatternId) return p;
+    const current = p.notes[channelId] ?? [];
+    const next = fn(current).map(cleanNote).sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+    return { ...p, notes: { ...p.notes, [channelId]: next } };
+  });
+  return { ...doc, patterns };
+}
+
+export const addNotes = (channelId: string, notes: Note[], mergeKey?: string): Command => ({
+  label: notes.length > 1 ? 'Dodanie nut' : 'Dodanie nuty',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => (notes.length === 0 ? doc : mapActivePatternNotes(doc, channelId, (cur) => [...cur, ...notes])),
+});
+
+/** Podmienia nuty o tych samych id (przesuwanie, zmiana długości, glide). */
+export const updateNotes = (channelId: string, notes: Note[], mergeKey?: string): Command => ({
+  label: 'Zmiana nut',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) => {
+    if (notes.length === 0) return doc;
+    const byId = new Map(notes.map((n) => [n.id, n]));
+    return mapActivePatternNotes(doc, channelId, (cur) => cur.map((n) => byId.get(n.id) ?? n));
+  },
+});
+
+export const removeNotes = (channelId: string, ids: string[]): Command => ({
+  label: ids.length > 1 ? 'Usunięcie nut' : 'Usunięcie nuty',
+  apply: (doc) => {
+    if (ids.length === 0) return doc;
+    const set = new Set(ids);
+    return mapActivePatternNotes(doc, channelId, (cur) => cur.filter((n) => !set.has(n.id)));
+  },
+});
+
+export const replaceNotes = (channelId: string, notes: Note[], label = 'Zmiana nut'): Command => ({
+  label,
+  apply: (doc) => mapActivePatternNotes(doc, channelId, () => notes),
+});
+
+export const setKey = (key: ProjectKey): Command => ({
+  label: 'Zmiana tonacji',
+  apply: (doc) => ({ ...doc, key: { root: ((Math.round(key.root) % 12) + 12) % 12, mode: key.mode } }),
+});
+
+// ---------- Sampler ----------
+
+function cleanSlices(slices: Slice[]): Slice[] {
+  const sorted = slices
+    .map((s) => ({ start: Math.max(0, Math.min(0.999, s.start)), pitch: Math.max(-24, Math.min(24, Math.round(s.pitch))), reverse: !!s.reverse }))
+    .sort((a, b) => a.start - b.start);
+  const out: Slice[] = [];
+  for (const s of sorted) if (!out.length || s.start - out[out.length - 1]!.start > 0.001) out.push(s);
+  if (!out.length || out[0]!.start > 0) out.unshift({ start: 0, pitch: 0, reverse: false });
+  return out.slice(0, 64);
+}
+
+export const setSample = (channelId: string, sample: SamplerSettings): Command => ({
+  label: 'Zmiana próbki',
+  apply: (doc) => mapChannel(doc, channelId, (c) => ({ ...c, sample: { source: sample.source, slices: cleanSlices(sample.slices) } })),
+});
+
+export const setSlices = (channelId: string, slices: Slice[], label = 'Pocięcie próbki'): Command => ({
+  label,
+  apply: (doc) => mapChannel(doc, channelId, (c) => (c.sample ? { ...c, sample: { ...c.sample, slices: cleanSlices(slices) } } : c)),
+});
+
+export const updateSlice = (channelId: string, index: number, patch: Partial<Slice>, mergeKey?: string): Command => ({
+  label: 'Zmiana kawałka',
+  ...(mergeKey ? { mergeKey } : {}),
+  apply: (doc) =>
+    mapChannel(doc, channelId, (c) => {
+      if (!c.sample || !c.sample.slices[index]) return c;
+      const slices = c.sample.slices.map((s, i) => (i === index ? { ...s, ...patch } : s));
+      return { ...c, sample: { ...c.sample, slices: cleanSlices(slices) } };
+    }),
 });

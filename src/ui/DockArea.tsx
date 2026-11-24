@@ -8,6 +8,7 @@ import { isPanelId } from './panels';
 import { Placeholder } from './Placeholder';
 import { SoundBrowser } from './browser/SoundBrowser';
 import { StepSequencer } from './sequencer/StepSequencer';
+import { PianoRoll } from './pianoroll/PianoRoll';
 
 /** Treść panelu: osobny korzeń React wewnątrz elementu dostarczonego przez dockview. */
 class ReactPanel implements IContentRenderer {
@@ -22,7 +23,7 @@ class ReactPanel implements IContentRenderer {
   init(): void {
     this.root = createRoot(this.element);
     const content =
-      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
+      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
     this.root.render(content);
   }
 
@@ -38,13 +39,6 @@ function buildDefaultLayout(api: DockviewApi): void {
   api.clear();
   api.addPanel({ id: 'sequencer', component: 'sequencer', title: pl.panels.sequencer.title });
   api.addPanel({
-    id: 'pianoRoll',
-    component: 'pianoRoll',
-    title: pl.panels.pianoRoll.title,
-    position: { referencePanel: 'sequencer', direction: 'within' },
-    inactive: true,
-  });
-  api.addPanel({
     id: 'browser',
     component: 'browser',
     title: pl.panels.browser.title,
@@ -52,17 +46,24 @@ function buildDefaultLayout(api: DockviewApi): void {
     initialWidth: 280,
   });
   api.addPanel({
+    id: 'pianoRoll',
+    component: 'pianoRoll',
+    title: pl.panels.pianoRoll.title,
+    position: { referencePanel: 'sequencer', direction: 'below' },
+    initialHeight: 320,
+  });
+  api.addPanel({
     id: 'playlist',
     component: 'playlist',
     title: pl.panels.playlist.title,
-    position: { referencePanel: 'sequencer', direction: 'below' },
-    initialHeight: 200,
+    position: { referencePanel: 'pianoRoll', direction: 'within' },
+    inactive: true,
   });
   api.addPanel({
     id: 'mixer',
     component: 'mixer',
     title: pl.panels.mixer.title,
-    position: { referencePanel: 'playlist', direction: 'within' },
+    position: { referencePanel: 'pianoRoll', direction: 'within' },
     inactive: true,
   });
 }
@@ -71,6 +72,7 @@ export function DockArea() {
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<DockviewApi | null>(null);
   const resetCounter = useProject((s) => s.layoutResetCounter);
+  const panelRequest = useProject((s) => s.panelRequest);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -110,6 +112,12 @@ export function DockArea() {
     clearLayout(browserStorage());
     buildDefaultLayout(apiRef.current);
   }, [resetCounter]);
+
+  // „Otwórz piano roll” itp.: pokaż wskazany panel.
+  useEffect(() => {
+    if (!panelRequest || !apiRef.current) return;
+    apiRef.current.getPanel(panelRequest.id)?.api.setActive();
+  }, [panelRequest]);
 
   return <div ref={hostRef} className="dock-area bm-dock" />;
 }

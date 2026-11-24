@@ -13,6 +13,7 @@ const PARAMS: readonly ParamSpec[] = [
 /** Efekty przejść: riser (w górę) lub downlifter (w dół), szum z filtrem plus ton. */
 export const fx: GeneratorDef = {
   kind: 'fx',
+  engine: 'buffer',
   tonal: false,
   mono: false,
   params: PARAMS,

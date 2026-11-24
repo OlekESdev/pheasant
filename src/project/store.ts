@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Command } from './commands';
 import { createDefaultProject } from './defaultProject';
 import { emptyHistory, execute, redo as redoDoc, sealHistory, undo as undoDoc, type History } from './history';
+import type { ChordType } from './theory';
 import type { ProjectDoc } from './types';
 
 // Stan programu: jedyne miejsce, przez które moduły rozmawiają ze sobą.
@@ -17,6 +18,24 @@ export interface EngineStatus {
   lateEvents: number;
 }
 
+export type PianoTool = 'draw' | 'roll' | 'slide';
+
+/** Ustawienia narzędzi piano rolla (nie są częścią projektu, nie trafiają do historii). */
+export interface PianoRollPrefs {
+  tool: PianoTool;
+  /** Siatka przyciągania w tickach (12 = 1/16). */
+  snap: number;
+  chord: ChordType;
+  /** Blokada skali. */
+  lock: boolean;
+  /** Podział rolki w tickach. */
+  rollDiv: number;
+  /** Długość nowej nuty w tickach. */
+  noteLength: number;
+}
+
+export type PanelRequest = { id: 'pianoRoll' | 'sequencer' | 'browser'; n: number } | null;
+
 export interface ProjectState {
   doc: ProjectDoc;
   history: History;
@@ -25,6 +44,11 @@ export interface ProjectState {
   workspace: WorkspaceId;
   layoutResetCounter: number;
   engine: EngineStatus;
+  piano: PianoRollPrefs;
+  /** Oktawa klawiatury komputera (dolny rząd zaczyna się od C tej oktawy). */
+  keyboardOctave: number;
+  /** Prośba o pokazanie panelu (np. „otwórz piano roll”). */
+  panelRequest: PanelRequest;
 
   dispatch: (cmd: Command) => void;
   /** Kończy łączenie zmian (np. po puszczeniu pokrętła). */
@@ -38,6 +62,9 @@ export interface ProjectState {
   setWorkspace: (id: WorkspaceId) => void;
   requestLayoutReset: () => void;
   setEngineStatus: (status: Partial<EngineStatus>) => void;
+  setPiano: (prefs: Partial<PianoRollPrefs>) => void;
+  setKeyboardOctave: (octave: number) => void;
+  showPanel: (id: 'pianoRoll' | 'sequencer' | 'browser') => void;
 }
 
 const initialDoc = createDefaultProject();
@@ -50,6 +77,9 @@ export const useProject = create<ProjectState>((set, get) => ({
   workspace: 'compose',
   layoutResetCounter: 0,
   engine: { state: 'off', sampleRate: 0, latencyMs: 0, lateEvents: 0 },
+  piano: { tool: 'draw', snap: 12, chord: 'none', lock: true, rollDiv: 6, noteLength: 12 },
+  keyboardOctave: 3,
+  panelRequest: null,
 
   dispatch: (cmd) => {
     const { doc, history, selectedChannelId } = get();
@@ -79,6 +109,9 @@ export const useProject = create<ProjectState>((set, get) => ({
   setWorkspace: (workspace) => set({ workspace }),
   requestLayoutReset: () => set((s) => ({ layoutResetCounter: s.layoutResetCounter + 1 })),
   setEngineStatus: (status) => set((s) => ({ engine: { ...s.engine, ...status } })),
+  setPiano: (prefs) => set((s) => ({ piano: { ...s.piano, ...prefs } })),
+  setKeyboardOctave: (octave) => set({ keyboardOctave: Math.max(0, Math.min(7, Math.round(octave))) }),
+  showPanel: (id) => set((s) => ({ panelRequest: { id, n: (s.panelRequest?.n ?? 0) + 1 } })),
 }));
 
 /** Pozycja odtwarzania: osobny, lekki magazyn, bo zmienia się kilkanaście razy na sekundę. */

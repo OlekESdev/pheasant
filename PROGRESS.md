@@ -6,7 +6,9 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 
 - **Aktualny etap:** 1 (szkielet i bezpieczeństwo) — UKOŃCZONY 2026-11-23. Claude sam uruchomił `install.bat` i `start.bat` na komputerze użytkownika: oba raporty CZYSTE (0 podatności, podpisy OK, licencje OK), okno działa, „Reset widoku” działa.
 - **Etap 2 (dźwięk i perkusja): ZBUDOWANY 2026-11-24**, sprawdzony w workspace (92 testy, 5 min odtwarzania w Electronie bez spóźnień). Na komputerze użytkownika: 5 min gry startowego bitu, 0 spóźnionych uderzeń, opóźnienie 10 ms. Czeka na odsłuch i OK użytkownika.
-- **Następny krok:** etap 3 (melodia: piano roll, syntezator, sampler ze slicerem), po OK użytkownika.
+- Etap 2 zaakceptowany przez użytkownika („ok”, 2026-11-24).
+- **Etap 3 (melodia): ZBUDOWANY 2026-11-24**, 130 testów, przeklikany w Electronie (808 z glide, akordy syntezatora, pętla pocięta na 11 kawałków, odtwarzanie bez spóźnień). Czeka na test i OK użytkownika.
+- **Następny krok:** etap 4 (mikser: kanały, grupy, wysyłki, master, mierniki, „Duck from kick”).
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -38,6 +40,17 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - UI: `ui/transport/Transport.tsx` (undo/redo, Play, pozycja, BPM przeciąganiem/wpisaniem, swing, miernik), `ui/sequencer/*` (siatka 16/32/64 kroków, malowanie, M/S, głośność, panorama, edytor dźwięku z pokrętłami, „Wariant”, odsłuch, nuta 808, kolejność, usuwanie), `ui/browser/SoundBrowser.tsx`, `ui/controls/Knob.tsx`, `ui/hotkeys.ts` (Spacja, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z).
 - Electron: `autoplayPolicy: no-user-gesture-required`, `backgroundThrottling: false`.
 - Test 5 min: `scripts`/smoke w workspace: Electron pod Xvfb jako zwykły użytkownik, klik Play, odczyt `__sbDiag` (lateEvents musi być 0).
+
+## Etap 3: co jest zrobione (2026-11-24)
+
+- Format projektu **v2** (`validate.ts` migruje v1): `Pattern.notes` (Note: pitch, start/length w tickach, velocity, slide), `Channel.sample` (źródło: wygenerowana pętla albo import + kawałki: start 0…1, pitch, reverse). `TICKS_PER_STEP = 12` (1/32, 1/64, triole).
+- `project/theory.ts`: skale (moll/dur), przyciąganie do skali, kroki skali, akordy diatoniczne (triada, 7, 9, sus2, sus4, power), siatki, rolki hi-hatów, humanizacja (seed).
+- Nowe komendy: `addNotes`, `updateNotes` (z mergeKey przy przeciąganiu), `removeNotes`, `replaceNotes`, `setKey`, `setSample`, `setSlices`, `updateSlice`.
+- Instrumenty: `GeneratorDef.engine` = buffer | synth | sampler; `ParamSpec.hidden` (ustawiane presetem) i `playback` (nie wpływa na render, np. `glide` 808). `generators/synth.ts` (2 oscylatory, filtr z obwiednią, ADSR, vibrato, formanty „aa”), `generators/sampler.ts` (pitch, attack, release, tone; kawałki od C3 = 48, bez cięcia chromatycznie od C4).
+- `instruments/loops.ts`: oryginalne pętle soul (FM e-piano + winyl + taśma), chór (piły + formanty), smyczki, lo-fi piano (oscylatory rekurencyjne, szybkie), gitara (Karplus-Strong); w tonacji i tempie projektu. `instruments/slicer.ts`: cięcie równe i po transjentach (flux energii, próg adaptacyjny).
+- Silnik: nuty planowane przy krokach z offsetem w tickach; głosy syntezatora (`engine/synthVoice.ts`, limit 48), sampler (`engine/sampleBank.ts`: pętle renderowane od ręki, importy z IndexedDB `sb-samples` przez `library/sampleStore.ts`), 808 glide (rampa playbackRate na grającym głosie; po przerwie nowa nuta startuje z poprzedniej wysokości), `noteOn/noteOff` dla klawiatury, `playheadTicks()` dla płynnej linii.
+- UI: `ui/pianoroll/PianoRoll.tsx` (canvas; narzędzia Rysuj/Rolka/Glide, pieczątki akordów, siatka, tonacja + blokada skali, humanizacja, zaznaczanie Shift+przeciąganie, Delete, Ctrl+A, prawy klik usuwa, kółko = przewijanie, Shift+kółko w poziomie, Ctrl+kółko zoom, środkowy przycisk = przesuwanie widoku), `ui/sequencer/SlicerEditor.tsx` (fala, cięcie, wysokość i odwracanie kawałka, „Inna pętla”), przeglądarka z kategoriami Synth i Pętle + „Importuj audio…” z przypomnieniem o clearance, `ui/keyboardPiano.ts` (Z…M, Q…U, oktawa −/=). Domyślny układ: piano roll pod step sequencerem (LAYOUT_VERSION 2).
+- Ograniczenie: importowane pliki są w IndexedDB programu (nie w folderze projektu) — do przeniesienia przy zapisie projektów do plików.
 
 ## Znane problemy / do decyzji
 

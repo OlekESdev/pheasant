@@ -13,6 +13,7 @@ const PARAMS: readonly ParamSpec[] = [
 
 export const snare: GeneratorDef = {
   kind: 'snare',
+  engine: 'buffer',
   tonal: false,
   mono: false,
   params: PARAMS,

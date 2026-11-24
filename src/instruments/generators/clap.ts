@@ -12,6 +12,7 @@ const PARAMS: readonly ParamSpec[] = [
 
 export const clap: GeneratorDef = {
   kind: 'clap',
+  engine: 'buffer',
   tonal: false,
   mono: false,
   params: PARAMS,

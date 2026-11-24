@@ -105,6 +105,7 @@ export function StepSequencer() {
                 key={ch.id}
                 channel={ch}
                 steps={pattern.steps[ch.id] ?? []}
+                noteCount={pattern.notes[ch.id]?.length ?? 0}
                 length={pattern.length}
                 selected={ch.id === selected}
                 onStepDown={onStepDown}

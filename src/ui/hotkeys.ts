@@ -1,8 +1,11 @@
 import { useProject } from '../project/store';
+import { handlePianoKeyDown, handlePianoKeyUp, releaseAllPianoKeys } from './keyboardPiano';
 
 // Skróty klawiszowe. W etapie 6 da się je zmienić w ustawieniach.
 export const HOTKEYS = {
   playStop: 'Space',
+  octaveDown: 'Minus',
+  octaveUp: 'Equal',
   undo: 'Ctrl+Z',
   redo: ['Ctrl+Y', 'Ctrl+Shift+Z'],
 } as const;
@@ -33,16 +36,21 @@ export function installHotkeys(): () => void {
     } else if (ctrl && (e.code === 'KeyY' || (e.shiftKey && e.code === 'KeyZ'))) {
       e.preventDefault();
       s.redo();
+    } else if (handlePianoKeyDown(e)) {
+      e.preventDefault();
     }
   };
   // Spacja nie może „klikać” przycisku, który ma fokus.
   const onKeyUp = (e: KeyboardEvent) => {
+    if (handlePianoKeyUp(e)) return;
     if (e.code === 'Space' && !isTyping(e.target)) e.preventDefault();
   };
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', releaseAllPianoKeys);
   return () => {
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', releaseAllPianoKeys);
   };
 }

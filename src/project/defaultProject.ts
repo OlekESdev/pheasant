@@ -40,13 +40,13 @@ export function createDefaultProject(): ProjectDoc {
     'ch-perc': pattern(['................', '.......x........', '................', '.......x.....x..'], 80),
   };
   return {
-    version: 1,
+    version: 2,
     name: 'Nowy bit',
     bpm: 140,
     swing: 0,
     key: { root: 5, mode: 'minor' },
     channels,
-    patterns: [{ id: 'pat-1', name: 'Pattern 1', length: 64, steps }],
+    patterns: [{ id: 'pat-1', name: 'Pattern 1', length: 64, steps, notes: Object.fromEntries(channels.map((c) => [c.id, []])) }],
     activePatternId: 'pat-1',
   };
 }

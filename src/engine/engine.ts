@@ -1,10 +1,13 @@
+import { CHROMATIC_ROOT, SLICE_ROOT } from '../instruments/generators/sampler';
 import { getGenerator } from '../instruments/registry';
 import { dbToGain } from '../instruments/dsp/util';
 import { selectActivePattern, useMeter, usePlayhead, useProject, type ProjectState } from '../project/store';
-import type { Channel, ProjectDoc } from '../project/types';
+import { TICKS_PER_STEP, type Channel, type Note, type ProjectDoc, type SampleSource } from '../project/types';
 import { BufferCache } from './bufferCache';
 import { Clock } from './clock';
-import { advance, startState, type SchedulerState } from './scheduler';
+import { SampleBank } from './sampleBank';
+import { advance, startState, stepDuration, type SchedulerState } from './scheduler';
+import { createSynthVoice, type SynthVoice } from './synthVoice';
 import limiterUrl from './worklets/master-limiter.worklet.ts?worker&url';
 
 export const ENGINE_SAMPLE_RATE = 44_100;
@@ -13,17 +16,39 @@ const LOOKAHEAD = 0.15;
 /** Odstęp startu od naciśnięcia Play. */
 const START_DELAY = 0.06;
 const MASTER_GAIN = 0.8;
+const MAX_SYNTH_VOICES = 48;
+const GATE_FADE = 0.025;
 
-interface Voice {
+/** Głos odtwarzający bufor (perkusja, 808, sampler). */
+interface BufferVoice {
+  type: 'buffer';
   src: AudioBufferSourceNode;
   gain: GainNode;
+  start: number;
+  end: number;
+  velocity: number;
+  /** Wysokość, w której wyrenderowano bufor (do glide). */
+  basePitch: number;
+  pitch: number;
+  release: number;
+}
+
+interface SynthVoiceRef {
+  type: 'synth';
+  voice: SynthVoice;
   end: number;
 }
+
+type Voice = BufferVoice | SynthVoiceRef;
 
 interface Strip {
   input: GainNode;
   pan: StereoPannerNode;
   voices: Voice[];
+  /** Ostatni głos instrumentu mono (808), do ucinania i glide. */
+  lastMono: BufferVoice | null;
+  /** Wysokość ostatniej nuty mono (glide po przerwie startuje z niej). */
+  lastMonoPitch: number | null;
 }
 
 export interface EngineDiagnostics {
@@ -34,21 +59,51 @@ export interface EngineDiagnostics {
   renders: number;
 }
 
+/** Nuty patternu pogrupowane po krokach (szybkie wyszukiwanie przy każdym kroku). */
+const noteIndexCache = new WeakMap<Note[], Map<number, Note[]>>();
+function notesByStep(notes: Note[]): Map<number, Note[]> {
+  let idx = noteIndexCache.get(notes);
+  if (!idx) {
+    idx = new Map();
+    for (const n of notes) {
+      const step = Math.floor(n.start / TICKS_PER_STEP);
+      const list = idx.get(step);
+      if (list) list.push(n);
+      else idx.set(step, [n]);
+    }
+    noteIndexCache.set(notes, idx);
+  }
+  return idx;
+}
+
+/** Domyślna wysokość nuty dla kroku w step sequencerze. */
+export function stepPitch(ch: Channel): number {
+  const gen = getGenerator(ch.kind);
+  if (gen.engine === 'sampler') return ch.sample && ch.sample.slices.length > 1 ? SLICE_ROOT : CHROMATIC_ROOT;
+  if (gen.engine === 'synth') return 60;
+  return gen.tonal ? ch.note : 60;
+}
+
 /**
  * Silnik dźwięku. Czyta stan z magazynu projektu i sam reaguje na zmiany:
- * Play/Stop, tempo, kroki, głośności, nowe dźwięki.
+ * Play/Stop, tempo, kroki, nuty, głośności, nowe dźwięki.
  */
 export class AudioEngine {
   readonly ctx: AudioContext;
   private readonly master: GainNode;
   private limiter: AudioWorkletNode | null = null;
   private readonly cache: BufferCache;
+  readonly samples: SampleBank;
   private readonly strips = new Map<string, Strip>();
   private readonly clock: Clock;
   private sched: SchedulerState | null = null;
   private playheadQueue: { position: number; time: number }[] = [];
+  private lastPlayed: { position: number; time: number } | null = null;
   private raf = 0;
   private lastTick = 0;
+  private synthCount = 0;
+  private liveVoices = new Map<number, { channelId: string; voice: Voice }>();
+  private liveId = 0;
   private unsubscribe: (() => void) | null = null;
   readonly diag: EngineDiagnostics = { scheduledEvents: 0, lateEvents: 0, ticks: 0, maxTickGapMs: 0, renders: 0 };
 
@@ -58,6 +113,7 @@ export class AudioEngine {
     this.master.gain.value = MASTER_GAIN;
     this.master.connect(this.ctx.destination);
     this.cache = new BufferCache(this.ctx);
+    this.samples = new SampleBank(this.ctx);
     this.clock = new Clock(() => this.tick());
   }
 
@@ -75,7 +131,6 @@ export class AudioEngine {
       limiter.connect(this.ctx.destination);
       this.limiter = limiter;
     } catch (err) {
-      // Bez limitera program nadal gra; zapisujemy problem w konsoli.
       console.warn('Limiter niedostępny', err);
     }
 
@@ -84,7 +139,6 @@ export class AudioEngine {
     this.ctx.onstatechange = () => this.reportStatus();
     this.reportStatus();
     if (store.playing) this.startTransport();
-    // Wstępne wyrenderowanie dźwięków w tle, żeby pierwsze Play było natychmiastowe.
     setTimeout(() => this.prerender(useProject.getState().doc), 0);
   }
 
@@ -112,16 +166,15 @@ export class AudioEngine {
     }
   }
 
-  /** Tworzy/usuwa ścieżki kanałów i ustawia ich głośność i panoramę. */
   private syncStrips(doc: ProjectDoc): void {
     const ids = new Set(doc.channels.map((c) => c.id));
     for (const [id, strip] of this.strips) {
       if (!ids.has(id)) {
-        this.fadeOutVoices(strip, this.ctx.currentTime);
+        this.killVoices(strip, this.ctx.currentTime);
         setTimeout(() => {
           strip.input.disconnect();
           strip.pan.disconnect();
-        }, 200);
+        }, 300);
         this.strips.delete(id);
       }
     }
@@ -133,7 +186,7 @@ export class AudioEngine {
         const pan = this.ctx.createStereoPanner();
         input.connect(pan);
         pan.connect(this.master);
-        strip = { input, pan, voices: [] };
+        strip = { input, pan, voices: [], lastMono: null, lastMonoPitch: null };
         this.strips.set(ch.id, strip);
         input.gain.value = dbToGain(ch.volume);
         pan.pan.value = ch.pan;
@@ -145,9 +198,11 @@ export class AudioEngine {
 
   private prerender(doc: ProjectDoc): void {
     for (const ch of doc.channels) {
-      this.cache.get(ch, ch.note);
-      this.diag.renders = this.cache.size;
+      const gen = getGenerator(ch.kind);
+      if (gen.engine === 'buffer') this.cache.get(ch, ch.note);
+      else if (gen.engine === 'sampler' && ch.sample) void this.samples.ensure(ch.sample.source);
     }
+    this.diag.renders = this.cache.size;
   }
 
   private startTransport(): void {
@@ -171,12 +226,13 @@ export class AudioEngine {
     this.sched = null;
     cancelAnimationFrame(this.raf);
     this.playheadQueue = [];
+    this.lastPlayed = null;
     usePlayhead.setState({ step: -1 });
     const t = this.ctx.currentTime;
-    for (const strip of this.strips.values()) this.fadeOutVoices(strip, t);
+    for (const strip of this.strips.values()) this.killVoices(strip, t);
   }
 
-  /** Wywoływane przez zegar co ~20 ms: planuje uderzenia na najbliższe 150 ms. */
+  /** Wywoływane przez zegar co ~20 ms: planuje uderzenia i nuty na najbliższe 150 ms. */
   private tick(): void {
     if (!this.sched) return;
     const now = performance.now();
@@ -191,6 +247,7 @@ export class AudioEngine {
     this.sched = res.state;
     if (res.events.length === 0) return;
 
+    const dur = stepDuration(doc.bpm);
     const anySolo = doc.channels.some((c) => c.solo);
     for (const ev of res.events) {
       let time = ev.time;
@@ -200,41 +257,243 @@ export class AudioEngine {
       }
       this.playheadQueue.push({ position: ev.position, time });
       for (const ch of doc.channels) {
-        const vel = pattern.steps[ch.id]?.[ev.position] ?? 0;
-        if (vel <= 0) continue;
         if (anySolo ? !ch.solo : ch.mute) continue;
-        this.playVoice(ch, time, vel / 100);
-        this.diag.scheduledEvents++;
+        const vel = pattern.steps[ch.id]?.[ev.position] ?? 0;
+        if (vel > 0) {
+          const gen = getGenerator(ch.kind);
+          const gate = gen.engine === 'buffer' ? null : dur;
+          this.playNote(ch, stepPitch(ch), time, gate, vel / 100, false);
+          this.diag.scheduledEvents++;
+        }
+        const notes = pattern.notes[ch.id];
+        if (notes && notes.length) {
+          const list = notesByStep(notes).get(ev.position);
+          if (list) {
+            for (const n of list) {
+              const offset = ((n.start % TICKS_PER_STEP) / TICKS_PER_STEP) * dur;
+              this.playNote(ch, n.pitch, time + offset, (n.length / TICKS_PER_STEP) * dur, n.velocity / 100, !!n.slide);
+              this.diag.scheduledEvents++;
+            }
+          }
+        }
       }
     }
     if (this.diag.lateEvents !== state.engine.lateEvents) state.setEngineStatus({ lateEvents: this.diag.lateEvents });
   }
 
-  private playVoice(ch: Channel, time: number, velocity: number, destination?: AudioNode): void {
+  /**
+   * Odtwarza nutę kanału.
+   * @param gate długość nuty w sekundach; null = dźwięk wybrzmiewa sam (perkusja z kroków).
+   */
+  private playNote(ch: Channel, pitch: number, time: number, gate: number | null, velocity: number, slide: boolean, dest?: AudioNode): Voice | null {
     const strip = this.strips.get(ch.id);
-    const target = destination ?? strip?.input;
-    if (!target) return;
-    const buffer = this.cache.get(ch, ch.note);
+    const target = dest ?? strip?.input;
+    if (!target) return null;
+    const gen = getGenerator(ch.kind);
+
+    if (gen.engine === 'synth') {
+      if (this.synthCount >= MAX_SYNTH_VOICES && strip) this.stealSynthVoice(strip, time);
+      const voice = createSynthVoice(this.ctx, ch.params, pitch, velocity, time, target);
+      this.synthCount++;
+      const ref: SynthVoiceRef = { type: 'synth', voice, end: gate === null ? Infinity : time + gate };
+      if (gate !== null) voice.release(time + gate);
+      if (strip && !dest) strip.voices.push(ref);
+      voice.onEnded = () => {
+        this.synthCount--;
+        if (strip) strip.voices = strip.voices.filter((v) => v !== ref);
+      };
+      return ref;
+    }
+
+    if (gen.engine === 'sampler') return this.playSample(ch, strip, target, pitch, time, gate, velocity, !!dest);
+
+    // Bufor: perkusja, 808, FX.
+    const tonal = gen.tonal;
+    const glideTime = ch.params['glide'] ?? 0.09;
+    let glideFrom: number | null = null;
+    if (tonal && gen.mono && strip && !dest) {
+      const prev = strip.lastMono;
+      if (slide && prev && prev.end > time && prev.start < time) {
+        this.glide(prev, pitch, time, glideTime, gate, velocity);
+        strip.lastMonoPitch = pitch;
+        return prev;
+      }
+      // Glide po przerwie: nowa nuta startuje z wysokości poprzedniej i podjeżdża do swojej.
+      if (slide && strip.lastMonoPitch !== null && strip.lastMonoPitch !== pitch) glideFrom = strip.lastMonoPitch;
+      this.killVoices(strip, time, true);
+      strip.lastMonoPitch = pitch;
+    }
+    const buffer = this.cache.get(ch, tonal ? pitch : ch.note);
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
-    const gain = this.ctx.createGain();
-    gain.gain.value = velocity;
-    src.connect(gain);
-    gain.connect(target);
-    if (strip && getGenerator(ch.kind).mono) this.fadeOutVoices(strip, time);
+    if (!tonal && pitch !== 60) src.playbackRate.value = 2 ** ((pitch - 60) / 12);
+    if (glideFrom !== null) {
+      src.playbackRate.setValueAtTime(2 ** ((glideFrom - pitch) / 12), time);
+      src.playbackRate.exponentialRampToValueAtTime(1, time + glideTime);
+    }
+    const g = this.ctx.createGain();
+    g.gain.value = velocity;
+    src.connect(g);
+    g.connect(target);
     src.start(time);
-    const voice: Voice = { src, gain, end: time + buffer.duration };
-    if (strip && !destination) strip.voices.push(voice);
-    src.onended = () => {
-      gain.disconnect();
-      if (strip) strip.voices = strip.voices.filter((v) => v !== voice);
+    const voice: BufferVoice = {
+      type: 'buffer',
+      src,
+      gain: g,
+      start: time,
+      end: time + buffer.duration / src.playbackRate.value,
+      velocity,
+      basePitch: tonal ? pitch : 60,
+      pitch,
+      release: GATE_FADE,
     };
+    if (gate !== null && tonal) this.setGate(voice, time + gate, !gen.mono);
+    if (strip && !dest) {
+      strip.voices.push(voice);
+      if (gen.mono && tonal) strip.lastMono = voice;
+    }
+    src.onended = () => {
+      g.disconnect();
+      if (strip) {
+        strip.voices = strip.voices.filter((v) => v !== voice);
+        if (strip.lastMono === voice) strip.lastMono = null;
+      }
+    };
+    return voice;
   }
 
-  /** Szybko wycisza grające dźwięki kanału (dla 808 i przy Stop), bez trzasku. */
-  private fadeOutVoices(strip: Strip, at: number): void {
+  private playSample(
+    ch: Channel,
+    strip: Strip | undefined,
+    target: AudioNode,
+    pitch: number,
+    time: number,
+    gate: number | null,
+    velocity: number,
+    preview: boolean,
+  ): Voice | null {
+    const sample = ch.sample;
+    if (!sample) return null;
+    const full = this.samples.get(sample.source);
+    if (!full) return null;
+    const slices = sample.slices;
+    let startFrac = 0;
+    let endFrac = 1;
+    let semis = (ch.params['pitch'] ?? 0) + 0;
+    let reverse = false;
+    if (slices.length > 1) {
+      const idx = pitch - SLICE_ROOT;
+      const slice = slices[idx];
+      if (!slice) return null;
+      startFrac = slice.start;
+      endFrac = slices[idx + 1]?.start ?? 1;
+      semis += slice.pitch;
+      reverse = slice.reverse;
+    } else {
+      semis += pitch - CHROMATIC_ROOT;
+    }
+    const buffer = reverse ? this.samples.getReversed(sample.source) : full;
+    if (!buffer) return null;
+    const rate = 2 ** (semis / 12);
+    const offset = (reverse ? 1 - endFrac : startFrac) * buffer.duration;
+    const sliceLen = (endFrac - startFrac) * buffer.duration;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.playbackRate.value = rate;
+
+    const attack = ch.params['attack'] ?? 0.003;
+    const release = ch.params['release'] ?? 0.04;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(velocity, time + attack);
+    let node: AudioNode = src;
+    const tone = ch.params['tone'] ?? 20000;
+    if (tone < 19000) {
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = tone;
+      src.connect(lp);
+      node = lp;
+    }
+    node.connect(g);
+    g.connect(target);
+    src.start(time, offset, sliceLen);
+    const natural = sliceLen / rate;
+    const voice: BufferVoice = {
+      type: 'buffer',
+      src,
+      gain: g,
+      start: time,
+      end: time + natural,
+      velocity,
+      basePitch: pitch,
+      pitch,
+      release,
+    };
+    if (gate !== null && gate < natural) this.setGate(voice, time + gate);
+    else {
+      // krótkie wyciszenie końca kawałka, żeby nie trzaskało
+      const fadeAt = Math.max(time + attack, time + natural - 0.008);
+      g.gain.setValueAtTime(velocity, fadeAt);
+      g.gain.linearRampToValueAtTime(0, time + natural);
+    }
+    if (strip && !preview) strip.voices.push(voice);
+    src.onended = () => {
+      g.disconnect();
+      if (strip) strip.voices = strip.voices.filter((v) => v !== voice);
+    };
+    return voice;
+  }
+
+  /** Ustala koniec nuty: wyciszenie w czasie `release`. Można wywołać ponownie (np. przy glide). */
+  private setGate(v: BufferVoice, at: number, stop = true): void {
+    const t = Math.max(at, v.start + 0.003);
+    v.gain.gain.cancelScheduledValues(t);
+    v.gain.gain.setValueAtTime(v.velocity, t);
+    v.gain.gain.linearRampToValueAtTime(0, t + v.release);
+    v.end = Math.min(v.end, t + v.release);
+    // 808 nie dostaje stop(): glide może jeszcze przedłużyć ten sam głos (wyciszony dograje do końca bufora).
+    if (!stop) return;
+    try {
+      v.src.stop(t + v.release + 0.01);
+    } catch {
+      // zatrzymany
+    }
+  }
+
+  /** 808 glide: płynna zmiana wysokości grającego głosu zamiast nowego uderzenia. */
+  private glide(v: BufferVoice, pitch: number, time: number, glideTime: number, gate: number | null, velocity: number): void {
+    const p = v.src.playbackRate;
+    const from = 2 ** ((v.pitch - v.basePitch) / 12);
+    const to = 2 ** ((pitch - v.basePitch) / 12);
+    p.cancelScheduledValues(time);
+    p.setValueAtTime(from, time);
+    p.exponentialRampToValueAtTime(to, time + glideTime);
+    v.pitch = pitch;
+    // przedłużenie: odwołaj wcześniejsze wyciszenie
+    v.gain.gain.cancelScheduledValues(time);
+    v.gain.gain.setValueAtTime(Math.max(v.velocity, velocity), time);
+    v.velocity = Math.max(v.velocity, velocity);
+    const buf = v.src.buffer;
+    const remaining = buf ? (buf.duration - (time - v.start) * from) / to : 1;
+    v.end = time + Math.max(0.05, remaining);
+    if (gate !== null) this.setGate(v, time + gate, false);
+  }
+
+  private stealSynthVoice(strip: Strip, at: number): void {
+    const oldest = strip.voices.find((v): v is SynthVoiceRef => v.type === 'synth');
+    if (oldest) oldest.voice.kill(at);
+  }
+
+  /** Wycisza grające głosy kanału (12 ms, bez trzasku). */
+  private killVoices(strip: Strip, at: number, monoOnly = false): void {
     for (const v of strip.voices) {
       if (v.end <= at) continue;
+      if (v.type === 'synth') {
+        if (!monoOnly) v.voice.kill(at);
+        v.end = at;
+        continue;
+      }
       const t = Math.max(at, this.ctx.currentTime);
       v.gain.gain.cancelScheduledValues(t);
       v.gain.gain.setValueAtTime(v.gain.gain.value, t);
@@ -242,30 +501,73 @@ export class AudioEngine {
       try {
         v.src.stop(t + 0.015);
       } catch {
-        // już zatrzymany
+        // zatrzymany
       }
       v.end = t;
     }
+    if (strip.lastMono && strip.lastMono.end <= at) strip.lastMono = null;
   }
 
   private updatePlayhead(): void {
     const audible = this.ctx.currentTime - (this.ctx.outputLatency || 0);
     let current: number | null = null;
     while (this.playheadQueue.length > 0 && this.playheadQueue[0]!.time <= audible) {
-      current = this.playheadQueue.shift()!.position;
+      const ev = this.playheadQueue.shift()!;
+      current = ev.position;
+      this.lastPlayed = ev;
     }
     if (current !== null && usePlayhead.getState().step !== current) usePlayhead.setState({ step: current });
   }
 
+  /** Dokładna pozycja odtwarzania w tickach (z ułamkiem), do płynnej linii w piano rollu; −1 gdy stoi. */
+  playheadTicks(): number {
+    if (!this.sched || !this.lastPlayed) return -1;
+    const doc = useProject.getState().doc;
+    const audible = this.ctx.currentTime - (this.ctx.outputLatency || 0);
+    const frac = Math.min(1, Math.max(0, (audible - this.lastPlayed.time) / stepDuration(doc.bpm)));
+    return (this.lastPlayed.position + frac) * TICKS_PER_STEP;
+  }
+
   /** Odsłuch dźwięku (przeglądarka, edytor), z pominięciem ścieżki kanału. */
-  preview(sound: Pick<Channel, 'kind' | 'params' | 'seed' | 'note' | 'volume'>): void {
+  preview(sound: Pick<Channel, 'kind' | 'params' | 'seed' | 'note' | 'volume'> & { sample?: Channel['sample'] }, pitch?: number): void {
     void this.ctx.resume();
-    const fake: Channel = { id: '__preview__', name: '', pan: 0, mute: false, solo: false, color: 0, ...sound };
+    const fake: Channel = { id: '__preview__', name: '', pan: 0, mute: false, solo: false, color: 0, ...sound } as Channel;
     const gain = this.ctx.createGain();
     gain.gain.value = dbToGain(sound.volume);
     gain.connect(this.master);
-    this.playVoice(fake, this.ctx.currentTime + 0.005, 1, gain);
-    setTimeout(() => gain.disconnect(), 5000);
+    const gen = getGenerator(fake.kind);
+    const p = pitch ?? stepPitch(fake);
+    const gate = gen.engine === 'synth' ? 0.6 : gen.engine === 'sampler' ? 4 : null;
+    this.playNote(fake, p, this.ctx.currentTime + 0.005, gate, 1, false, gain);
+    setTimeout(() => gain.disconnect(), 8000);
+  }
+
+  /** Gra na żywo (klawiatura komputera): zwraca identyfikator do noteOff. */
+  noteOn(channelId: string, pitch: number, velocity = 1): number | null {
+    void this.ctx.resume();
+    const ch = useProject.getState().doc.channels.find((c) => c.id === channelId);
+    if (!ch) return null;
+    const voice = this.playNote(ch, pitch, this.ctx.currentTime + 0.003, null, velocity, false);
+    if (!voice) return null;
+    const id = ++this.liveId;
+    this.liveVoices.set(id, { channelId, voice });
+    return id;
+  }
+
+  noteOff(id: number): void {
+    const live = this.liveVoices.get(id);
+    if (!live) return;
+    this.liveVoices.delete(id);
+    const t = this.ctx.currentTime;
+    const ch = useProject.getState().doc.channels.find((c) => c.id === live.channelId);
+    if (live.voice.type === 'synth') live.voice.voice.release(t);
+    else if (ch && getGenerator(ch.kind).engine !== 'buffer') this.setGate(live.voice, t);
+    else if (ch && getGenerator(ch.kind).mono) this.setGate(live.voice, t, false);
+  }
+
+  /** Bufor próbki samplera (do rysowania fali i cięcia). */
+  sampleBuffer(src: SampleSource): Promise<AudioBuffer | null> {
+    return this.samples.ensure(src);
   }
 }
 

@@ -261,6 +261,16 @@
       "placeholder": "{semantic.text.muted}",
       "radius": "{primitive.radius.sm}",
       "height": "28px"
+    },
+    "piano": {
+      "bg": "{primitive.color.gray.950}",
+      "row-black": "{primitive.color.gray.1000}",
+      "row-out": "#050506",
+      "line-sub": "{primitive.color.gray.900}",
+      "line-beat": "{primitive.color.gray.800}",
+      "line-bar": "{primitive.color.gray.600}",
+      "key-white": "{primitive.color.gray.200}",
+      "key-black": "{primitive.color.gray.850}"
     }
   }
 }

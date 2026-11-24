@@ -15,6 +15,7 @@ const METAL = [205.3, 304.4, 369.6, 522.7, 540, 800];
 
 export const hat: GeneratorDef = {
   kind: 'hat',
+  engine: 'buffer',
   tonal: false,
   mono: false,
   params: PARAMS,

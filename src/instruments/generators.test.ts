@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from './dsp/random';
 import { peak } from './dsp/util';
-import { GENERATOR_KINDS, getGenerator } from './registry';
+import { BUFFER_KINDS, GENERATOR_KINDS, getGenerator } from './registry';
 import { defaultParams } from './types';
 
 const SR = 44_100;
@@ -14,7 +14,9 @@ function zeroCrossFreq(b: Float32Array, from: number, to: number): number {
 }
 
 describe('generatory dźwięku', () => {
-  for (const kind of GENERATOR_KINDS) {
+  it('każdy rodzaj ma generator', () => expect(GENERATOR_KINDS.length).toBe(9));
+
+  for (const kind of BUFFER_KINDS) {
     describe(kind, () => {
       const g = getGenerator(kind);
       const params = defaultParams(g.params);

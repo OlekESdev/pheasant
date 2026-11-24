@@ -13,6 +13,7 @@ const PARAMS: readonly ParamSpec[] = [
 
 export const kick: GeneratorDef = {
   kind: 'kick',
+  engine: 'buffer',
   tonal: false,
   mono: false,
   params: PARAMS,

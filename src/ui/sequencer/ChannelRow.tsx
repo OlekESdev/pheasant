@@ -8,16 +8,18 @@ import { Knob } from '../controls/Knob';
 interface Props {
   channel: Channel;
   steps: number[];
+  noteCount: number;
   length: number;
   selected: boolean;
   onStepDown: (channelId: string, step: number, on: boolean) => void;
   onStepEnter: (channelId: string, step: number) => void;
 }
 
-export const ChannelRow = memo(function ChannelRow({ channel: ch, steps, length, selected, onStepDown, onStepEnter }: Props) {
+export const ChannelRow = memo(function ChannelRow({ channel: ch, steps, noteCount, length, selected, onStepDown, onStepEnter }: Props) {
   const dispatch = useProject((s) => s.dispatch);
   const select = useProject((s) => s.selectChannel);
   const seal = useProject((s) => s.sealHistory);
+  const showPanel = useProject((s) => s.showPanel);
 
   return (
     <div
@@ -44,8 +46,18 @@ export const ChannelRow = memo(function ChannelRow({ channel: ch, steps, length,
         >
           S
         </button>
-        <button type="button" className="seq__name" onClick={() => select(ch.id)} title={ch.name}>
+        <button
+          type="button"
+          className="seq__name"
+          onClick={() => select(ch.id)}
+          onDoubleClick={() => {
+            select(ch.id);
+            showPanel('pianoRoll');
+          }}
+          title={`${ch.name} — ${pl.sequencer.nameHint}`}
+        >
           {ch.name}
+          {noteCount > 0 && <span className="seq__notes" title={pl.sequencer.notesBadge(noteCount)}>♫</span>}
         </button>
         <Knob
           size="sm"

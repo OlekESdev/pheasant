@@ -13,6 +13,7 @@ const PARAMS: readonly ParamSpec[] = [
 
 export const perc: GeneratorDef = {
   kind: 'perc',
+  engine: 'buffer',
   tonal: false,
   mono: false,
   params: PARAMS,

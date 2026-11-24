@@ -22,6 +22,7 @@ Kliknij dwukrotnie `start.bat`.
 | --- | --- |
 | Program | Ten folder |
 | Ułożenie paneli | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
+| Zaimportowane próbki audio | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
 | Bieżący bit | Zapisuje się sam, w pamięci programu w `%APPDATA%\Słuchaj Bażancie` (zapis do plików dojdzie razem z eksportem) |
 | Motywy wyglądu | `src/theme/themes/` (od etapu 6 także własne motywy) |
 
@@ -34,6 +35,13 @@ Kliknij dwukrotnie `start.bat`.
 | Ctrl+Y lub Ctrl+Shift+Z | Ponów |
 | Podwójne kliknięcie pokrętła | Wartość domyślna |
 | Shift + przeciąganie pokrętła | Precyzyjne ustawianie |
+| Z S X D C V G B H N J M | Granie na klawiaturze jak na pianinie (dolny rząd) |
+| Q 2 W 3 E R 5 T 6 Y 7 U | Granie oktawę wyżej (górny rząd) |
+| − / = | Oktawa niżej / wyżej |
+| W piano rollu: prawy przycisk | Usuń nutę |
+| W piano rollu: Shift + przeciąganie | Zaznacz kilka nut |
+| W piano rollu: Delete | Usuń zaznaczone nuty |
+| W piano rollu: Ctrl + kółko myszy | Przybliż / oddal |
 
 ## Kopia zapasowa
 

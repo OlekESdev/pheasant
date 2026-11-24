@@ -6,7 +6,7 @@ const LIMIT = 300;
 /** Klucz dźwięku: ten sam klucz = identyczny dźwięk, więc renderujemy go tylko raz. */
 export function soundKey(ch: Pick<Channel, 'kind' | 'params' | 'seed'>, midi: number): string {
   const gen = getGenerator(ch.kind);
-  const params = gen.params.map((s) => (ch.params[s.id] ?? s.default).toFixed(4)).join(',');
+  const params = gen.params.filter((s) => !s.playback).map((s) => (ch.params[s.id] ?? s.default).toFixed(4)).join(',');
   return `${ch.kind}|${ch.seed}|${gen.tonal ? midi : ''}|${params}`;
 }
 

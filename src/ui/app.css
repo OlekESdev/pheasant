@@ -882,3 +882,189 @@ button {
 .statusbar__warn {
   color: var(--s-status-warn);
 }
+
+/* ======================================================================
+   Etap 3: piano roll, slicer, import
+   ====================================================================== */
+
+.button--on {
+  border-color: var(--s-accent-base);
+  color: var(--s-accent-base);
+}
+
+.seq__notes {
+  margin-left: var(--p-space-1);
+  color: var(--ch-color);
+}
+
+.piano {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.piano__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+  padding: var(--p-space-2) var(--p-space-3);
+  border-bottom: var(--p-line-thin) solid var(--s-border-subtle);
+}
+
+.piano__field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-1);
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+}
+
+.piano__field select,
+.editor__note select {
+  height: var(--c-input-height);
+  padding: 0 var(--p-space-2);
+  border: var(--p-line-thin) solid var(--c-input-border);
+  border-radius: var(--c-input-radius);
+  background: var(--c-input-bg);
+  color: var(--c-input-text);
+  font: inherit;
+  font-size: var(--p-font-size-sm);
+}
+
+.piano__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--p-radius-full);
+  background: var(--ch-color, var(--s-accent-base));
+}
+
+.piano__sep {
+  width: 1px;
+  height: 20px;
+  background: var(--s-border-subtle);
+}
+
+.piano__kbd {
+  margin-left: auto;
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+  cursor: help;
+}
+
+.piano__canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.piano__canvas canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  outline: none;
+  touch-action: none;
+}
+
+.piano__empty {
+  margin: var(--p-space-4);
+  color: var(--s-text-muted);
+}
+
+/* ---------- Slicer ---------- */
+.slicer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+}
+
+.slicer__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-3);
+  color: var(--s-text-secondary);
+  font-size: var(--p-font-size-xs);
+}
+
+.slicer__reminder {
+  color: var(--s-status-warn);
+}
+
+.slicer__wave {
+  position: relative;
+  height: 96px;
+  border: var(--p-line-thin) solid var(--s-border-subtle);
+  border-radius: var(--p-radius-sm);
+  overflow: hidden;
+}
+
+.slicer__wave canvas {
+  display: block;
+  cursor: pointer;
+}
+
+.slicer__state {
+  margin: var(--p-space-3);
+  color: var(--s-text-muted);
+}
+
+.slicer__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--p-space-2);
+}
+
+.slicer__slice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  margin-left: auto;
+  color: var(--s-text-secondary);
+  font-size: var(--p-font-size-xs);
+}
+
+.slicer__ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-1);
+}
+
+.slicer__ctrl b {
+  min-width: 24px;
+  text-align: center;
+  color: var(--s-text-primary);
+}
+
+/* ---------- Import w przeglądarce ---------- */
+.browser__import {
+  width: 100%;
+}
+
+.browser__message {
+  position: relative;
+  margin: 0;
+  padding: var(--p-space-2) var(--p-space-5) var(--p-space-2) var(--p-space-2);
+  border-radius: var(--p-radius-sm);
+  background: var(--s-bg-raised);
+  color: var(--s-status-warn);
+  font-size: var(--p-font-size-xs);
+  line-height: 1.4;
+}
+
+.browser__message-close {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--s-text-muted);
+  cursor: pointer;
+}
+
+.editor {
+  max-height: 55%;
+  overflow: auto;
+}

@@ -9,11 +9,13 @@ const PARAMS: readonly ParamSpec[] = [
   { id: 'drive', min: 0, max: 1, default: 0.35, unit: '%' },
   { id: 'tone', min: 150, max: 6000, default: 1200, unit: 'Hz', curve: 'log' },
   { id: 'click', min: 0, max: 1, default: 0.2, unit: '%' },
+  { id: 'glide', min: 0.02, max: 0.5, default: 0.09, unit: 's', curve: 'log', playback: true },
 ];
 
-/** 808: sinus z obwiednią wysokości, nasyceniem i filtrem. Glide dojdzie w piano rollu (etap 3). */
+/** 808: sinus z obwiednią wysokości, nasyceniem i filtrem. Glide (podjazd wysokości) robi silnik przy nutach „slide”. */
 export const bass808: GeneratorDef = {
   kind: 'bass808',
+  engine: 'buffer',
   tonal: true,
   mono: true,
   params: PARAMS,

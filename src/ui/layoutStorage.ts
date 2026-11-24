@@ -1,7 +1,7 @@
 // Zapis układu paneli. W etapie 1 w pamięci okna; w etapie 6 przeniesiemy to do plików przestrzeni roboczych.
 
 export const LAYOUT_KEY = 'beatmaker.layout';
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;
 
 export interface StoredLayout {
   version: number;

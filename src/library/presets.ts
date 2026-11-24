@@ -1,8 +1,9 @@
+import type { LoopStyleId } from '../instruments/loops';
 import type { GeneratorKind, Params } from '../instruments/types';
 
 // Podstawowa biblioteka (etap 2): gotowe ustawienia generatorów. Pełna biblioteka ~400 dźwięków w etapie 8.
 
-export type SoundCategory = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'perc' | '808' | 'fx';
+export type SoundCategory = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'perc' | '808' | 'fx' | 'synth' | 'loop';
 
 export interface SoundPreset {
   id: string;
@@ -14,6 +15,8 @@ export interface SoundPreset {
   /** Gatunki i charakter, po polsku/angielsku, używane w wyszukiwarce. */
   tags: string[];
   volume?: number;
+  /** Dla kategorii „loop”: styl generowanej pętli do cięcia. */
+  loop?: LoopStyleId;
 }
 
 const p = (
@@ -72,9 +75,24 @@ export const PRESETS: readonly SoundPreset[] = [
   p('fx-downlifter', 'Downlifter', 'fx', 'fx', { length: 1.5, direction: 0, tone: 0.5, noise: 0.8 }, 82, ['transition', 'trap'], -12),
   p('fx-zap', 'Zap', 'fx', 'fx', { length: 0.3, direction: 0, tone: 0.9, noise: 0.1 }, 83, ['electronic', 'trap'], -14),
   p('fx-sweep-short', 'Sweep Short', 'fx', 'fx', { length: 0.7, direction: 1, tone: 0.3, noise: 0.9 }, 84, ['transition', 'house'], -13),
+  // Syntezator (fale: 0 sinus, 1 trójkąt, 2 piła, 3 kwadrat)
+  p('syn-soul-keys', 'Soul Keys', 'synth', 'synth', { wave1: 0, wave2: 1, semi2: 12, detune: 4, mix: 0.3, cutoff: 3200, reso: 0.1, envAmt: 0.35, attack: 0.004, decay: 1.2, sustain: 0.35, release: 0.5, vibrato: 0.1, level: 0.6 }, 91, ['soul chop', 'r&b', 'lo-fi', 'warm', 'keys'], -8),
+  p('syn-pad-warm', 'Pad Warm', 'synth', 'synth', { wave1: 2, wave2: 2, semi2: 0, detune: 16, mix: 0.5, cutoff: 1600, reso: 0.15, envAmt: 0.15, attack: 0.7, decay: 2, sustain: 0.85, release: 1.6, vibrato: 0.1, level: 0.45 }, 92, ['laid-back', 'r&b', 'lo-fi', 'pad'], -10),
+  p('syn-pad-dark', 'Pad Dark', 'synth', 'synth', { wave1: 1, wave2: 2, semi2: -12, detune: 10, mix: 0.4, cutoff: 700, reso: 0.3, envAmt: 0.1, attack: 1, decay: 2, sustain: 0.9, release: 2, vibrato: 0, level: 0.5 }, 93, ['drill', 'trap', 'dark', 'pad'], -10),
+  p('syn-pluck', 'Pluck', 'synth', 'synth', { wave1: 2, wave2: 3, semi2: 12, detune: 6, mix: 0.35, cutoff: 900, reso: 0.35, envAmt: 0.8, attack: 0.002, decay: 0.28, sustain: 0, release: 0.25, vibrato: 0, level: 0.55 }, 94, ['trap', 'pop', 'electronic', 'pluck'], -9),
+  p('syn-bell', 'Bell', 'synth', 'synth', { wave1: 0, wave2: 0, semi2: 19, detune: 2, mix: 0.35, cutoff: 9000, reso: 0, envAmt: 0, attack: 0.002, decay: 1.6, sustain: 0, release: 1.2, vibrato: 0, level: 0.6 }, 95, ['trap', 'drill', 'dark', 'bell'], -9),
+  p('syn-lead', 'Lead Saw', 'synth', 'synth', { wave1: 2, wave2: 2, semi2: 0, detune: 14, mix: 0.5, cutoff: 4500, reso: 0.25, envAmt: 0.3, attack: 0.01, decay: 0.4, sustain: 0.7, release: 0.3, vibrato: 0.35, level: 0.45 }, 96, ['pop', 'electronic', 'lead', 'bright'], -10),
+  p('syn-bass', 'Bass Mono', 'synth', 'synth', { wave1: 3, wave2: 2, semi2: -12, detune: 3, mix: 0.45, cutoff: 650, reso: 0.25, envAmt: 0.4, attack: 0.004, decay: 0.3, sustain: 0.75, release: 0.12, vibrato: 0, level: 0.6 }, 97, ['boom bap', 'house', 'r&b', 'bass'], -8),
+  p('syn-choir', 'Choir Aah', 'synth', 'synth', { wave1: 2, wave2: 2, semi2: 0, detune: 12, mix: 0.5, cutoff: 5000, reso: 0, envAmt: 0, attack: 0.45, decay: 1.5, sustain: 0.9, release: 1.1, vibrato: 0.45, formant: 1, level: 0.6 }, 98, ['soul chop', 'choir', 'epic', 'dark'], -8),
+  // Pętle do cięcia (generowane w tonacji i tempie projektu)
+  { id: 'loop-soul', name: 'Pętla Soul Keys', category: 'loop', kind: 'sampler', params: {}, seed: 201, tags: ['soul chop', 'warm', 'dusty', 'vinyl'], loop: 'soul', volume: -6 },
+  { id: 'loop-choir', name: 'Pętla Chór', category: 'loop', kind: 'sampler', params: {}, seed: 202, tags: ['soul chop', 'choir', 'epic'], loop: 'choir', volume: -6 },
+  { id: 'loop-strings', name: 'Pętla Smyczki', category: 'loop', kind: 'sampler', params: {}, seed: 203, tags: ['soul chop', 'strings', 'dark', 'drill'], loop: 'strings', volume: -7 },
+  { id: 'loop-lofi', name: 'Pętla Lo-fi Piano', category: 'loop', kind: 'sampler', params: {}, seed: 204, tags: ['lo-fi', 'laid-back', 'piano', 'dusty'], loop: 'lofi', volume: -6 },
+  { id: 'loop-guitar', name: 'Pętla Gitara', category: 'loop', kind: 'sampler', params: {}, seed: 205, tags: ['r&b', 'laid-back', 'guitar', 'warm'], loop: 'guitar', volume: -6 },
 ];
 
-export const CATEGORIES: readonly SoundCategory[] = ['kick', 'snare', 'clap', 'hat', 'openhat', 'perc', '808', 'fx'];
+export const CATEGORIES: readonly SoundCategory[] = ['kick', 'snare', 'clap', 'hat', 'openhat', 'perc', '808', 'fx', 'synth', 'loop'];
 
 /** Wyszukiwanie po nazwie i tagach; wszystkie słowa zapytania muszą pasować. */
 export function searchPresets(query: string, category: SoundCategory | 'all'): SoundPreset[] {

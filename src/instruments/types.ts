@@ -1,6 +1,9 @@
 import type { Rng } from './dsp/random';
 
-export type GeneratorKind = 'kick' | 'snare' | 'clap' | 'hat' | 'perc' | 'bass808' | 'fx';
+export type GeneratorKind = 'kick' | 'snare' | 'clap' | 'hat' | 'perc' | 'bass808' | 'fx' | 'synth' | 'sampler';
+
+/** Jak instrument gra: wyrenderowany bufor, syntezator na żywo albo sampler z pociętą pętlą. */
+export type EngineKind = 'buffer' | 'synth' | 'sampler';
 
 export type ParamUnit = 'Hz' | 's' | 'ms' | '%' | 'st';
 
@@ -13,6 +16,10 @@ export interface ParamSpec {
   unit: ParamUnit;
   /** 'log' dla częstotliwości i czasów: pokrętło porusza się równomiernie w skali logarytmicznej. */
   curve?: 'lin' | 'log';
+  /** Parametr ustawiany przez preset, bez pokrętła (np. kształt fali). */
+  hidden?: boolean;
+  /** Parametr działa przy odtwarzaniu, nie zmienia wyrenderowanego dźwięku (np. glide). */
+  playback?: boolean;
 }
 
 export type Params = Record<string, number>;
@@ -26,11 +33,13 @@ export interface RenderContext {
 
 export interface GeneratorDef {
   kind: GeneratorKind;
+  engine: EngineKind;
   /** Czy instrument gra tonalnie (nuta ma znaczenie). */
   tonal: boolean;
   /** Czy nowa nuta ucina poprzednią (np. 808). */
   mono: boolean;
   params: readonly ParamSpec[];
+  /** Tylko dla engine === 'buffer'. */
   render(params: Params, ctx: RenderContext): Float32Array;
   /** Losuje parametry w rozsądnym zakresie dla przycisku „Wariant”. */
   randomize(rng: Rng, current: Params): Params;
@@ -56,6 +65,10 @@ export function jitterParams(specs: readonly ParamSpec[], rng: Rng, current: Par
   const out: Params = {};
   for (const s of specs) {
     const v = base[s.id] ?? s.default;
+    if (s.hidden) {
+      out[s.id] = v;
+      continue;
+    }
     if (s.curve === 'log' && s.min > 0) {
       const lv = Math.log(v), lmin = Math.log(s.min), lmax = Math.log(s.max);
       const nv = lv + (rng() * 2 - 1) * spread * (lmax - lmin);

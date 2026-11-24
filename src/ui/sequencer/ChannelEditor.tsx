@@ -5,6 +5,7 @@ import { noteName, pl } from '../../locale/pl';
 import { moveChannel, randomizeChannel, removeChannel, setChannelParam, setChannelProps } from '../../project/commands';
 import { useProject } from '../../project/store';
 import { Knob } from '../controls/Knob';
+import { SlicerEditor } from './SlicerEditor';
 
 const NOTE_RANGE = Array.from({ length: 37 }, (_, i) => 24 + i); // C1…C4
 
@@ -13,6 +14,7 @@ export function ChannelEditor() {
   const ch = useProject((s) => s.doc.channels.find((c) => c.id === s.selectedChannelId) ?? null);
   const dispatch = useProject((s) => s.dispatch);
   const seal = useProject((s) => s.sealHistory);
+  const showPanel = useProject((s) => s.showPanel);
   if (!ch) return null;
   const gen = getGenerator(ch.kind);
   const preview = (override = ch) => getEngine()?.preview(override);
@@ -44,7 +46,7 @@ export function ChannelEditor() {
 
       <div className="editor__body">
         <div className="editor__knobs">
-          {gen.params.map((p) => (
+          {gen.params.filter((p) => !p.hidden).map((p) => (
             <Knob
               key={p.id}
               label={pl.params[p.id] ?? p.id}
@@ -61,7 +63,7 @@ export function ChannelEditor() {
               }}
             />
           ))}
-          {gen.tonal && (
+          {gen.engine === 'buffer' && gen.tonal && (
             <label className="editor__note" title={pl.editor.noteHint}>
               <span className="knob__label">{pl.editor.note}</span>
               <select
@@ -98,6 +100,9 @@ export function ChannelEditor() {
           <button type="button" className="button" onClick={() => preview()}>
             ▶ {pl.editor.preview}
           </button>
+          <button type="button" className="button" title={pl.editor.openPianoHint} onClick={() => showPanel('pianoRoll')}>
+            ♫ {pl.editor.openPiano}
+          </button>
           <div className="editor__row">
             <button type="button" className="button button--icon" title={pl.editor.moveUp} aria-label={pl.editor.moveUp} onClick={() => dispatch(moveChannel(ch.id, -1))}>
               ↑
@@ -111,6 +116,7 @@ export function ChannelEditor() {
           </div>
         </div>
       </div>
+      {gen.engine === 'sampler' && ch.sample && <SlicerEditor channel={ch} />}
     </section>
   );
 }
