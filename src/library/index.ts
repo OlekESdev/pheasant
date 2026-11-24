@@ -1,2 +1,3 @@
-// Biblioteka dźwięków: generowanie, tagi, wyszukiwarka, import CC0 (etapy 2 i 8).
-export type SoundCategory = 'kick' | 'snare' | 'clap' | 'hihat' | 'perc' | '808' | 'fx' | 'synth' | 'loop';
+// Biblioteka dźwięków: na razie gotowe ustawienia generatorów; pełna biblioteka w etapie 8.
+export { CATEGORIES, PRESETS, findPreset, searchPresets } from './presets';
+export type { SoundCategory, SoundPreset } from './presets';

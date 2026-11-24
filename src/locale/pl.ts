@@ -3,7 +3,7 @@ export const pl = {
   app: {
     name: 'Słuchaj Bażancie',
     offline: 'Tryb offline',
-    stage: 'Etap 1 · szkielet',
+    stage: 'Etap 2 · perkusja',
   },
   topbar: {
     workspaces: 'Przestrzenie robocze',
@@ -13,6 +13,19 @@ export const pl = {
     resetLayout: 'Reset widoku',
     resetLayoutHint: 'Przywraca domyślne ułożenie paneli',
     comingSoon: 'Dostępne w etapie 6',
+    undo: 'Cofnij (Ctrl+Z)',
+    redo: 'Ponów (Ctrl+Y)',
+  },
+  transport: {
+    play: 'Odtwarzaj (spacja)',
+    stop: 'Zatrzymaj (spacja)',
+    bpm: 'BPM',
+    bpmHint: 'Tempo w uderzeniach na minutę. Przeciągnij w górę lub w dół albo wpisz liczbę.',
+    swing: 'Swing',
+    swingHint: 'Opóźnia co drugą szesnastkę, rytm robi się bardziej „bujający”.',
+    position: 'Pozycja: takt.ćwierćnuta.szesnastka',
+    meter: 'Głośność wyjścia',
+    clip: 'Za głośno — limiter pilnuje, żeby nie trzeszczało',
   },
   panels: {
     browser: {
@@ -44,6 +57,93 @@ export const pl = {
   placeholder: {
     comingInStage: (n: number) => `Pojawi się w etapie ${n}`,
   },
+  sequencer: {
+    length: 'Długość',
+    bars: (n: number) => (n === 1 ? '1 takt' : `${n} takty`),
+    copyBar: 'Powiel 1. takt',
+    copyBarHint: 'Kopiuje pierwszy takt wybranego dźwięku na pozostałe takty',
+    clear: 'Wyczyść',
+    clearHint: 'Usuwa wszystkie uderzenia wybranego dźwięku (da się cofnąć)',
+    mute: 'Wycisz (mute)',
+    solo: 'Tylko ten (solo)',
+    volume: 'Głośność',
+    pan: 'Panorama (lewo/prawo)',
+    stepHint: 'Kliknij, żeby dodać lub usunąć uderzenie. Przeciągnij, żeby malować.',
+    empty: 'Nie ma jeszcze dźwięków. Dodaj je z Przeglądarki przyciskiem +.',
+    addHint: 'Więcej dźwięków dodasz z Przeglądarki (przycisk +).',
+  },
+  editor: {
+    variant: 'Wariant',
+    variantHint: 'Losuje nową odmianę tego dźwięku. Nie podoba się? Ctrl+Z.',
+    preview: 'Odsłuch',
+    remove: 'Usuń dźwięk',
+    removeHint: 'Usuwa dźwięk z sekwencera (da się cofnąć Ctrl+Z)',
+    note: 'Nuta',
+    noteHint: 'Wysokość dźwięku 808',
+    moveUp: 'Przesuń wyżej',
+    moveDown: 'Przesuń niżej',
+    seed: 'Wariant nr',
+    name: 'Nazwa',
+  },
+  browser: {
+    search: 'Szukaj: np. trap, dusty, 808…',
+    all: 'Wszystkie',
+    add: 'Dodaj do sekwencera',
+    previewHint: 'Kliknij, żeby posłuchać. Podwójne kliknięcie dodaje dźwięk.',
+    none: 'Nic nie znaleziono. Spróbuj innego słowa.',
+    count: (n: number) => `${n} dźwięków`,
+  },
+  categories: {
+    kick: 'Kick',
+    snare: 'Snare',
+    clap: 'Clap',
+    hat: 'Hi-hat',
+    openhat: 'Open hat',
+    perc: 'Perc',
+    '808': '808',
+    fx: 'FX',
+  },
+  kinds: {
+    kick: 'Kick',
+    snare: 'Snare',
+    clap: 'Clap',
+    hat: 'Hi-hat',
+    perc: 'Perkusjonalia',
+    bass808: '808',
+    fx: 'FX',
+  },
+  params: {
+    tune: 'Strój',
+    punch: 'Uderzenie',
+    decay: 'Długość',
+    click: 'Klik',
+    drive: 'Przester',
+    tone: 'Barwa',
+    snappy: 'Szelest',
+    body: 'Korpus',
+    spread: 'Rozrzut',
+    room: 'Pogłos',
+    metal: 'Metal',
+    shape: 'Kształt',
+    noise: 'Szum',
+    bend: 'Opadanie',
+    length: 'Długość',
+    direction: 'Kierunek',
+  } as Record<string, string>,
+  status: {
+    audioOk: (sr: number, ms: number) => `Dźwięk ${(sr / 1000).toFixed(1).replace('.', ',')} kHz · opóźnienie ${ms} ms`,
+    audioStarting: 'Uruchamiam dźwięk…',
+    audioError: 'Brak dźwięku — sprawdź głośniki i uruchom program ponownie',
+    audioSuspended: 'Dźwięk wstrzymany — naciśnij Play',
+    late: (n: number) => `Spóźnione uderzenia: ${n}`,
+  },
+  noteNames: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+  keyModes: { minor: 'moll', major: 'dur' },
 } as const;
 
 export type Locale = typeof pl;
+
+/** Nazwa nuty MIDI, np. 29 → „F1”. */
+export function noteName(midi: number): string {
+  return `${pl.noteNames[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+}

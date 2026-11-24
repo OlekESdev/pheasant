@@ -22,8 +22,18 @@ Kliknij dwukrotnie `start.bat`.
 | --- | --- |
 | Program | Ten folder |
 | Ułożenie paneli | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
-| Projekty (bity) | Pojawią się w etapie 2; ten opis zostanie wtedy uzupełniony |
+| Bieżący bit | Zapisuje się sam, w pamięci programu w `%APPDATA%\Słuchaj Bażancie` (zapis do plików dojdzie razem z eksportem) |
 | Motywy wyglądu | `src/theme/themes/` (od etapu 6 także własne motywy) |
+
+## Skróty
+
+| Klawisz | Co robi |
+| --- | --- |
+| Spacja | Odtwarzaj / zatrzymaj |
+| Ctrl+Z | Cofnij |
+| Ctrl+Y lub Ctrl+Shift+Z | Ponów |
+| Podwójne kliknięcie pokrętła | Wartość domyślna |
+| Shift + przeciąganie pokrętła | Precyzyjne ustawianie |
 
 ## Kopia zapasowa
 

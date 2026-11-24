@@ -49,6 +49,9 @@ function createWindow(): void {
     webPreferences: {
       ...SECURE_WEB_PREFERENCES,
       preload: path.join(__dirname, 'preload.js'),
+      // Dźwięk startuje bez czekania na kliknięcie, a zegar nie zwalnia, gdy okno jest w tle.
+      autoplayPolicy: 'no-user-gesture-required',
+      backgroundThrottling: false,
     },
   });
 

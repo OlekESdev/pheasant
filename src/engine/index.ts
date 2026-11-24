@@ -1,2 +1,3 @@
-// Silnik dźwięku: transport, tempo, swing, planowanie nut z wyprzedzeniem (etap 2).
-export const ENGINE_SAMPLE_RATE = 44_100;
+// Silnik dźwięku: transport, tempo, swing, planowanie z wyprzedzeniem.
+export { ENGINE_SAMPLE_RATE, getEngine, startEngine } from './engine';
+export { advance, stepDuration, swingOffset } from './scheduler';

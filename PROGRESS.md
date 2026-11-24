@@ -5,7 +5,8 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 ## Stan
 
 - **Aktualny etap:** 1 (szkielet i bezpieczeństwo) — UKOŃCZONY 2026-11-23. Claude sam uruchomił `install.bat` i `start.bat` na komputerze użytkownika: oba raporty CZYSTE (0 podatności, podpisy OK, licencje OK), okno działa, „Reset widoku” działa.
-- **Następny krok:** etap 2 (dźwięk i perkusja), po OK użytkownika.
+- **Etap 2 (dźwięk i perkusja): ZBUDOWANY 2026-11-24**, sprawdzony w workspace (92 testy, 5 min odtwarzania w Electronie bez spóźnień). Czeka na test użytkownika (odsłuch 5 min).
+- **Następny krok:** etap 3 (melodia: piano roll, syntezator, sampler ze slicerem), po OK użytkownika.
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -27,6 +28,16 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Program nazywa się **„Słuchaj Bażancie”** (pakiet `sluchaj-bazancie`). Logo użytkownika: `assets/logo.png`; znak w górnym pasku `src/ui/logo-mark.png` (białe linie), ikona okna `assets/icon.png`.
 - Licencja: wszelkie prawa zastrzeżone (`LICENSE`, PL+EN); bity użytkownika należą do niego.
 - Prywatne repozytorium GitHub: `OlekESdev/sluchaj-bazancie`.
+
+## Etap 2: co jest zrobione (2026-11-24)
+
+- `src/instruments/`: DSP od zera (`dsp/random.ts` mulberry32, `dsp/biquad.ts` RBJ, `dsp/util.ts`), generatory `kick, snare, clap, hat, perc, bass808, fx` (4–5 pokręteł, `randomize` dla „Wariant”, deterministyczne po seedzie). Rejestr w `registry.ts`. Glide 808 dojdzie w etapie 3 (piano roll).
+- `src/project/`: `types.ts` (ProjectDoc v1: kanały, patterny z 64 krokami 0…127, bpm, swing, key), `commands.ts` (każda zmiana = komenda, `mergeKey` łączy kręcenie pokrętłem/malowanie w 1 krok cofania), `history.ts` (undo/redo, limit 200), `validate.ts` (naprawa wczytanego projektu), `persistence.ts` (TYMCZASOWY autozapis w localStorage `sb.project.v1`; zapis plików w folderze projektu — do zrobienia przy eksporcie), `defaultProject.ts` (startowy trap 140 BPM, F moll), `store.ts` (Zustand: doc, history, playing, engine status; osobne lekkie magazyny `usePlayhead`, `useMeter`).
+- `src/engine/`: `scheduler.ts` (czysta logika, punkt odniesienia zamiast sumowania → brak dryfu, płynna zmiana tempa, swing 100% = triola), `clock.ts` (Web Worker z blob, tik 20 ms), `engine.ts` (AudioContext 44,1 kHz, wyprzedzenie 150 ms, kanał = Gain→StereoPanner→master 0,8→limiter, 808 mono z wyciszeniem 12 ms, odsłuch, diagnostyka `window.__sbDiag`), `bufferCache.ts` (LRU 300), `worklets/master-limiter.worklet.ts` (AudioWorklet, sufit −0,3 dBFS, szczyty do miernika).
+- `src/library/presets.ts`: 36 presetów w 8 kategoriach z tagami + wyszukiwarka.
+- UI: `ui/transport/Transport.tsx` (undo/redo, Play, pozycja, BPM przeciąganiem/wpisaniem, swing, miernik), `ui/sequencer/*` (siatka 16/32/64 kroków, malowanie, M/S, głośność, panorama, edytor dźwięku z pokrętłami, „Wariant”, odsłuch, nuta 808, kolejność, usuwanie), `ui/browser/SoundBrowser.tsx`, `ui/controls/Knob.tsx`, `ui/hotkeys.ts` (Spacja, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z).
+- Electron: `autoplayPolicy: no-user-gesture-required`, `backgroundThrottling: false`.
+- Test 5 min: `scripts`/smoke w workspace: Electron pod Xvfb jako zwykły użytkownik, klik Play, odczyt `__sbDiag` (lateEvents musi być 0).
 
 ## Znane problemy / do decyzji
 

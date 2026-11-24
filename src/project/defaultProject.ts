@@ -1,0 +1,52 @@
+import { findPreset } from '../library/presets';
+import { makeChannel } from './commands';
+import { MAX_STEPS, type Channel, type ProjectDoc } from './types';
+
+/** Zamienia zapis typu "x...x...x...x..." (16 znaków) na kroki; powtarza na 4 takty. */
+function pattern(bars: string[], velocity = 100): number[] {
+  const out: number[] = [];
+  for (let b = 0; b < 4; b++) {
+    const bar = bars[b] ?? bars[bars.length - 1] ?? '';
+    for (let i = 0; i < 16; i++) {
+      const ch = bar[i] ?? '.';
+      out.push(ch === 'x' ? velocity : ch === 'o' ? Math.round(velocity * 0.7) : 0);
+    }
+  }
+  return out.slice(0, MAX_STEPS);
+}
+
+function fromPreset(id: string, presetId: string, name: string, color: number, note = 29): Channel {
+  const p = findPreset(presetId);
+  if (!p) throw new Error(`Brak presetu ${presetId}`);
+  return makeChannel({ name, kind: p.kind, params: p.params, seed: p.seed, note, ...(p.volume !== undefined ? { volume: p.volume } : {}) }, color, id);
+}
+
+/** Startowy bit: prosty trap 140 BPM w F-moll, żeby po naciśnięciu Play od razu coś grało. */
+export function createDefaultProject(): ProjectDoc {
+  const channels: Channel[] = [
+    fromPreset('ch-kick', 'kick-trap-punch', 'Kick', 0),
+    fromPreset('ch-clap', 'clap-trap', 'Clap', 1),
+    fromPreset('ch-hat', 'hat-trap-closed', 'Hi-hat', 2),
+    fromPreset('ch-openhat', 'openhat-trap', 'Open Hat', 3),
+    fromPreset('ch-808', '808-trap-long', '808', 4, 29),
+    fromPreset('ch-perc', 'perc-rim', 'Rimshot', 5),
+  ];
+  const steps: Record<string, number[]> = {
+    'ch-kick': pattern(['x.........x.....', 'x.........x..x..', 'x.........x.....', 'x......x..x...x.']),
+    'ch-clap': pattern(['........x.......']),
+    'ch-hat': pattern(['x.o.x.o.x.o.x.o.', 'x.o.x.o.x.o.xxxx', 'x.o.x.o.x.o.x.o.', 'x.o.x.o.xxo.xxxx']),
+    'ch-openhat': pattern(['..............x.', '................', '..............x.', '................']),
+    'ch-808': pattern(['x.........x.....', 'x.........x..x..', 'x.........x.....', 'x......x..x.....']),
+    'ch-perc': pattern(['................', '.......x........', '................', '.......x.....x..'], 80),
+  };
+  return {
+    version: 1,
+    name: 'Nowy bit',
+    bpm: 140,
+    swing: 0,
+    key: { root: 5, mode: 'minor' },
+    channels,
+    patterns: [{ id: 'pat-1', name: 'Pattern 1', length: 64, steps }],
+    activePatternId: 'pat-1',
+  };
+}

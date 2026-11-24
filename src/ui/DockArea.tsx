@@ -6,6 +6,8 @@ import { useProject } from '../project/store';
 import { browserStorage, clearLayout, loadLayout, saveLayout } from './layoutStorage';
 import { isPanelId } from './panels';
 import { Placeholder } from './Placeholder';
+import { SoundBrowser } from './browser/SoundBrowser';
+import { StepSequencer } from './sequencer/StepSequencer';
 
 /** Treść panelu: osobny korzeń React wewnątrz elementu dostarczonego przez dockview. */
 class ReactPanel implements IContentRenderer {
@@ -19,7 +21,9 @@ class ReactPanel implements IContentRenderer {
 
   init(): void {
     this.root = createRoot(this.element);
-    this.root.render(isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null);
+    const content =
+      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
+    this.root.render(content);
   }
 
   dispose(): void {
@@ -52,7 +56,7 @@ function buildDefaultLayout(api: DockviewApi): void {
     component: 'playlist',
     title: pl.panels.playlist.title,
     position: { referencePanel: 'sequencer', direction: 'below' },
-    initialHeight: 320,
+    initialHeight: 200,
   });
   api.addPanel({
     id: 'mixer',

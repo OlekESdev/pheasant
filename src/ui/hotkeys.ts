@@ -1,0 +1,48 @@
+import { useProject } from '../project/store';
+
+// Skróty klawiszowe. W etapie 6 da się je zmienić w ustawieniach.
+export const HOTKEYS = {
+  playStop: 'Space',
+  undo: 'Ctrl+Z',
+  redo: ['Ctrl+Y', 'Ctrl+Shift+Z'],
+} as const;
+
+function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (tag === 'INPUT') {
+    const type = (target as HTMLInputElement).type;
+    return type !== 'checkbox' && type !== 'radio' && type !== 'button';
+  }
+  return false;
+}
+
+export function installHotkeys(): () => void {
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (isTyping(e.target)) return;
+    const s = useProject.getState();
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (e.code === 'Space' && !ctrl && !e.altKey) {
+      e.preventDefault();
+      s.togglePlaying();
+    } else if (ctrl && !e.shiftKey && e.code === 'KeyZ') {
+      e.preventDefault();
+      s.undo();
+    } else if (ctrl && (e.code === 'KeyY' || (e.shiftKey && e.code === 'KeyZ'))) {
+      e.preventDefault();
+      s.redo();
+    }
+  };
+  // Spacja nie może „klikać” przycisku, który ma fokus.
+  const onKeyUp = (e: KeyboardEvent) => {
+    if (e.code === 'Space' && !isTyping(e.target)) e.preventDefault();
+  };
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  return () => {
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+  };
+}

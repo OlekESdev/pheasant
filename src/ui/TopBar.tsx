@@ -1,6 +1,7 @@
 import { pl } from '../locale/pl';
-import logoMark from './logo-mark.png';
 import { useProject, type WorkspaceId } from '../project/store';
+import logoMark from './logo-mark.png';
+import { Transport } from './transport/Transport';
 
 const WORKSPACES: { id: WorkspaceId; label: string }[] = [
   { id: 'compose', label: pl.topbar.compose },
@@ -33,6 +34,8 @@ export function TopBar() {
           </button>
         ))}
       </nav>
+
+      <Transport />
 
       <div className="topbar__actions">
         <button type="button" className="button" title={pl.topbar.resetLayoutHint} onClick={requestLayoutReset}>
