@@ -6,7 +6,7 @@ import { pl } from '../../locale/pl';
 import { openProjectFile, saveProjectAs } from '../../project/files';
 import { useProject } from '../../project/store';
 import { CommandPalette } from '../palette/CommandPalette';
-import { GlossaryDialog } from '../tutorial/Glossary';
+import { GlossaryDialog } from '../tutorial/GlossaryPanel';
 import { useDialogs } from './dialogs';
 
 export function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {

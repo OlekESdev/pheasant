@@ -1,7 +1,7 @@
 import { DockArea } from './ui/DockArea';
 import { FileDialogs } from './ui/file/FileDialogs';
 import { SettingsDrawer } from './ui/settings/SettingsDrawer';
-import { GlossaryTip } from './ui/tutorial/Glossary';
+import { GlossaryTip } from './ui/tutorial/GlossaryPanel';
 import { LessonOffer, TutorialOverlay } from './ui/tutorial/TutorialOverlay';
 import { StatusBar } from './ui/StatusBar';
 import { TopBar } from './ui/TopBar';
