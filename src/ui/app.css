@@ -2069,6 +2069,9 @@ button {
 
 .topbar {
   min-width: 0;
+  /* Rozmycie (backdrop-filter) tworzy osobną warstwę — bez tego menu Plik chowało się pod panelami. */
+  position: relative;
+  z-index: 30;
 }
 
 .topbar__actions {
