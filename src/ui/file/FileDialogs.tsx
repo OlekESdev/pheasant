@@ -1,3 +1,4 @@
+import { HowToDialog, IdeasDialog } from '../ideas/IdeasDialog';
 import { useEffect, useState, type ReactNode } from 'react';
 import { runExport, useExport } from '../../export/exporter';
 import type { ExportKind } from '../../export/plan';
@@ -214,5 +215,7 @@ export function FileDialogs() {
   if (open === 'new') return <NewProjectDialog onClose={close} />;
   if (open === 'trash') return <TrashDialog onClose={close} />;
   if (open === 'notice') return <NoticeDialog onClose={close} />;
+  if (open === 'ideas') return <IdeasDialog onClose={close} />;
+  if (open === 'howto') return <HowToDialog onClose={close} />;
   return null;
 }

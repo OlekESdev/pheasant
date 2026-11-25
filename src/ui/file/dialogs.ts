@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { saveProjectFile } from '../../project/files';
 import { useProject } from '../../project/store';
 
-export type DialogId = 'open' | 'saveAs' | 'export' | 'palette' | 'glossary' | 'cc0' | 'new' | 'trash' | 'notice' | null;
+export type DialogId = 'open' | 'saveAs' | 'export' | 'palette' | 'glossary' | 'cc0' | 'new' | 'trash' | 'notice' | 'ideas' | 'howto' | null;
 
 export type DrawerTab = 'theme' | 'keys';
 

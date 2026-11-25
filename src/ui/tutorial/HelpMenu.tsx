@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { pl } from '../../locale/pl';
 import { startTutorial, useTutorial } from '../../tutorial/tutorial';
 import { useDialogs } from '../file/dialogs';
+import { openIdeas, toggleCoach, useIdeas } from '../ideas/ideasState';
 
 export function HelpMenu() {
   const [open, setOpen] = useState(false);
@@ -11,6 +12,7 @@ export function HelpMenu() {
   const active = useTutorial((s) => s.active);
   const show = useDialogs((s) => s.show);
   const toggleDrawer = useDialogs((s) => s.toggleDrawer);
+  const coachOn = useIdeas((s) => s.coachOn);
   const canResume = !finished && step > 0;
 
   useEffect(() => {
@@ -46,6 +48,10 @@ export function HelpMenu() {
         <div className="menu menu--right" role="menu">
           {item(canResume ? pl.help.resume : pl.help.lesson, () => void startTutorial(), active)}
           {item(pl.help.restart, () => void startTutorial(true))}
+          <div className="menu__sep" />
+          {item(pl.help.howTo, () => show('howto'))}
+          {item(pl.help.ideas, () => openIdeas())}
+          {item(coachOn ? pl.coach.hide : pl.coach.show, () => toggleCoach())}
           <div className="menu__sep" />
           {item(pl.help.glossary, () => show('glossary'))}
           {item(pl.help.keys, () => toggleDrawer(true, 'keys'))}

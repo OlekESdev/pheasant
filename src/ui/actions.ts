@@ -1,3 +1,4 @@
+import { openIdeas, runTip, toggleCoach } from './ideas/ideasState';
 import { create } from 'zustand';
 import { pl } from '../locale/pl';
 import { useProject, type WorkspaceId } from '../project/store';
@@ -58,6 +59,10 @@ const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }
   importBeat: { group: 'file', keywords: 'import midi mid flp fl studio bit nuty', run: () => void importBeatCommand() },
   trash: { group: 'file', keywords: 'kosz przywróć usunięte', run: () => useDialogs.getState().show('trash') },
   cc0Import: { group: 'file', keywords: 'cc0 import biblioteka sample freesound licencja', run: () => useDialogs.getState().show('cc0') },
+  ideas: { group: 'help', keywords: 'gotowe pomysły melodia akordy bas 808 rytm wstaw za mnie generator', run: () => openIdeas() },
+  arrangeSong: { group: 'help', keywords: 'ułóż utwór za mnie aranżacja intro zwrotka refren playlista', run: () => runTip('arrange') },
+  howTo: { group: 'help', keywords: 'jak to zrobić pomoc pytania faq poradnik', run: () => useDialogs.getState().show('howto') },
+  coach: { group: 'help', keywords: 'asystent podpowiedzi co dalej pomoc pokaż ukryj', run: () => toggleCoach() },
   glossary: { group: 'help', keywords: 'słowniczek pojęcia co to znaczy pomoc', run: () => useDialogs.getState().show('glossary') },
 };
 

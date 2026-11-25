@@ -43,6 +43,15 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 - **Importuj audio…** przy dłuższym nagraniu (np. całym bicie w MP3) wykrywa tempo, tnie nagranie na takty i proponuje ustawienie tempa projektu. Rozdzielenia gotowego MP3 na osobne instrumenty program nie robi.
 - **Plik → Kosz projektu** — usunięte dźwięki i patterny (30 ostatnich) do przywrócenia, także po ponownym otwarciu projektu.
 
+## Gotowe rzeczy i pomoc
+
+- **Gotowe bity:** Plik → Nowy… pokazuje 27 gotowych bitów w 10 gatunkach (trap, drill, boom bap, lo-fi, soul, R&B, pop, elektronika, minimal, laid-back). Każdy ma perkusję, bas, akordy, 8-taktową melodię i ułożony cały utwór. ▶ odtwarza refren przed wyborem. „Zaskocz mnie” losuje gatunek, tonację, akordy i melodię.
+- **Gotowe pomysły (F2 albo przycisk „✨ Gotowe”):** melodie, akordy, linie basu/808 i rytmy perkusji do wstawienia jednym kliknięciem, zawsze w tonacji projektu. Wybierasz nastrój (progresję akordów), styl, długość (4 albo 8 taktów) i dźwięk. Zakładka „Cały utwór” układa intro, zwrotki i refreny na playliście.
+- **Asystent „Co dalej?”:** pasek pod górnym menu podpowiada następny krok (rytm → bas → akordy → melodia → układ utworu → wokal → eksport) i ma przycisk „zrób to za mnie”. Ukryjesz go krzyżykiem, a włączysz w menu Pomoc.
+- **Jak to zrobić? (F3):** lista najczęstszych pytań z krótką odpowiedzią i przyciskiem „Pokaż mi”.
+- **Biblioteka:** prawie 900 dźwięków (m.in. pianino, Rhodes, flet, smyczki, trąby, organy, gitara, marimba, nowe stopy, werble, 808 i przeszkadzajki).
+- **Wokal:** 16 presetów efektów (rap, drill, R&B, lo-fi, ad-liby, chórki, telefon…) i 12 gotowych ustawień strojenia (od naturalnego po „robota”).
+
 ## Voice Studio (nagrywanie wokalu)
 
 Przestrzeń **Vocal** (Ctrl+4) albo zakładka **Voice Studio** w każdym układzie (F10).
@@ -71,6 +80,7 @@ Większość skrótów zmienisz w Ustawienia → Skróty. Poniżej domyślne.
 | Ctrl+Y lub Ctrl+Shift+Z | Ponów |
 | Ctrl+K | Paleta poleceń (wpisz, co chcesz zrobić) |
 | F1 | Słowniczek pojęć |
+| F2 / F3 | Gotowe pomysły / Jak to zrobić? |
 | Ctrl+1 / 2 / 3 / 4 | Przestrzeń Compose / Arrange / Mix / Vocal |
 | F5 / F6 / F7 / F8 / F9 / F10 | Playlista / step sequencer / piano roll / przeglądarka / mixer / Voice Studio |
 | Ctrl+L | Przełącz Pattern / Utwór |

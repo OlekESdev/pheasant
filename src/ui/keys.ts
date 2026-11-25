@@ -34,6 +34,10 @@ export const ACTION_IDS = [
   'cc0Import',
   'importBeat',
   'trash',
+  'ideas',
+  'arrangeSong',
+  'howTo',
+  'coach',
 ] as const;
 export type ActionId = (typeof ACTION_IDS)[number];
 
@@ -70,6 +74,10 @@ export const DEFAULT_BINDINGS: Bindings = {
   cc0Import: [],
   importBeat: [],
   trash: [],
+  ideas: ['F2'],
+  arrangeSong: [],
+  howTo: ['F3'],
+  coach: [],
 };
 
 const MODIFIER_CODES = new Set(['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'CapsLock', 'OSLeft', 'OSRight']);

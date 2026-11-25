@@ -1,3 +1,4 @@
+import { Coach } from './ui/coach/Coach';
 import { DockArea } from './ui/DockArea';
 import { FileDialogs } from './ui/file/FileDialogs';
 import { SettingsDrawer } from './ui/settings/SettingsDrawer';
@@ -10,6 +11,7 @@ export function App() {
   return (
     <div className="app">
       <TopBar />
+      <Coach />
       <main className="app__main">
         <DockArea />
         <SettingsDrawer />

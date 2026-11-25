@@ -132,6 +132,15 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Lekcja przechodzona automatycznie prawdziwymi kliknięciami (smoke `tour.cjs`, 23 kroki, z eksportem). Poprawione: krok „Akordy” podawał nieistniejącą opcję „moll” i zostawiał narzędzie Glide (teraz „triada” + automatyczny powrót do „Rysuj” — `onEnter` w kroku), kroki miksera w przestrzeni Mix (w dolnym panelu nie było widać suwaków), „Wariacja” nie zasłania już kratek, „Utwór” — zatrzymanie odtwarzania na starcie kroku (program sam przełącza na Utwór przy stawianiu klipów, więc krok mijał od razu), okienko lekcji nie zasłania menu Plik (warstwy: lekcja 10040, menu nad nią, dialogi 10050), okno eksportu zamyka się samo przed kolejnym krokiem, „Dobrze!” bez migania, obramowanie podświetlenia do środka (panele je obcinały), stopka okienka zawija się.
 - Nowe kroki: Voice Studio (preset), nagranie (z „Dalej bez nagrywania”), oraz przegląd: menu Plik (szablony, import bitu, kosz), własne dźwięki (import audio, slicer, CC0), automatyzacja i ścieżki, paleta/pomoc/ustawienia/klawiatura-pianino.
 
+## Gotowe rzeczy i asystent (2026-11-25)
+
+- `library/ideas.ts`: 14 progresji (8 taktów, stopnie skali), 9 stylów akordów, 10 melodii, 8 linii basu — `buildIdea(kind, style, prog, key, 'A'|'B', octave)`; test sprawdza każdą kombinację (nuty w skali, bez nakładania).
+- `library/ideaCommands.ts`: `insertIdea` (8 taktów = pattern „… B”), `applyGroove`, `autoArrange` (Intro bez bębnów/basu, Zwrotka bez głównej melodii, 12 bloków po 4 takty). `library/assist.ts`: `nextTip`/`tipCommands` (asystent), `ideaSteps`.
+- `library/templates.ts`: 27 gotowych bitów (perkusja + bas + akordy + melodia + układ utworu), `randomTemplate(seed)`. 9 szablonów z master-planu zachowało id i tempo.
+- Biblioteka: 897 dźwięków (nowe archetypy; test: 800–1100). Wokal: 16 presetów łańcucha, 12 presetów strojenia (`TUNE_PRESETS`).
+- UI: `ui/ideas/` (okno Gotowe pomysły F2, Jak to zrobić? F3, stan), `ui/coach/Coach.tsx` (pasek „Co dalej?”; gdy ukryty zostaje pusty `.coach-slot`, bo siatka okna ma 4 wiersze), `ui/file/beatPreview.ts` (odsłuch refrenu przez render offline), nowe okno „Nowy projekt”.
+- Smoke `ready.cjs`: odsłuch ~2 s, asystent prowadzi pusty projekt do ułożonego utworu, wstawianie pomysłów, losowy bit; `tour.cjs` (lekcja, 23 kroki) dalej przechodzi.
+
 ## Znane problemy / do decyzji
 
 - **Licencje:** wyjątki zatwierdzone przez użytkownika 2026-11-23 (lightningcss MPL-2.0, graceful-fs BlueOak-1.0.0, tslib 0BSD; wszystko narzędzia budowania) — zapisane w `license-exceptions.json`.

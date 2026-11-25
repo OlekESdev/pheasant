@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { pl } from '../../locale/pl';
+import { openIdeas } from '../ideas/ideasState';
 import { clearChannelSteps, copyFirstBarToAll, setPatternLength, setStep } from '../../project/commands';
 import { selectActivePattern, usePlayhead, useProject } from '../../project/store';
 import { DEFAULT_VELOCITY, PATTERN_LENGTHS, STEPS_PER_BAR } from '../../project/types';
@@ -68,6 +69,9 @@ export function StepSequencer() {
           ))}
         </div>
         <span className="seq__toolbar-spacer" />
+        <button type="button" className="button button--primary" title={pl.ideas.buttonHint} onClick={() => openIdeas('groove')}>
+          {pl.ideas.button}
+        </button>
         <button
           type="button"
           className="button button--ghost"

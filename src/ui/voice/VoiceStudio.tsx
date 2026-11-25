@@ -3,7 +3,7 @@ import { pl } from '../../locale/pl';
 import { useProject } from '../../project/store';
 import { moveFx, setClipGain, setVoiceSettings, setVoiceVolume } from '../../voice/commands';
 import { closeMic, exportVoice, micMeter, openMic, playhead, record, refreshDevices, setPrefs, startPlayback, stop, useStudio, voiceOf, wireStudio } from '../../voice/studio';
-import { VOICE_PRESETS, type FxId, type PresetId, type ScaleMode, type VoiceSettings } from '../../voice/types';
+import { TUNE_PRESETS, VOICE_PRESETS, type FxId, type PresetId, type ScaleMode, type TunePresetId, type VoiceSettings } from '../../voice/types';
 import { Knob } from '../controls/Knob';
 import { deleteSelected, splitSelected, Waveform } from './Waveform';
 
@@ -207,7 +207,31 @@ function TuneCard() {
   const { settings: s, set } = useVoiceSettings();
   const key = useProject((st) => st.doc.key);
   return (
-    <Card title={pl.voice.tune} hint={pl.voice.tuneHint} right={<Toggle on={s.tune.on} label={pl.voice.tuneOn} title={pl.voice.tuneHint} onChange={(on) => set('tune', { on })} />}>
+    <Card
+      title={pl.voice.tune}
+      hint={pl.voice.tuneHint}
+      right={
+        <span className="voice__row">
+          <select
+            className="voice__select"
+            aria-label={pl.voice.tunePresetPick}
+            value=""
+            onChange={(e) => {
+              const id = e.target.value as TunePresetId;
+              if (id in TUNE_PRESETS) set('tune', TUNE_PRESETS[id]);
+            }}
+          >
+            <option value="">{pl.voice.tunePresetPick}</option>
+            {(Object.keys(TUNE_PRESETS) as TunePresetId[]).map((id) => (
+              <option key={id} value={id}>
+                {pl.voice.tunePresetNames[id]}
+              </option>
+            ))}
+          </select>
+          <Toggle on={s.tune.on} label={pl.voice.tuneOn} title={pl.voice.tuneHint} onChange={(on) => set('tune', { on })} />
+        </span>
+      }
+    >
       <div className="voice__row">
         <label className="voice__field">
           {pl.voice.key}
@@ -307,7 +331,7 @@ function RackCard() {
       }}
     >
       <option value="">{pl.voice.presetPick}</option>
-      {(Object.keys(VOICE_PRESETS) as PresetId[]).map((id) => (
+      {(pl.voice.presetOrder as readonly string[] as readonly PresetId[]).map((id) => (
         <option key={id} value={id}>
           {pl.voice.presetNames[id]}
         </option>

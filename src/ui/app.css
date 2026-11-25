@@ -42,7 +42,7 @@ button {
 
 .app {
   display: grid;
-  grid-template-rows: var(--c-topbar-height) 1fr var(--c-statusbar-height);
+  grid-template-rows: var(--c-topbar-height) auto 1fr var(--c-statusbar-height);
   height: 100%;
 }
 
@@ -2408,37 +2408,76 @@ canvas {
   margin-top: var(--p-space-2);
 }
 
+.templates__genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-1);
+  margin-bottom: var(--p-space-2);
+}
+
 .templates {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: var(--p-space-2);
-  max-height: 420px;
+  width: min(840px, 86vw);
+  max-height: min(520px, 62vh);
+  padding: 2px;
   overflow: auto;
 }
 
 .template {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: stretch;
+  gap: var(--p-space-1);
   padding: var(--p-space-3);
   border: var(--p-line-thin) solid var(--s-border-subtle);
   border-radius: var(--p-radius-md);
   background: var(--s-bg-raised);
   color: var(--s-text-primary);
+  font: inherit;
   text-align: left;
-  cursor: pointer;
   box-shadow: var(--s-glass-edge-sm);
 }
 
-.template:hover {
+button.template {
+  cursor: pointer;
+}
+
+.template:hover,
+.template.is-playing {
   border-color: var(--s-accent-base);
+}
+
+.template--special {
+  background: var(--s-accent-soft);
+}
+
+.template__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--p-space-2);
 }
 
 .template span {
   color: var(--s-text-muted);
   font-size: var(--p-font-size-xs);
   line-height: 1.35;
+}
+
+.template .template__meta {
+  flex-shrink: 0;
+  color: var(--s-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.template__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--p-space-1);
+  margin-top: auto;
+  padding-top: var(--p-space-1);
 }
 
 .trash {
@@ -2816,4 +2855,208 @@ canvas {
 
 .voice__msg.is-error {
   color: var(--s-status-danger);
+}
+
+/* ======================================================================
+   Asystent „Co dalej?”, Gotowe pomysły, Jak to zrobić?
+   ====================================================================== */
+
+.coach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-2) var(--p-space-3);
+  margin: var(--c-panel-gap) var(--c-panel-gap) 0;
+  padding: var(--p-space-2) var(--p-space-3);
+  border: var(--p-line-thin) solid var(--s-accent-base);
+  border-radius: var(--p-radius-md);
+  background: var(--s-accent-soft);
+  color: var(--s-text-primary);
+  font-size: var(--p-font-size-sm);
+}
+
+.coach__badge {
+  flex-shrink: 0;
+  font-weight: var(--p-font-weight-bold);
+}
+
+.coach__text {
+  flex: 1 1 320px;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.coach__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-1);
+}
+
+.ideas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  width: min(760px, 86vw);
+}
+
+.ideas__tabs {
+  align-self: flex-start;
+}
+
+.ideas__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  min-height: 320px;
+}
+
+.ideas__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--p-space-3);
+}
+
+.ideas__field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+}
+
+.ideas__octave {
+  display: flex;
+  gap: 2px;
+}
+
+.ideas__styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--p-space-1);
+  max-height: min(300px, 40vh);
+  padding: 2px;
+  overflow: auto;
+}
+
+.ideas__style {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--p-space-2);
+  border: var(--p-line-thin) solid var(--s-border-subtle);
+  border-radius: var(--p-radius-md);
+  background: var(--s-bg-raised);
+  color: var(--s-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ideas__style:hover {
+  border-color: var(--s-accent-base);
+}
+
+.ideas__style.is-on {
+  border-color: var(--s-accent-base);
+  background: var(--s-accent-soft);
+}
+
+.ideas__style span,
+.ideas__style em {
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+  font-style: normal;
+  font-weight: var(--p-font-weight-regular, 400);
+  line-height: 1.35;
+}
+
+.ideas__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+  margin-top: auto;
+}
+
+.ideas__msg {
+  color: var(--s-status-ok);
+  font-size: var(--p-font-size-sm);
+}
+
+.ideas__h {
+  margin: 0;
+  font-size: var(--p-font-size-md);
+}
+
+.howto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  width: min(680px, 86vw);
+}
+
+.howto__search {
+  height: var(--c-button-height);
+  padding: 0 var(--p-space-2);
+}
+
+.howto__list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(460px, 58vh);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.howto__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding: var(--p-space-2) var(--p-space-1);
+  border-bottom: var(--p-line-thin) solid var(--s-border-subtle);
+}
+
+.howto__item p {
+  margin: 2px 0 0;
+  color: var(--s-text-secondary);
+  font-size: var(--p-font-size-sm);
+  line-height: 1.4;
+}
+
+.howto__item .button {
+  flex-shrink: 0;
+}
+
+.howto__none {
+  padding: var(--p-space-3);
+  color: var(--s-text-muted);
+}
+
+.sb-flash {
+  animation: sb-flash 0.55s ease-in-out 4;
+}
+
+@keyframes sb-flash {
+  50% {
+    box-shadow: inset 0 0 0 3px var(--s-accent-base);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-flash {
+    animation: none;
+    box-shadow: inset 0 0 0 3px var(--s-accent-base);
+  }
+}
+
+/* Szerokie okna (wybór bitu, gotowe pomysły, pytania) dopasowują się do zawartości. */
+.modal__box:has(.templates),
+.modal__box:has(.ideas),
+.modal__box:has(.howto) {
+  width: auto;
 }

@@ -4,9 +4,9 @@ import { CHARACTERS, GENRES } from './factory';
 import { ARCHETYPES, CATEGORIES, PRESETS, searchPresets } from './presets';
 
 describe('biblioteka fabryczna', () => {
-  it('ma około 400 dźwięków we wszystkich kategoriach, bez powtórek', () => {
-    expect(PRESETS.length).toBeGreaterThanOrEqual(380);
-    expect(PRESETS.length).toBeLessThanOrEqual(450);
+  it('ma kilkaset dźwięków we wszystkich kategoriach, bez powtórek', () => {
+    expect(PRESETS.length).toBeGreaterThanOrEqual(800);
+    expect(PRESETS.length).toBeLessThanOrEqual(1100);
     expect(new Set(PRESETS.map((p) => p.id)).size).toBe(PRESETS.length);
     expect(new Set(PRESETS.map((p) => p.name)).size).toBe(PRESETS.length);
     for (const c of CATEGORIES) expect(PRESETS.filter((p) => p.category === c).length, c).toBeGreaterThanOrEqual(10);

@@ -3,6 +3,7 @@ import { getEngine } from '../../engine/engine';
 import { SLICE_ROOT } from '../../instruments/generators/sampler';
 import { getGenerator } from '../../instruments/registry';
 import { noteName, pl } from '../../locale/pl';
+import { openIdeas } from '../ideas/ideasState';
 import { addNotes, removeNotes, replaceNotes, setKey, updateNotes } from '../../project/commands';
 import { newId } from '../../project/ids';
 import { selectActivePattern, useProject, type PianoTool } from '../../project/store';
@@ -553,6 +554,9 @@ export function PianoRoll() {
           {prefs.lock ? '🔒' : '🔓'} {pl.piano.lock}
         </button>
         <span className="piano__sep" />
+        <button type="button" className="button button--primary" title={pl.ideas.buttonHint} onClick={() => openIdeas(channel?.kind === 'bass808' ? 'bass' : 'melody')}>
+          {pl.ideas.button}
+        </button>
         <button type="button" className="button button--ghost" title={pl.piano.humanizeHint} disabled={!notes.length} onClick={doHumanize}>
           {pl.piano.humanize}
         </button>
