@@ -58,7 +58,7 @@ export function TutorialOverlay() {
       d.highlight({
         ...(visible ? { element: el } : {}),
         popover: {
-          title: justDone ? pl.help.good : s.title,
+          title: useTutorial.getState().justDone ? pl.help.good : s.title,
           description: s.text,
           side: 'bottom',
           align: 'start',
@@ -82,7 +82,15 @@ export function TutorialOverlay() {
       if (timer) clearTimeout(timer);
       clearInterval(refresh);
     };
-  }, [active, step, justDone, lesson]);
+  }, [active, step, lesson]);
+
+  // „Dobrze!” — tylko podmiana tytułu, bez ponownego rysowania okienka (nie miga).
+  useEffect(() => {
+    const t = document.querySelector('.driver-popover.sb-tour .driver-popover-title');
+    const s = lesson.steps[step];
+    if (t && s) t.textContent = justDone ? pl.help.good : s.title;
+    document.querySelector('.driver-popover.sb-tour')?.classList.toggle('is-done', justDone);
+  }, [justDone, step, lesson]);
 
   useEffect(() => () => drv.current?.destroy(), []);
   return null;

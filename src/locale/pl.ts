@@ -165,7 +165,7 @@ export const pl = {
     glossary: 'Słowniczek pojęć',
     keys: 'Skróty klawiszowe',
     offerTitle: 'Pierwszy raz tutaj?',
-    offerText: 'Zrób z nami pierwszy bit krok po kroku — około 10 minut. Twój obecny projekt zostanie bezpiecznie zapisany.',
+    offerText: 'Zrób z nami pierwszy bit krok po kroku — z wokalem, około 15 minut. Twój obecny projekt zostanie bezpiecznie zapisany.',
     offerStart: 'Zacznij lekcję',
     offerLater: 'Nie teraz',
     offerLaterHint: 'Lekcja zawsze czeka w menu Pomoc',

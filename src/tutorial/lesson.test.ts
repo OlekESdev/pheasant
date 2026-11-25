@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { addChannel, addClip, addNotes, duplicatePattern, setChannelMix, setChannelProps, setStep, updateNotes, type Command } from '../project/commands';
 import { createPracticeProject } from '../project/defaultProject';
+import { addTake, setVoiceSettings } from '../voice/commands';
+import { VOICE_PRESETS } from '../voice/types';
 import type { ProjectDoc } from '../project/types';
 import { FIRST_BEAT } from './lessons/firstBeat';
 import type { TutorialCtx } from './types';
@@ -30,7 +32,13 @@ describe('lekcja „Pierwszy bit”', () => {
       copy: () => run(duplicatePattern('pat-1', 'pat-2'), setStep('ch-kick', 3, 100)),
       arrange: () =>
         run(...['pat-1', 'pat-1', 'pat-2', 'pat-1'].map((p, i) => addClip({ id: `c${i}`, patternId: p, track: 0, start: i * 16, length: 16 }))),
-      song: () => void (ctx.playMode = 'song'),
+      song: () => {
+        ctx.playing = false;
+        ctx.playMode = 'song';
+        ctx.playing = true;
+      },
+      vocal: () => run(setVoiceSettings((s) => VOICE_PRESETS.trap(s))),
+      record: () => run(addTake({ id: 'voc-1', name: 'Nagranie 1', sampleRate: 44100, length: 44100 }, 0)),
       export: () => void (ctx.exported = true),
     };
 
@@ -46,7 +54,9 @@ describe('lekcja „Pierwszy bit”', () => {
       act!();
       expect(step.check({ ...ctx, doc, base }), `krok ${step.id} po akcji`).toBe(true);
     }
-    expect(FIRST_BEAT.steps[FIRST_BEAT.steps.length - 2]!.id).toBe('export');
+    const ids = FIRST_BEAT.steps.map((s) => s.id);
+    expect(ids.indexOf('export')).toBeGreaterThan(ids.indexOf('record'));
+    expect(ids.at(-1)).toBe('done');
   });
 
   it('projekt ćwiczebny ma pustą perkusję i pustą playlistę', () => {

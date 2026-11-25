@@ -58,7 +58,7 @@ Przestrzeń **Vocal** (Ctrl+4) albo zakładka **Voice Studio** w każdym układz
 
 ## Samouczek
 
-Przy pierwszym uruchomieniu program proponuje lekcję „Pierwszy bit” (ok. 10 minut: perkusja → 808 → melodia → mikser → układ utworu → eksport). Lekcja działa w osobnym projekcie „Pierwszy bit (ćwiczenie)”, więc Twój bit jest bezpieczny. Przerwiesz ją przyciskiem „Przerwij”, a wznowisz lub zaczniesz od nowa z menu **Pomoc**. Najedź myszą na angielskie słowo (Kick, Swing, Reverb…), żeby zobaczyć jego wyjaśnienie po polsku.
+Przy pierwszym uruchomieniu program proponuje lekcję „Pierwszy bit” (ok. 15 minut: perkusja → 808 → melodia → mikser → układ utworu → wokal w Voice Studio → eksport, a na koniec krótki przegląd reszty funkcji: szablony, import, kosz, własne dźwięki, automatyzacja, paleta poleceń, ustawienia). Lekcja działa w osobnym projekcie „Pierwszy bit (ćwiczenie)”, więc Twój bit jest bezpieczny. Przerwiesz ją przyciskiem „Przerwij”, a wznowisz lub zaczniesz od nowa z menu **Pomoc**. Najedź myszą na angielskie słowo (Kick, Swing, Reverb…), żeby zobaczyć jego wyjaśnienie po polsku.
 
 ## Skróty
 

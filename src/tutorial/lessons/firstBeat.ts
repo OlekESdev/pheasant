@@ -1,7 +1,9 @@
 import { channel, hasSlide, maxStepsOn, melodicChannel, newMelodic, notesOf, patternsDiffer } from '../checks';
+import { useProject } from '../../project/store';
+import { useDialogs } from '../../ui/file/dialogs';
 import type { Lesson } from '../types';
 
-// Lekcja „Pierwszy bit”: perkusja → 808 → melodia → mikser → aranżacja → eksport.
+// Lekcja „Pierwszy bit”: perkusja → 808 → melodia → mikser → aranżacja → wokal → eksport → przegląd reszty funkcji.
 // Kanały projektu ćwiczebnego: ch-kick, ch-clap, ch-hat, ch-808 (defaultProject.createPracticeProject).
 
 export const FIRST_BEAT: Lesson = {
@@ -11,7 +13,7 @@ export const FIRST_BEAT: Lesson = {
     {
       id: 'intro',
       title: 'Zróbmy Twój pierwszy bit',
-      text: 'W około 10 minut zrobimy razem cały bit: perkusję, bas 808, melodię, miks, układ utworu i eksport do pliku. Pracujemy w osobnym projekcie ćwiczebnym — Twój bit jest bezpieczny. Każdy krok przejdzie sam, gdy go wykonasz.',
+      text: 'W około 15 minut zrobimy razem cały bit: perkusję, bas 808, melodię, miks, układ utworu, wokal i eksport do pliku. Na końcu pokażę, gdzie jest reszta funkcji. Pracujemy w osobnym projekcie ćwiczebnym — Twój bit jest bezpieczny. Każdy krok przejdzie sam, gdy go wykonasz.',
       button: 'Zaczynamy',
       workspace: 'compose',
       panel: 'sequencer',
@@ -79,8 +81,9 @@ export const FIRST_BEAT: Lesson = {
       id: 'chords',
       target: '.piano',
       title: 'Akordy',
-      text: 'W polu „Akord” wybierz np. „moll”, a potem kliknij w siatce dwa razy w różnych miejscach — każde kliknięcie stawia cały akord.',
+      text: 'Narzędzie wróciło na „Rysuj”. W polu „Akord” wybierz „triada”, a potem kliknij w siatce dwa razy w różnych miejscach — każde kliknięcie stawia cały akord (3 nuty naraz).',
       panel: 'pianoRoll',
+      onEnter: () => useProject.getState().setPiano({ tool: 'draw' }),
       check: ({ doc }) => {
         const ch = melodicChannel(doc);
         return !!ch && notesOf(doc, ch.id) >= 6;
@@ -91,6 +94,7 @@ export const FIRST_BEAT: Lesson = {
       target: '.mixer',
       title: 'Mikser — głośność',
       text: 'To mikser: każdy dźwięk ma swój pasek. Przeciągnij w dół suwak na pasku „Hi-hat”, żeby był trochę cichszy.',
+      workspace: 'mix',
       panel: 'mixer',
       check: ({ doc, base }) => (channel(doc, 'ch-hat')?.volume ?? 0) < (channel(base, 'ch-hat')?.volume ?? 0) - 0.4,
     },
@@ -108,9 +112,10 @@ export const FIRST_BEAT: Lesson = {
     },
     {
       id: 'copy',
-      target: '.patterns',
+      target: '.seq',
       title: 'Wariacja',
-      text: 'Kliknij „Kopia”: powstanie Pattern 2. Zmień w nim kilka kratek (np. dodaj kick albo wyłącz kilka hi-hatów) — to będzie druga część utworu.',
+      text: 'Kliknij „Kopia” u góry: powstanie kopia patternu. Zmień w niej kilka kratek (np. dodaj kick albo wyłącz kilka hi-hatów) — to będzie druga część utworu.',
+      workspace: 'compose',
       panel: 'sequencer',
       check: ({ doc }) => doc.patterns.length >= 2 && doc.patterns.slice(1).some((p) => patternsDiffer(doc.patterns[0]!, p)),
     },
@@ -127,19 +132,71 @@ export const FIRST_BEAT: Lesson = {
       id: 'song',
       target: '.transport',
       title: 'Odtwórz cały utwór',
-      text: 'Kliknij „Utwór” obok Play i naciśnij Play — teraz gra cała playlista od początku do końca.',
+      text: 'Obok Play jest przełącznik „Pattern / Utwór”. Gdy stawiasz klipy, program sam przełącza się na „Utwór”. Naciśnij Play — teraz gra cała playlista od początku do końca.',
+      onEnter: () => useProject.getState().setPlaying(false),
       check: ({ playMode, playing }) => playMode === 'song' && playing,
+    },
+    {
+      id: 'vocal',
+      target: '.voice',
+      title: 'Voice Studio — wokal',
+      text: 'Tu nagrywasz głos do bitu. W karcie „Rack efektów” wybierz preset, np. „Trap Tune” — od razu ustawi strojenie (Auto-Tune), EQ, kompresor, de-esser, pogłos i echo.',
+      workspace: 'vocal',
+      panel: 'voice',
+      check: ({ doc, base }) => !!doc.voice && JSON.stringify(doc.voice.settings) !== JSON.stringify(base.voice?.settings ?? null),
+    },
+    {
+      id: 'record',
+      target: '.voice__bar--transport',
+      title: 'Nagraj kilka słów',
+      text: 'Załóż słuchawki, u góry kliknij „Włącz mikrofon”, a potem czerwony przycisk ● — nagrywasz razem z bitem. Kwadrat ■ kończy nagrywanie. Nagranie możesz potem ciąć (S), przycinać i wyciszać na fali, a A/B porównuje głos przed i po obróbce. Nie masz mikrofonu? Kliknij „Dalej bez nagrywania”.',
+      button: 'Dalej bez nagrywania',
+      check: ({ doc, base }) => (doc.voice?.clips.length ?? 0) > (base.voice?.clips.length ?? 0),
     },
     {
       id: 'export',
       target: '.filemenu',
       title: 'Eksport',
-      text: 'Ostatni krok: Plik → „Eksport WAV…” (albo Ctrl+E). Zostaw „Cały utwór” i „Jeden plik”, kliknij „Eksportuj” i zapisz plik.',
+      text: 'Teraz zapisz bit do pliku: Plik → „Eksport WAV…” (albo Ctrl+E). Zostaw „Cały utwór” i „Jeden plik”, kliknij „Eksportuj” i zapisz plik. (Sam wokal albo wokal z bitem zapiszesz też w Voice Studio, w karcie „Wyjście”.)',
+      onEnter: () => useProject.getState().setPlaying(false),
       check: ({ exported }) => exported,
+    },
+    {
+      id: 'tourFile',
+      target: '.filemenu',
+      title: 'Co jeszcze jest w menu Plik',
+      text: '„Nowy…” — zaczniesz od gotowego szablonu (trap, drill, boom bap, lo-fi…). „Importuj bit” otwiera plik MIDI albo projekt FL Studio. „Kosz projektu” przywraca usunięte dźwięki i patterny. Projekt zapisuje się sam, a Ctrl+S zapisuje od razu.',
+      button: 'Dalej',
+      onEnter: () => useDialogs.getState().show(null),
+    },
+    {
+      id: 'tourLibrary',
+      target: '.browser__imports',
+      title: 'Własne dźwięki',
+      text: '„Importuj audio…” dodaje Twoje sample — dłuższe nagranie program potnie na takty i wykryje tempo, a w edytorze dźwięku potniesz je na kawałki (slicer). „Import CC0…” dodaje darmowe dźwięki z internetu, które wolno używać bez pytania o zgodę.',
+      button: 'Dalej',
+      panel: 'browser',
+    },
+    {
+      id: 'tourAutomation',
+      target: '.playlist__toolbar',
+      title: 'Automatyzacja i ścieżki',
+      text: '„+ Automatyzacja” dodaje pod playlistą linię, na której rysujesz zmiany w czasie, np. narastający filtr przed refrenem albo wyciszenie na końcu. „+ Ścieżka” dokłada miejsce na kolejne klipy.',
+      button: 'Dalej',
+      workspace: 'arrange',
+      panel: 'playlist',
+    },
+    {
+      id: 'tourTop',
+      target: '.topbar__actions',
+      title: 'Pomoc zawsze pod ręką',
+      text: 'Lupa (Ctrl+K) wyszukuje każde polecenie — wpisz np. „eksport” albo „glass”. „Pomoc” ma słowniczek pojęć (F1) i listę skrótów, a w „Ustawieniach” zmienisz wygląd (Graphite, Flat, Glass) i skróty. Klawisze Z S X D C… grają wybranym dźwiękiem jak pianino.',
+      button: 'Dalej',
     },
     {
       id: 'done',
       title: 'Gratulacje! 🎉',
+      onEnter: () => useDialogs.getState().show(null),
       text: 'Twój pierwszy bit jest w pliku WAV. Projekt ćwiczebny zostaje zapisany jako „Pierwszy bit (ćwiczenie)” — możesz do niego wrócić z menu Plik → Otwórz. Lekcję powtórzysz z menu Pomoc.',
       button: 'Zakończ',
     },

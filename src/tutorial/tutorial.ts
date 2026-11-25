@@ -77,6 +77,7 @@ function enterStep(index: number): void {
   const p = useProject.getState();
   if (step.workspace && p.workspace !== step.workspace) p.setWorkspace(step.workspace);
   if (step.panel) setTimeout(() => useProject.getState().showPanel(step.panel!), step.workspace ? 120 : 0);
+  step.onEnter?.();
   useTutorial.setState({ step: index, base: p.doc, exportMark: useExport.getState().result, justDone: false });
   persist();
 }

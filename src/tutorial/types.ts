@@ -26,6 +26,8 @@ export interface LessonStep {
   /** Panel lub przestrzeń, które trzeba pokazać na początku kroku. */
   panel?: PanelId;
   workspace?: WorkspaceId;
+  /** Przygotowanie na starcie kroku (np. wybór narzędzia), żeby polecenie dało się od razu wykonać. */
+  onEnter?: () => void;
   check?: (ctx: TutorialCtx) => boolean;
 }
 

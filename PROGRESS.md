@@ -127,6 +127,11 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - MP3 świadomie pominięte (brak wbudowanego kodera, LAME = LGPL).
 - Diagnostyka: `window.__sbVoice` (`addSynthetic`, `renderNow`, `build`, `state`). Smoke w xvfb: syntetyczny wokal, preset Trap, podział, WAV/OGG/z bitem, A/B, odtwarzanie z bitem. Mikrofon sprawdzalny tylko na komputerze użytkownika.
 
+## Przegląd lekcji (2026-11-25)
+
+- Lekcja przechodzona automatycznie prawdziwymi kliknięciami (smoke `tour.cjs`, 23 kroki, z eksportem). Poprawione: krok „Akordy” podawał nieistniejącą opcję „moll” i zostawiał narzędzie Glide (teraz „triada” + automatyczny powrót do „Rysuj” — `onEnter` w kroku), kroki miksera w przestrzeni Mix (w dolnym panelu nie było widać suwaków), „Wariacja” nie zasłania już kratek, „Utwór” — zatrzymanie odtwarzania na starcie kroku (program sam przełącza na Utwór przy stawianiu klipów, więc krok mijał od razu), okienko lekcji nie zasłania menu Plik (warstwy: lekcja 10040, menu nad nią, dialogi 10050), okno eksportu zamyka się samo przed kolejnym krokiem, „Dobrze!” bez migania, obramowanie podświetlenia do środka (panele je obcinały), stopka okienka zawija się.
+- Nowe kroki: Voice Studio (preset), nagranie (z „Dalej bez nagrywania”), oraz przegląd: menu Plik (szablony, import bitu, kosz), własne dźwięki (import audio, slicer, CC0), automatyzacja i ścieżki, paleta/pomoc/ustawienia/klawiatura-pianino.
+
 ## Znane problemy / do decyzji
 
 - **Licencje:** wyjątki zatwierdzone przez użytkownika 2026-11-23 (lightningcss MPL-2.0, graceful-fs BlueOak-1.0.0, tslib 0BSD; wszystko narzędzia budowania) — zapisane w `license-exceptions.json`.
