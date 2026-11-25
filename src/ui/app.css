@@ -2381,3 +2381,74 @@ canvas {
   margin-left: var(--p-space-3);
   color: var(--s-status-ok);
 }
+
+/* ---------- Import, szablony, kosz ---------- */
+.browser__tempo {
+  display: block;
+  margin-top: var(--p-space-2);
+}
+
+.templates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--p-space-2);
+  max-height: 420px;
+  overflow: auto;
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--p-space-3);
+  border: var(--p-line-thin) solid var(--s-border-subtle);
+  border-radius: var(--p-radius-md);
+  background: var(--s-bg-raised);
+  color: var(--s-text-primary);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--s-glass-edge-sm);
+}
+
+.template:hover {
+  border-color: var(--s-accent-base);
+}
+
+.template span {
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+  line-height: 1.35;
+}
+
+.trash {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.trash__row {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  padding: var(--p-space-2) 0;
+  border-bottom: var(--p-line-thin) solid var(--s-border-subtle);
+}
+
+.trash__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--s-text-primary);
+  font-size: var(--p-font-size-sm);
+}
+
+.trash__name small {
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+}

@@ -13,6 +13,8 @@ import {
   MAX_SONG_STEPS,
   MAX_TRACKS,
   MIN_TRACKS,
+  MAX_TRASH,
+  type TrashItem,
   type AutoLane,
   type AutoPoint,
   type AutoTarget,
@@ -175,10 +177,25 @@ export const addChannel = (input: NewChannelInput, id = newId('ch')): Command =>
   },
 });
 
-export const removeChannel = (channelId: string): Command => ({
+function pushTrash(doc: ProjectDoc, item: TrashItem): TrashItem[] {
+  return [...(doc.trash ?? []), item].slice(-MAX_TRASH);
+}
+
+export const removeChannel = (channelId: string, now = Date.now()): Command => ({
   label: 'Usunięcie dźwięku',
   apply: (doc) => {
-    if (!doc.channels.some((c) => c.id === channelId)) return doc;
+    const index = doc.channels.findIndex((c) => c.id === channelId);
+    if (index < 0) return doc;
+    const item: TrashItem = {
+      kind: 'channel',
+      id: `trash-${channelId}-${now}`,
+      deletedAt: now,
+      channel: doc.channels[index]!,
+      index,
+      steps: Object.fromEntries(doc.patterns.map((p) => [p.id, p.steps[channelId] ?? []])),
+      notes: Object.fromEntries(doc.patterns.map((p) => [p.id, p.notes[channelId] ?? []])),
+      lanes: doc.arrangement.lanes.filter((l) => l.target.kind === 'channel' && l.target.channelId === channelId),
+    };
     const patterns = doc.patterns.map((p) => {
       const steps = { ...p.steps };
       delete steps[channelId];
@@ -187,7 +204,7 @@ export const removeChannel = (channelId: string): Command => ({
       return { ...p, steps, notes };
     });
     const lanes = doc.arrangement.lanes.filter((l) => !(l.target.kind === 'channel' && l.target.channelId === channelId));
-    return { ...doc, channels: doc.channels.filter((c) => c.id !== channelId), patterns, arrangement: { ...doc.arrangement, lanes } };
+    return { ...doc, channels: doc.channels.filter((c) => c.id !== channelId), patterns, arrangement: { ...doc.arrangement, lanes }, trash: pushTrash(doc, item) };
   },
 });
 
@@ -463,16 +480,60 @@ export const renamePattern = (id: string, name: string): Command => ({
   },
 });
 
-export const removePattern = (id: string): Command => ({
+export const removePattern = (id: string, now = Date.now()): Command => ({
   label: 'Usunięcie patternu',
   apply: (doc) => {
     if (doc.patterns.length <= 1 || !doc.patterns.some((p) => p.id === id)) return doc;
     const i = doc.patterns.findIndex((p) => p.id === id);
     const patterns = doc.patterns.filter((p) => p.id !== id);
     const activePatternId = doc.activePatternId === id ? patterns[Math.max(0, i - 1)]!.id : doc.activePatternId;
+    const removed = doc.arrangement.clips.filter((c) => c.patternId === id);
     const clips = doc.arrangement.clips.filter((c) => c.patternId !== id);
-    return { ...doc, patterns, activePatternId, arrangement: { ...doc.arrangement, clips } };
+    const item: TrashItem = { kind: 'pattern', id: `trash-${id}-${now}`, deletedAt: now, pattern: doc.patterns[i]!, index: i, clips: removed };
+    return { ...doc, patterns, activePatternId, arrangement: { ...doc.arrangement, clips }, trash: pushTrash(doc, item) };
   },
+});
+
+/** Przywraca element z kosza projektu (dźwięk z kratkami, nutami i automatyką albo pattern z klipami). */
+export const restoreFromTrash = (trashId: string): Command => ({
+  label: 'Przywrócenie z kosza',
+  apply: (doc) => {
+    const item = (doc.trash ?? []).find((t) => t.id === trashId);
+    if (!item) return doc;
+    const trash = (doc.trash ?? []).filter((t) => t.id !== trashId);
+    if (item.kind === 'channel') {
+      const taken = new Set(doc.channels.map((c) => c.id));
+      const id = taken.has(item.channel.id) ? newId('ch') : item.channel.id;
+      const channel = { ...item.channel, id };
+      const channels = [...doc.channels];
+      channels.splice(Math.min(item.index, channels.length), 0, channel);
+      const patterns = doc.patterns.map((p) => ({
+        ...p,
+        steps: { ...p.steps, [id]: item.steps[p.id]?.length ? [...item.steps[p.id]!] : new Array<number>(MAX_STEPS).fill(0) },
+        notes: { ...p.notes, [id]: item.notes[p.id] ?? [] },
+      }));
+      const lanes = [...doc.arrangement.lanes, ...item.lanes.map((l) => ({ ...l, target: { ...l.target, channelId: id } as AutoTarget }))];
+      return { ...doc, channels, patterns, arrangement: { ...doc.arrangement, lanes }, trash };
+    }
+    const taken = new Set(doc.patterns.map((p) => p.id));
+    const pid = taken.has(item.pattern.id) ? newId('pat') : item.pattern.id;
+    const ids = new Set(doc.channels.map((c) => c.id));
+    const pattern: Pattern = {
+      ...item.pattern,
+      id: pid,
+      steps: Object.fromEntries([...ids].map((c) => [c, item.pattern.steps[c] ?? new Array<number>(MAX_STEPS).fill(0)])),
+      notes: Object.fromEntries([...ids].map((c) => [c, item.pattern.notes[c] ?? []])),
+    };
+    const patterns = [...doc.patterns];
+    patterns.splice(Math.min(item.index, patterns.length), 0, pattern);
+    const clips = [...doc.arrangement.clips, ...item.clips.map((c) => ({ ...c, patternId: pid }))];
+    return { ...doc, patterns, arrangement: { ...doc.arrangement, clips }, trash };
+  },
+});
+
+export const emptyTrashItem = (trashId: string): Command => ({
+  label: 'Usunięcie z kosza',
+  apply: (doc) => ({ ...doc, trash: (doc.trash ?? []).filter((t) => t.id !== trashId) }),
 });
 
 // ---------- Playlista ----------

@@ -31,6 +31,8 @@ import {
   type ProjectDoc,
   type SampleSource,
   type SamplerSettings,
+  type TrashItem,
+  MAX_TRASH,
 } from './types';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -193,6 +195,70 @@ function validateArrangement(v: unknown, patterns: Pattern[], channelIds: Set<st
  * Sprawdza i naprawia wczytany projekt (wersje 1–4). Zwraca null, jeśli nie da się go użyć.
  * Brakujące lub błędne pola dostają bezpieczne wartości domyślne; wynik ma zawsze wersję 4.
  */
+function validateChannel(c: unknown): Channel | null {
+  if (!isObj(c) || typeof c['id'] !== 'string' || typeof c['kind'] !== 'string' || !(c['kind'] in GENERATORS)) return null;
+  const kind = c['kind'] as GeneratorKind;
+  const sample = kind === 'sampler' ? validateSample(c['sample']) : undefined;
+  if (kind === 'sampler' && !sample) return null;
+  const group = (GROUP_IDS as readonly string[]).includes(c['group'] as string) ? (c['group'] as GroupId) : defaultGroup(kind);
+  return {
+    id: c['id'],
+    name: typeof c['name'] === 'string' && c['name'].trim() ? c['name'].slice(0, 40) : kind,
+    kind,
+    params: resolveParams(GENERATORS[kind].params, isObj(c['params']) ? (c['params'] as Record<string, number>) : {}),
+    seed: Math.round(num(c['seed'], 1, 0, 1e9)),
+    note: Math.round(num(c['note'], 29, 12, 72)),
+    volume: num(c['volume'], -6, -60, 6),
+    pan: num(c['pan'], 0, -1, 1),
+    mute: c['mute'] === true,
+    solo: c['solo'] === true,
+    color: Math.round(num(c['color'], 0, 0, CHANNEL_COLORS - 1)),
+    ...(sample ? { sample } : {}),
+    group,
+    mix: validateChannelMix(c['mix'], kind, group),
+  };
+}
+
+function stepsArray(v: unknown): number[] {
+  const arr = Array.isArray(v) ? v : [];
+  return Array.from({ length: MAX_STEPS }, (_, i) => Math.round(num(arr[i], 0, 0, 127)));
+}
+
+function validateTrash(raw: unknown): TrashItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: TrashItem[] = [];
+  for (const t of raw.slice(-MAX_TRASH)) {
+    if (!isObj(t) || typeof t['id'] !== 'string') continue;
+    const deletedAt = num(t['deletedAt'], 0, 0, 1e15);
+    const index = Math.round(num(t['index'], 0, 0, 999));
+    if (t['kind'] === 'channel') {
+      const channel = validateChannel(t['channel']);
+      if (!channel) continue;
+      const steps: Record<string, number[]> = {};
+      const notes: Record<string, Note[]> = {};
+      for (const [k, v] of Object.entries(isObj(t['steps']) ? t['steps'] : {})) steps[k] = stepsArray(v);
+      for (const [k, v] of Object.entries(isObj(t['notes']) ? t['notes'] : {})) notes[k] = validateNotes(v);
+      const lanes = validateArrangement({ lanes: t['lanes'], clips: [] }, [], new Set([channel.id])).lanes;
+      out.push({ kind: 'channel', id: t['id'], deletedAt, index, channel, steps, notes, lanes });
+    } else if (t['kind'] === 'pattern' && isObj(t['pattern']) && typeof t['pattern']['id'] === 'string') {
+      const p = t['pattern'];
+      const length = (PATTERN_LENGTHS as readonly number[]).includes(p['length'] as number) ? (p['length'] as PatternLength) : 16;
+      const steps: Record<string, number[]> = {};
+      const notes: Record<string, Note[]> = {};
+      for (const [k, v] of Object.entries(isObj(p['steps']) ? p['steps'] : {})) steps[k] = stepsArray(v);
+      for (const [k, v] of Object.entries(isObj(p['notes']) ? p['notes'] : {})) notes[k] = validateNotes(v);
+      const pattern: Pattern = { id: p['id'] as string, name: typeof p['name'] === 'string' ? p['name'] : 'Pattern', length, steps, notes };
+      const clips = Array.isArray(t['clips'])
+        ? (t['clips'] as unknown[])
+            .filter(isObj)
+            .map((c) => ({ id: String(c['id']), patternId: pattern.id, track: Math.round(num(c['track'], 0, 0, 31)), start: Math.round(num(c['start'], 0, 0, 4095)), length: Math.round(num(c['length'], 16, 1, 4096)) }))
+        : [];
+      out.push({ kind: 'pattern', id: t['id'], deletedAt, index, pattern, clips });
+    }
+  }
+  return out;
+}
+
 export function validateProject(raw: unknown): ProjectDoc | null {
   if (!isObj(raw) || ![1, 2, 3, 4].includes(raw['version'] as number) || !Array.isArray(raw['channels']) || !Array.isArray(raw['patterns'])) {
     return null;
@@ -200,27 +266,8 @@ export function validateProject(raw: unknown): ProjectDoc | null {
 
   const channels: Channel[] = [];
   for (const c of raw['channels']) {
-    if (!isObj(c) || typeof c['id'] !== 'string' || typeof c['kind'] !== 'string' || !(c['kind'] in GENERATORS)) continue;
-    const kind = c['kind'] as GeneratorKind;
-    const sample = kind === 'sampler' ? validateSample(c['sample']) : undefined;
-    if (kind === 'sampler' && !sample) continue;
-    const group = (GROUP_IDS as readonly string[]).includes(c['group'] as string) ? (c['group'] as GroupId) : defaultGroup(kind);
-    channels.push({
-      id: c['id'],
-      name: typeof c['name'] === 'string' && c['name'].trim() ? c['name'].slice(0, 40) : kind,
-      kind,
-      params: resolveParams(GENERATORS[kind].params, isObj(c['params']) ? (c['params'] as Record<string, number>) : {}),
-      seed: Math.round(num(c['seed'], 1, 0, 1e9)),
-      note: Math.round(num(c['note'], 29, 12, 72)),
-      volume: num(c['volume'], -6, -60, 6),
-      pan: num(c['pan'], 0, -1, 1),
-      mute: c['mute'] === true,
-      solo: c['solo'] === true,
-      color: Math.round(num(c['color'], 0, 0, CHANNEL_COLORS - 1)),
-      ...(sample ? { sample } : {}),
-      group,
-      mix: validateChannelMix(c['mix'], kind, group),
-    });
+    const ch = validateChannel(c);
+    if (ch) channels.push(ch);
   }
   const ids = new Set(channels.map((c) => c.id));
 
@@ -258,5 +305,6 @@ export function validateProject(raw: unknown): ProjectDoc | null {
     activePatternId: activeId,
     mixer: validateMixer(raw['mixer']),
     arrangement: validateArrangement(raw['arrangement'], patterns, ids),
+    ...(Array.isArray(raw['trash']) && raw['trash'].length ? { trash: validateTrash(raw['trash']) } : {}),
   };
 }

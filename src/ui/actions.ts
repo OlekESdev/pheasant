@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { pl } from '../locale/pl';
-import { newProject } from '../project/files';
 import { useProject, type WorkspaceId } from '../project/store';
 import { setActiveTheme } from '../theme/themeStore';
 import { startTutorial } from '../tutorial/tutorial';
 import { saveCommand, useDialogs } from './file/dialogs';
+import { importBeatCommand } from './file/importBeatAction';
 import { ACTION_IDS, comboIndex, DEFAULT_BINDINGS, mergeBindings, type ActionId, type Bindings } from './keys';
 
 // Wszystkie polecenia programu w jednym miejscu: skróty klawiszowe i paleta poleceń korzystają z tej samej listy.
@@ -33,7 +33,7 @@ const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }
   },
   undo: { group: 'edit', keywords: 'cofnij undo', run: () => useProject.getState().undo() },
   redo: { group: 'edit', keywords: 'ponów redo', run: () => useProject.getState().redo() },
-  newProject: { group: 'file', keywords: 'nowy pusty projekt', run: () => files() && void newProject() },
+  newProject: { group: 'file', keywords: 'nowy pusty projekt szablon trap drill boom bap lo-fi', run: () => useDialogs.getState().show('new') },
   open: { group: 'file', keywords: 'otwórz wczytaj projekt', run: () => files() && useDialogs.getState().show('open') },
   save: { group: 'file', keywords: 'zapisz save', run: saveCommand },
   saveAs: { group: 'file', keywords: 'zapisz jako nazwa', run: () => files() && useDialogs.getState().show('saveAs') },
@@ -53,6 +53,8 @@ const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }
   themeFlat: { group: 'theme', keywords: 'motyw flat szary płaski', run: () => setActiveTheme('flat') },
   themeGlass: { group: 'theme', keywords: 'motyw glass szkło rozmycie', run: () => setActiveTheme('glass') },
   lesson: { group: 'help', keywords: 'lekcja samouczek pierwszy bit nauka pomoc', run: () => void startTutorial() },
+  importBeat: { group: 'file', keywords: 'import midi mid flp fl studio bit nuty', run: () => void importBeatCommand() },
+  trash: { group: 'file', keywords: 'kosz przywróć usunięte', run: () => useDialogs.getState().show('trash') },
   cc0Import: { group: 'file', keywords: 'cc0 import biblioteka sample freesound licencja', run: () => useDialogs.getState().show('cc0') },
   glossary: { group: 'help', keywords: 'słowniczek pojęcia co to znaczy pomoc', run: () => useDialogs.getState().show('glossary') },
 };

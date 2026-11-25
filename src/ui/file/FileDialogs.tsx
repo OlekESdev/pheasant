@@ -9,6 +9,7 @@ import { Cc0Dialog } from '../browser/Cc0Dialog';
 import { CommandPalette } from '../palette/CommandPalette';
 import { GlossaryDialog } from '../tutorial/GlossaryPanel';
 import { useDialogs } from './dialogs';
+import { NewProjectDialog, NoticeDialog, TrashDialog } from './ProjectDialogs';
 
 export function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {
   useEffect(() => {
@@ -210,5 +211,8 @@ export function FileDialogs() {
   if (open === 'palette') return <CommandPalette onClose={close} />;
   if (open === 'glossary') return <GlossaryDialog onClose={close} />;
   if (open === 'cc0') return <Cc0Dialog onClose={close} />;
+  if (open === 'new') return <NewProjectDialog onClose={close} />;
+  if (open === 'trash') return <TrashDialog onClose={close} />;
+  if (open === 'notice') return <NoticeDialog onClose={close} />;
   return null;
 }

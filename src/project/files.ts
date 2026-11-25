@@ -108,11 +108,11 @@ export async function openProjectFile(name: string): Promise<boolean> {
   }
 }
 
-export async function newProject(): Promise<void> {
+export async function newProject(from?: ProjectDoc): Promise<void> {
   await flushAutosave();
   const st = useProject.getState();
   st.setPlaying(false);
-  const doc = createDefaultProject();
+  const doc = from ?? createDefaultProject();
   st.loadDoc(doc);
   // pusty nowy projekt nie jest „zmieniony” — autozapis ruszy dopiero po pierwszej zmianie
   st.setFileState({ projectName: null, savedDoc: doc });
@@ -157,4 +157,15 @@ export function startAutosave(): void {
     // nie przerywaj grania ciężkim zapisem? zapis jest szybki i w tle — wystarczy, że nie trwa już inny
     if (!saving && s.doc !== s.savedDoc && s.doc.channels.length > 0) void flushAutosave();
   }, AUTOSAVE_MS);
+}
+
+/** Otwiera projekt zbudowany z importu (MIDI / FL Studio) i od razu zapisuje go pod nazwą pliku. */
+export async function openImported(doc: ProjectDoc): Promise<void> {
+  await flushAutosave();
+  const st = useProject.getState();
+  st.setPlaying(false);
+  st.loadDoc(doc);
+  st.setFileState({ projectName: null, savedDoc: null });
+  if (filesAvailable()) await saveProjectAs(doc.name || 'Import');
+  status(`Zaimportowano „${doc.name}”`);
 }

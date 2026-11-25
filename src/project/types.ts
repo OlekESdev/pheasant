@@ -202,7 +202,32 @@ export interface ProjectDoc {
   activePatternId: string;
   mixer: MixerState;
   arrangement: Arrangement;
+  /** Kosz projektu: usunięte dźwięki i patterny (najnowsze na końcu), do przywrócenia. */
+  trash?: TrashItem[];
 }
+
+export const MAX_TRASH = 30;
+
+export type TrashItem =
+  | {
+      kind: 'channel';
+      id: string;
+      deletedAt: number;
+      channel: Channel;
+      /** Pozycja na liście dźwięków. */
+      index: number;
+      steps: Record<string, number[]>;
+      notes: Record<string, Note[]>;
+      lanes: AutoLane[];
+    }
+  | {
+      kind: 'pattern';
+      id: string;
+      deletedAt: number;
+      pattern: Pattern;
+      index: number;
+      clips: Clip[];
+    };
 
 export const MIN_BPM = 40;
 export const MAX_BPM = 240;

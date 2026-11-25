@@ -18,7 +18,8 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - **Etap 7 (samouczek): ZBUDOWANY 2026-11-24**, 220 testów. W Electronie: propozycja lekcji przy pierwszym starcie, przejście kroków, przerwanie (powrót do projektu użytkownika) i wznowienie od tego samego kroku, dymki słowniczka, słowniczek F1. Czeka na test i OK użytkownika.
 - Etap 7 zaakceptowany („dalej”, 2026-11-25).
 - **Etap 8 (pełna biblioteka): ZBUDOWANY 2026-11-25**, 228 testów. W Electronie: 410 dźwięków, wyszukiwanie po tagu/po polsku natychmiastowe (test: < 20 ms na zapytanie), filtry gatunek + charakter, import CC0 z rejestrem (SHA-256, autor, źródło, data), duplikaty pomijane, uszkodzone pliki odrzucane. Czeka na test i OK użytkownika. **To ostatni etap v0.1.**
-- **Po v0.1 (z master-planu):** eksport MP3, rozciąganie pętli w czasie, kontroler MIDI, nagrywanie wokalu. Szablony startowe (trap 140, drill 142…) i kosz projektu z master-promptu nie zostały jeszcze zrobione — do ustalenia z użytkownikiem.
+- Użytkownik zapytał o „import pliku bitu, żeby otworzył się cały bit” → wyjaśniłem, że rozdzielenia gotowego MP3/WAV na ścieżki i nuty nie da się zrobić bez modeli AI (zakazane zależności); poprosił „wszystko dorób od razu”. **Zrobione 2026-11-25** (246 testów): import MIDI, import FL Studio (.flp, częściowy), wykrywanie tempa i cięcie nagrań na takty, szablony startowe (9), kosz projektu.
+- **Po v0.1 (z master-planu):** eksport MP3, rozciąganie pętli w czasie, kontroler MIDI, nagrywanie wokalu.
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -109,6 +110,13 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Wyszukiwarka: indeks tekstowy liczony raz (nazwa, kategoria, tagi + polskie synonimy: stopa, werbel, ciemny, brudny…), bez polskich znaków; filtry gatunek/charakter. Dźwięki renderują się przy pierwszym odsłuchu (nie wszystkie na starcie — szybszy start).
 - CC0: `electron/storage.ts` (`addCc0`: SHA-256 w procesie głównym, plik do `Biblioteka\CC0\<sha16>.<ext>`, `rejestr.json` + czytelny `REJESTR.md`, duplikaty po SHA pomijane, tylko wav/mp3/ogg/flac/m4a/aiff), IPC `library:list/add/read/showFolder`, preload API v4. `library/cc0.ts` (import z potwierdzeniem licencji, dekodowanie jako sprawdzenie pliku, IndexedDB do grania, `ensureCc0Sample` przywraca plik z biblioteki). UI: chip „CC0”, przycisk „Import CC0…” (`ui/browser/Cc0Dialog.tsx`), znaczek CC0 na liście, w slicerze zamiast ostrzeżenia o clearance — „✓ CC0 · autor · źródło”. Akcja `cc0Import` w palecie.
 - Dźwięki tonalne (808, synth, pętle) mają znaczek ♪ „gra w tonacji projektu”.
+
+## Dodatki po etapie 8 (2026-11-25)
+
+- `src/import/`: `song.ts` (format pośredni), `midi.ts` (SMF 0/1, running status, tempo, nazwy, programy, kanał 10 = perkusja GM), `flp.ts` (FL Studio: zdarzenia 1/2/4 bajty + tekst/dane z varint; tempo 156, kanały 64 + nazwa 203 + ścieżka sampla 196, patterny 65 + nazwa 193, nuty 224 po 24 bajty; teksty UTF-16LE; patterny układane po kolei — układ playlisty i brzmienia wtyczek FL nie są przenoszone; nie testowane na prawdziwym .flp, tylko na syntetycznym), `toProject.ts` (perkusja GM → osobne kanały kratek, kanały FL po nazwie, melodia/bas → nuty z presetem po programie GM/nazwie/wysokości, utwór dzielony na patterny po 4 takty z łączeniem powtórzeń, klipy na playliście, tonacja z profili Krumhansla), `tempo.ts` (obwiednia uderzeń + autokorelacja 60–180 BPM, faza i „raz” taktu; `barSlices` tnie na takty, max 64 kawałki), `importBeat.ts`.
+- UI: Plik → „Importuj bit (MIDI / FL Studio)…” (okno z podsumowaniem), „Nowy…” → okno szablonów (`library/templates.ts`: trap 140, drill 142, boom bap 90, lo-fi 80, pop 110, house 124, soul chop 88, minimal 808 75, laid-back abstract 85), „Kosz projektu (n)”. Importuj audio: nagranie > 6 s → wykryte tempo, cięcie na takty i przycisk „Ustaw tempo projektu na X BPM”.
+- Kosz: `doc.trash` (opcjonalne pole, wersja formatu dalej 4), `removeChannel`/`removePattern` odkładają element (z kratkami, nutami, automatyką / klipami), `restoreFromTrash`, `emptyTrashItem`; max 30; walidowany przy wczytaniu.
+- Diagnostyka: `window.__sbImportBeat(bytes, name)`.
 
 ## Znane problemy / do decyzji
 

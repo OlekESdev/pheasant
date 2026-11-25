@@ -6,7 +6,8 @@ import { CHARACTERS, GENRES } from '../../library/factory';
 import { CATEGORIES, searchPresets, type SoundCategory, type SoundPreset } from '../../library/presets';
 import { MAX_IMPORT_BYTES, saveSample } from '../../library/sampleStore';
 import { pl } from '../../locale/pl';
-import { addChannel } from '../../project/commands';
+import { addChannel, setBpm } from '../../project/commands';
+import { barSlices, detectTempo } from '../../import/tempo';
 import { newId } from '../../project/ids';
 import { useProject } from '../../project/store';
 import type { SampleSource, Slice } from '../../project/types';
@@ -92,6 +93,7 @@ export function SoundBrowser() {
   const [genre, setGenre] = useState<string | null>(null);
   const [character, setCharacter] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [tempoAction, setTempoAction] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const cc0 = useCc0((s) => s.entries);
   const showDialog = useDialogs((s) => s.show);
@@ -118,8 +120,21 @@ export function SoundBrowser() {
       await saveSample({ id, name: file.name, bytes, added: Date.now() });
       const source: SampleSource = { type: 'import', id, name: file.name };
       engine.samples.put(source, decoded);
-      addSampler(file.name.replace(/\.[^.]+$/, '').slice(0, 40), source, autoSlices(decoded));
-      setMessage(pl.importAudio.reminder);
+      // dłuższe nagranie (np. cały bit): wykryj tempo i potnij na takty
+      let slices = autoSlices(decoded);
+      let note = '';
+      setTempoAction(null);
+      if (decoded.duration > 6) {
+        const mono = decoded.getChannelData(0);
+        const t = detectTempo(mono, decoded.sampleRate);
+        if (t && t.confidence > 0.03) {
+          slices = barSlices(decoded.duration, t.bpm, t.offset).map((start) => ({ start, pitch: 0, reverse: false }));
+          note = pl.importAudio.tempo(Math.round(t.bpm));
+          setTempoAction(Math.round(t.bpm));
+        } else note = pl.importAudio.noTempo;
+      }
+      addSampler(file.name.replace(/\.[^.]+$/, '').slice(0, 40), source, slices);
+      setMessage([note, pl.importAudio.reminder].filter(Boolean).join(' '));
     } catch {
       setMessage(pl.importAudio.failed);
     }
@@ -192,7 +207,20 @@ export function SoundBrowser() {
       {message && (
         <p className="browser__message" role="status">
           {message}
-          <button type="button" className="browser__message-close" aria-label="OK" onClick={() => setMessage(null)}>
+          {tempoAction !== null && (
+            <button
+              type="button"
+              className="button button--primary browser__tempo"
+              onClick={() => {
+                useProject.getState().dispatch(setBpm(tempoAction));
+                setMessage(pl.importAudio.tempoSet(tempoAction));
+                setTempoAction(null);
+              }}
+            >
+              {pl.importAudio.setTempo(tempoAction)}
+            </button>
+          )}
+          <button type="button" className="browser__message-close" aria-label="OK" onClick={() => (setMessage(null), setTempoAction(null))}>
             ×
           </button>
         </p>

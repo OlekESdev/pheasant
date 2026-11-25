@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { pl } from '../../locale/pl';
-import { filesAvailable, newProject } from '../../project/files';
+import { filesAvailable } from '../../project/files';
 import { useProject } from '../../project/store';
 import { saveCommand, useDialogs } from './dialogs';
+import { importBeatCommand } from './importBeatAction';
 
 /** Menu „Plik” w górnym pasku + nazwa projektu i stan zapisu. */
 export function FileMenu() {
@@ -11,6 +12,7 @@ export function FileMenu() {
   const show = useDialogs((s) => s.show);
   const projectName = useProject((s) => s.projectName);
   const dirty = useProject((s) => s.doc !== s.savedDoc);
+  const trashCount = useProject((s) => s.doc.trash?.length ?? 0);
   const files = filesAvailable();
 
   useEffect(() => {
@@ -50,12 +52,14 @@ export function FileMenu() {
       </button>
       {open && (
         <div className="menu" role="menu">
-          {item(pl.file.new, () => void newProject(), { disabled: !files })}
+          {item(pl.file.new, () => show('new'), { shortcut: 'Ctrl+N' })}
           {item(pl.file.open, () => show('open'), { shortcut: 'Ctrl+O', disabled: !files })}
           {item(pl.file.save, saveCommand, { shortcut: 'Ctrl+S', disabled: !files })}
           {item(pl.file.saveAs, () => show('saveAs'), { disabled: !files })}
           <div className="menu__sep" />
           {item(pl.file.export, () => show('export'), { shortcut: 'Ctrl+E' })}
+          {item(pl.file.importBeat, () => void importBeatCommand())}
+          {item(pl.file.trash(trashCount), () => show('trash'))}
           <div className="menu__sep" />
           {item(pl.file.showFolder, () => void window.beatmaker?.projects.showFolder(), { disabled: !files })}
         </div>

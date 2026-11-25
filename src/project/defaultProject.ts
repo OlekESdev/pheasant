@@ -4,7 +4,7 @@ import { makeChannel } from './commands';
 import { MAX_STEPS, type Channel, type ProjectDoc } from './types';
 
 /** Zamienia zapis typu "x...x...x...x..." (16 znaków) na kroki; powtarza na 4 takty. */
-function pattern(bars: string[], velocity = 100): number[] {
+export function stepPattern(bars: string[], velocity = 100): number[] {
   const out: number[] = [];
   for (let b = 0; b < 4; b++) {
     const bar = bars[b] ?? bars[bars.length - 1] ?? '';
@@ -16,7 +16,7 @@ function pattern(bars: string[], velocity = 100): number[] {
   return out.slice(0, MAX_STEPS);
 }
 
-function fromPreset(id: string, presetId: string, name: string, color: number, note = 29): Channel {
+export function fromPreset(id: string, presetId: string, name: string, color: number, note = 29): Channel {
   const p = findPreset(presetId);
   if (!p) throw new Error(`Brak presetu ${presetId}`);
   return makeChannel({ name, kind: p.kind, params: p.params, seed: p.seed, note, tags: p.tags, ...(p.volume !== undefined ? { volume: p.volume } : {}) }, color, id);
@@ -33,12 +33,12 @@ export function createDefaultProject(): ProjectDoc {
     fromPreset('ch-perc', 'perc-rim', 'Rimshot', 5),
   ];
   const steps: Record<string, number[]> = {
-    'ch-kick': pattern(['x.........x.....', 'x.........x..x..', 'x.........x.....', 'x......x..x...x.']),
-    'ch-clap': pattern(['........x.......']),
-    'ch-hat': pattern(['x.o.x.o.x.o.x.o.', 'x.o.x.o.x.o.xxxx', 'x.o.x.o.x.o.x.o.', 'x.o.x.o.xxo.xxxx']),
-    'ch-openhat': pattern(['..............x.', '................', '..............x.', '................']),
-    'ch-808': pattern(['x.........x.....', 'x.........x..x..', 'x.........x.....', 'x......x..x.....']),
-    'ch-perc': pattern(['................', '.......x........', '................', '.......x.....x..'], 80),
+    'ch-kick': stepPattern(['x.........x.....', 'x.........x..x..', 'x.........x.....', 'x......x..x...x.']),
+    'ch-clap': stepPattern(['........x.......']),
+    'ch-hat': stepPattern(['x.o.x.o.x.o.x.o.', 'x.o.x.o.x.o.xxxx', 'x.o.x.o.x.o.x.o.', 'x.o.x.o.xxo.xxxx']),
+    'ch-openhat': stepPattern(['..............x.', '................', '..............x.', '................']),
+    'ch-808': stepPattern(['x.........x.....', 'x.........x..x..', 'x.........x.....', 'x......x..x.....']),
+    'ch-perc': stepPattern(['................', '.......x........', '................', '.......x.....x..'], 80),
   };
   return {
     version: 4,

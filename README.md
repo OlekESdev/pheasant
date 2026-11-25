@@ -36,6 +36,13 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 
 **Import CC0:** pobierz pliki na licencji CC0 (np. z Freesound z filtrem „Creative Commons 0”), kliknij „Import CC0…”, wpisz adres strony i autora, potwierdź licencję. Program zapisze plik i wpis w rejestrze z sumą SHA-256. Zwykły „Importuj audio…” nadal działa dla Twoich własnych nagrań — pamiętaj, że sample z cudzych płyt wymagają zgody właściciela praw.
 
+## Import bitu i szablony
+
+- **Plik → Nowy…** — zacznij od szablonu z gotowym rytmem (trap 140, drill 142, boom bap 90, lo-fi 80, pop 110, house 124, soul chop 88, minimal 808 75, laid-back abstract 85) albo od pustego projektu.
+- **Plik → Importuj bit (MIDI / FL Studio)…** — plik MIDI (.mid) otwiera się jako nowy projekt: perkusja w step sequencerze, melodia i bas jako nuty w piano rollu, tempo i tonacja wykryte automatycznie. Z projektu FL Studio (.flp) przenoszą się tempo, nazwy kanałów i nuty; brzmienia wtyczek FL Studio zastępują podobne dźwięki z biblioteki, a patterny układają się po kolei.
+- **Importuj audio…** przy dłuższym nagraniu (np. całym bicie w MP3) wykrywa tempo, tnie nagranie na takty i proponuje ustawienie tempa projektu. Rozdzielenia gotowego MP3 na osobne instrumenty program nie robi.
+- **Plik → Kosz projektu** — usunięte dźwięki i patterny (30 ostatnich) do przywrócenia, także po ponownym otwarciu projektu.
+
 ## Samouczek
 
 Przy pierwszym uruchomieniu program proponuje lekcję „Pierwszy bit” (ok. 10 minut: perkusja → 808 → melodia → mikser → układ utworu → eksport). Lekcja działa w osobnym projekcie „Pierwszy bit (ćwiczenie)”, więc Twój bit jest bezpieczny. Przerwiesz ją przyciskiem „Przerwij”, a wznowisz lub zaczniesz od nowa z menu **Pomoc**. Najedź myszą na angielskie słowo (Kick, Swing, Reverb…), żeby zobaczyć jego wyjaśnienie po polsku.
