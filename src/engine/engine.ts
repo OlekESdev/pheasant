@@ -42,6 +42,8 @@ export class AudioEngine {
   private readonly voices: VoicePlayer;
   private readonly clock: Clock;
   private sched: SchedulerState | null = null;
+  /** Czas (zegar audio), w którym zabrzmiał pierwszy krok bieżącego odtwarzania; null gdy stoi. */
+  transportStartTime: number | null = null;
   private mode: PlayMode = 'pattern';
   private playheadQueue: { position: number; time: number }[] = [];
   private lastPlayed: { position: number; time: number } | null = null;
@@ -145,6 +147,7 @@ export class AudioEngine {
     this.mixer?.resetAutomation();
     this.autoStarted = false;
     this.sched = startState(this.ctx.currentTime + START_DELAY, s.doc.bpm);
+    this.transportStartTime = this.ctx.currentTime + START_DELAY;
     this.playheadQueue = [];
     this.lastTick = performance.now();
     this.clock.start();
@@ -160,6 +163,7 @@ export class AudioEngine {
   private stopTransport(): void {
     this.clock.stop();
     this.sched = null;
+    this.transportStartTime = null;
     cancelAnimationFrame(this.raf);
     this.playheadQueue = [];
     this.lastPlayed = null;
@@ -273,6 +277,11 @@ export class AudioEngine {
     this.liveVoices.delete(id);
     const ch = useProject.getState().doc.channels.find((c) => c.id === live.channelId);
     if (ch) this.voices.release(ch, live.voice, this.ctx.currentTime);
+  }
+
+  /** Wejście dla wokalu z Voice Studio (przez master z limiterem, jak cały bit). */
+  voiceOutput(): AudioNode | null {
+    return this.mixer?.previewInput ?? this.fallbackOut;
   }
 
   /** Bufor próbki samplera (do rysowania fali i cięcia). */

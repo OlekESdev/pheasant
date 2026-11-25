@@ -25,6 +25,7 @@ function status(text: string, error = false): void {
 function importedIds(doc: ProjectDoc): string[] {
   const ids = new Set<string>();
   for (const c of doc.channels) if (c.sample?.source.type === 'import') ids.add(c.sample.source.id);
+  for (const t of doc.voice?.takes ?? []) ids.add(t.id);
   return [...ids];
 }
 

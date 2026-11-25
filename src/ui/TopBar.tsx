@@ -10,6 +10,7 @@ const WORKSPACES: { id: WorkspaceId; label: string; hint: string }[] = [
   { id: 'compose', label: pl.topbar.compose, hint: pl.topbar.composeHint },
   { id: 'arrange', label: pl.topbar.arrange, hint: pl.topbar.arrangeHint },
   { id: 'mix', label: pl.topbar.mix, hint: pl.topbar.mixHint },
+  { id: 'vocal', label: pl.topbar.vocal, hint: pl.topbar.vocalHint },
 ];
 
 export function TopBar() {

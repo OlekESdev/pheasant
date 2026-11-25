@@ -7,12 +7,12 @@ import type { ProjectDoc } from './types';
 
 // Stan programu: jedyne miejsce, przez które moduły rozmawiają ze sobą.
 
-export type WorkspaceId = 'compose' | 'arrange' | 'mix';
+export type WorkspaceId = 'compose' | 'arrange' | 'mix' | 'vocal';
 
 function initialWorkspace(): WorkspaceId {
   try {
     const v = globalThis.localStorage?.getItem('sb.workspace');
-    if (v === 'arrange' || v === 'mix') return v;
+    if (v === 'arrange' || v === 'mix' || v === 'vocal') return v;
   } catch {
     // brak pamięci
   }
@@ -44,7 +44,7 @@ export interface PianoRollPrefs {
   noteLength: number;
 }
 
-export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer' | 'playlist';
+export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer' | 'playlist' | 'voice';
 export type PanelRequest = { id: PanelId; n: number; maximize?: boolean } | null;
 
 export type PlayMode = 'pattern' | 'song';

@@ -1,3 +1,4 @@
+import { validateVoice } from '../voice/validate';
 import { GENERATORS } from '../instruments/registry';
 import { resolveParams, type GeneratorKind } from '../instruments/types';
 import { CHANNEL_MIX_RANGES, defaultChannelMix, defaultGroup, defaultMixer } from '../mixer/defaults';
@@ -306,5 +307,6 @@ export function validateProject(raw: unknown): ProjectDoc | null {
     mixer: validateMixer(raw['mixer']),
     arrangement: validateArrangement(raw['arrangement'], patterns, ids),
     ...(Array.isArray(raw['trash']) && raw['trash'].length ? { trash: validateTrash(raw['trash']) } : {}),
+    ...(isObj(raw['voice']) ? { voice: validateVoice(raw['voice']) } : {}),
   };
 }

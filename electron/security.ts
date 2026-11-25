@@ -30,3 +30,18 @@ export const SECURE_WEB_PREFERENCES = {
   webviewTag: false,
   spellcheck: false,
 } as const;
+
+/**
+ * Jedyne dopuszczone uprawnienie: mikrofon (sam dźwięk, bez kamery) dla lokalnego okna programu — do Voice Studio.
+ * `mediaTypes` pochodzi z prośby okna; pusta lista albo „video” oznacza odmowę.
+ */
+export function isAllowedMediaRequest(permission: string, url: string, mediaTypes: readonly string[] | undefined): boolean {
+  if (permission !== 'media') return false;
+  if (!url.startsWith('file://') || !isAllowedUrl(url)) return false;
+  return !!mediaTypes && mediaTypes.length > 0 && mediaTypes.every((t) => t === 'audio');
+}
+
+/** Sprawdzenie uprawnienia (np. przy wyliczaniu mikrofonów): tylko dźwięk i tylko z lokalnego okna. */
+export function isAllowedMediaCheck(permission: string, origin: string, mediaType: string | undefined): boolean {
+  return permission === 'media' && mediaType === 'audio' && (origin === 'file://' || origin.startsWith('file://'));
+}

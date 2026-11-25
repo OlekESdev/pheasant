@@ -73,6 +73,7 @@ const api = Object.freeze({
   }),
   exports: Object.freeze({
     saveWav: (suggested: string, bytes: ArrayBuffer) => invoke<string | null>('export:wav', suggested, bytes),
+    saveAudio: (suggested: string, bytes: ArrayBuffer, ext: 'wav' | 'ogg') => invoke<string | null>('export:audio', suggested, bytes, ext),
     pickFolder: () => invoke<string | null>('export:pickFolder'),
     saveStem: (folder: string, sub: string, fileName: string, bytes: ArrayBuffer) => invoke<string>('export:stem', folder, sub, fileName, bytes),
     showItem: (file: string) => invoke<void>('shell:showItem', file),

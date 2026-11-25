@@ -325,6 +325,22 @@
     },
     "drawer": {
       "width": "340px"
+    },
+    "voice": {
+      "wave-bg": "{primitive.color.gray.950}",
+      "grid": "{semantic.border.subtle}",
+      "clip-bg": "{semantic.accent.soft}",
+      "clip-selected": "rgba(255, 255, 255, 0.14)",
+      "wave": "{semantic.accent.base}",
+      "fade": "rgba(255, 255, 255, 0.45)",
+      "cursor": "{semantic.text.primary}",
+      "playhead": "{primitive.color.red}",
+      "record": "{primitive.color.red}",
+      "card-bg": "{semantic.bg.raised}",
+      "card-border": "{semantic.border.subtle}",
+      "led-on": "{primitive.color.green}",
+      "b-bg": "rgba(255, 196, 0, 0.18)",
+      "b-text": "{primitive.color.yellow}"
     }
   }
 }

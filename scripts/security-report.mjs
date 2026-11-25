@@ -58,7 +58,7 @@ const checks = [
   ['webSecurity: true', /webSecurity:\s*true/.test(security)],
   ['Blokada sieci w procesie głównym', /onBeforeRequest/.test(main) && /isAllowedUrl/.test(main)],
   ['Zakaz nowych okien i nawigacji', /setWindowOpenHandler/.test(main) && /will-navigate/.test(main)],
-  ['Wszystkie uprawnienia odrzucane', /setPermissionRequestHandler/.test(main)],
+  ['Uprawnienia odrzucane (wyjątek: sam mikrofon dla własnego okna)', /setPermissionRequestHandler/.test(main) && /isAllowedMediaRequest/.test(main)],
   ['Restrykcyjne CSP', /Content-Security-Policy/.test(html) && /default-src 'none'/.test(html) && !/unsafe-eval/.test(html)],
   ['Brak auto-aktualizacji i telemetrii', !/autoUpdater|crashReporter/.test(main)],
 ];

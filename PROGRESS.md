@@ -118,6 +118,15 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Kosz: `doc.trash` (opcjonalne pole, wersja formatu dalej 4), `removeChannel`/`removePattern` odkładają element (z kratkami, nutami, automatyką / klipami), `restoreFromTrash`, `emptyTrashItem`; max 30; walidowany przy wczytaniu.
 - Diagnostyka: `window.__sbImportBeat(bytes, name)`.
 
+## Voice Studio (2026-11-25)
+
+- Bez nowych zależności. `src/voice/`: `types.ts` (sesja `doc.voice`: nagrania, klipy w sekundach, ustawienia, presety Podcast/Pop/Trap/Radio), `validate.ts`, `commands.ts` (dodanie nagrania z kompensacją opóźnienia, podział, przycinanie obu krawędzi, fade, przesuwanie, głośność klipu, kolejność efektów, usuwanie — wszystko przez historię), `dsp/` (`fft.ts`, `denoise.ts` — odejmowanie widmowe z profilem z najcichszych 15% ramek, `gate.ts` — bramka/ekspander z wyprzedzeniem 2 ms, `pitch.ts` — YIN na sygnale /2 + kwantyzacja do skali z szybkością i humanize + PSOLA z formantem, `chain.ts` — EQ HPF 24 dB/mid/presence 4,2 kHz/air 12 kHz, kompresor, de-esser z dokładnym podziałem pasma, reverb, ping-pong delay, limiter z wyprzedzeniem, `mixdown.ts`), `render.worker.ts` (obróbka w tle, cache części „przed rackiem”), `recorder.worklet.ts` (nagrywanie próbka w próbkę od zadanego czasu zegara audio + miernik), `studio.ts` (mikrofon, nagrywanie z bitem/bez, odtwarzanie przez master z limiterem, A/B bez zatrzymywania, eksport), `ogg.ts` + `opus.ts` (WebCodecs AudioEncoder → własny muxer Ogg/Opus, CRC32, pre-skip z OpusHead kodera).
+- Electron: wyjątek w uprawnieniach — tylko `media` z samym audio i tylko dla własnego okna `file://` (`isAllowedMediaRequest/Check`, testy). IPC `export:audio` (wav/ogg).
+- UI: `ui/voice/` (`VoiceStudio.tsx`, `Waveform.tsx`, `waveGeometry.ts` + testy), panel `voice` dokładany też do starszych zapisanych układów, przestrzeń „Vocal” (Ctrl+4), F10, tokeny `component.voice.*` we wszystkich motywach.
+- Nagrania: WAV 24-bit mono w IndexedDB i w `samples\` folderu projektu (`importedIds` obejmuje nagrania). Maks. 6 min na nagranie, 64 nagrania, 256 klipów.
+- MP3 świadomie pominięte (brak wbudowanego kodera, LAME = LGPL).
+- Diagnostyka: `window.__sbVoice` (`addSynthetic`, `renderNow`, `build`, `state`). Smoke w xvfb: syntetyczny wokal, preset Trap, podział, WAV/OGG/z bitem, A/B, odtwarzanie z bitem. Mikrofon sprawdzalny tylko na komputerze użytkownika.
+
 ## Znane problemy / do decyzji
 
 - **Licencje:** wyjątki zatwierdzone przez użytkownika 2026-11-23 (lightningcss MPL-2.0, graceful-fs BlueOak-1.0.0, tslib 0BSD; wszystko narzędzia budowania) — zapisane w `license-exceptions.json`.

@@ -1,3 +1,4 @@
+import type { VoiceSession } from '../voice/types';
 import type { GeneratorKind, Params } from '../instruments/types';
 
 /** Maksymalna długość patternu w krokach (4 takty po 16 kroków). Tablice kroków mają zawsze tę długość. */
@@ -204,6 +205,8 @@ export interface ProjectDoc {
   arrangement: Arrangement;
   /** Kosz projektu: usunięte dźwięki i patterny (najnowsze na końcu), do przywrócenia. */
   trash?: TrashItem[];
+  /** Voice Studio: nagrania wokalu, klipy i ustawienia obróbki. */
+  voice?: VoiceSession;
 }
 
 export const MAX_TRASH = 30;

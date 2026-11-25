@@ -41,6 +41,7 @@ interface BeatMakerApi {
   };
   readonly exports: {
     saveWav(suggested: string, bytes: ArrayBuffer): Promise<string | null>;
+    saveAudio(suggested: string, bytes: ArrayBuffer, ext: 'wav' | 'ogg'): Promise<string | null>;
     pickFolder(): Promise<string | null>;
     saveStem(folder: string, sub: string, fileName: string, bytes: ArrayBuffer): Promise<string>;
     showItem(file: string): Promise<void>;

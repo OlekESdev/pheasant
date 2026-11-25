@@ -43,6 +43,19 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 - **Importuj audio…** przy dłuższym nagraniu (np. całym bicie w MP3) wykrywa tempo, tnie nagranie na takty i proponuje ustawienie tempa projektu. Rozdzielenia gotowego MP3 na osobne instrumenty program nie robi.
 - **Plik → Kosz projektu** — usunięte dźwięki i patterny (30 ostatnich) do przywrócenia, także po ponownym otwarciu projektu.
 
+## Voice Studio (nagrywanie wokalu)
+
+Przestrzeń **Vocal** (Ctrl+4) albo zakładka **Voice Studio** w każdym układzie (F10).
+
+- **Nagrywanie:** wybierz mikrofon, kliknij „Włącz mikrofon”, ustaw Gain tak, żeby wskaźnik przy najgłośniejszym śpiewie dochodził do żółtego. Czerwony przycisk (albo R) nagrywa. „Z bitem” — nagrywasz do bitu od początku utworu (koniecznie w słuchawkach); program sam wyrównuje opóźnienie, a jeśli głos jest lekko przesunięty, popraw „Korektę (ms)”. Bez „Z bitem” nagrywasz sam głos od kursora. Jeśli Windows blokuje mikrofon: Ustawienia → Prywatność → Mikrofon → zezwól aplikacjom klasycznym.
+- **Edycja fali:** kliknięcie ustawia kursor, przeciąganie klipu przesuwa go, krawędzie przycinają, kropki u góry to wyciszenia (fade). S dzieli klip w miejscu kursora, Delete usuwa, Ctrl + kółko przybliża. Wszystko cofa Ctrl+Z.
+- **Odszumianie i bramka:** usuwa stały szum tła i ścisza oddechy między frazami.
+- **Strojenie (Auto-Tune):** tonacja i skala (przycisk „Z projektu” bierze tonację bitu), szybkość (0 = efekt „robota”), humanize, formant (barwa) i transpozycja.
+- **Rack efektów:** EQ, Compressor, De-esser, Delay, Reverb — włączasz przełącznikiem, kolejność zmieniasz strzałkami. Presety: Podcast, Pop Vocal, Trap Tune, Radio. Na końcu Limiter, który pilnuje, żeby nic nie przesterowało.
+- **A/B:** przełącza w trakcie słuchania między wokalem z obróbką (A) a surowym nagraniem (B).
+- **Eksport:** WAV 24-bit (najlepsza jakość) albo OGG (mały plik), sam wokal albo „Razem z bitem”. MP3 nie ma — koder MP3 wymagałby biblioteki na licencji, której projekt nie dopuszcza.
+- Nagrania zapisują się razem z projektem (w folderze projektu, w `samples\`).
+
 ## Samouczek
 
 Przy pierwszym uruchomieniu program proponuje lekcję „Pierwszy bit” (ok. 10 minut: perkusja → 808 → melodia → mikser → układ utworu → eksport). Lekcja działa w osobnym projekcie „Pierwszy bit (ćwiczenie)”, więc Twój bit jest bezpieczny. Przerwiesz ją przyciskiem „Przerwij”, a wznowisz lub zaczniesz od nowa z menu **Pomoc**. Najedź myszą na angielskie słowo (Kick, Swing, Reverb…), żeby zobaczyć jego wyjaśnienie po polsku.
@@ -58,8 +71,8 @@ Większość skrótów zmienisz w Ustawienia → Skróty. Poniżej domyślne.
 | Ctrl+Y lub Ctrl+Shift+Z | Ponów |
 | Ctrl+K | Paleta poleceń (wpisz, co chcesz zrobić) |
 | F1 | Słowniczek pojęć |
-| Ctrl+1 / 2 / 3 | Przestrzeń Compose / Arrange / Mix |
-| F5 / F6 / F7 / F8 / F9 | Playlista / step sequencer / piano roll / przeglądarka / mixer |
+| Ctrl+1 / 2 / 3 / 4 | Przestrzeń Compose / Arrange / Mix / Vocal |
+| F5 / F6 / F7 / F8 / F9 / F10 | Playlista / step sequencer / piano roll / przeglądarka / mixer / Voice Studio |
 | Ctrl+L | Przełącz Pattern / Utwór |
 | Ctrl+, | Ustawienia (motyw i skróty) |
 | Ctrl+S | Zapisz projekt |
@@ -80,6 +93,7 @@ Większość skrótów zmienisz w Ustawienia → Skróty. Poniżej domyślne.
 | Playlista: podwójne kliknięcie klipu | Edytuj ten pattern |
 | Playlista: Ctrl + kółko myszy | Przybliż / oddal |
 | Mikser: podwójne kliknięcie suwaka | Głośność domyślna |
+| Voice Studio (kliknij falę): R / S / Delete / Spacja / Home | Nagrywaj / podziel / usuń klip / odtwarzaj wokal / na początek |
 | Mikser: przycisk „Pełny ekran” | Powiększa mikser na całe okno |
 
 ## Kopia zapasowa

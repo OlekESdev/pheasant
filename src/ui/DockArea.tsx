@@ -11,6 +11,7 @@ import { SoundBrowser } from './browser/SoundBrowser';
 import { StepSequencer } from './sequencer/StepSequencer';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { MixerPanel } from './mixer/MixerPanel';
+import { VoiceStudio } from './voice/VoiceStudio';
 
 /** Treść panelu: osobny korzeń React wewnątrz elementu dostarczonego przez dockview. */
 class ReactPanel implements IContentRenderer {
@@ -25,7 +26,7 @@ class ReactPanel implements IContentRenderer {
   init(): void {
     this.root = createRoot(this.element);
     const content =
-      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : this.name === 'playlist' ? <Playlist /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
+      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : this.name === 'playlist' ? <Playlist /> : this.name === 'voice' ? <VoiceStudio /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
     this.root.render(content);
   }
 
@@ -47,6 +48,7 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
     { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'below' }, height: 320 },
     { id: 'playlist', position: { referencePanel: 'pianoRoll', direction: 'within' }, inactive: true },
     { id: 'mixer', position: { referencePanel: 'pianoRoll', direction: 'within' }, inactive: true },
+    { id: 'voice', position: { referencePanel: 'pianoRoll', direction: 'within' }, inactive: true },
   ],
   arrange: [
     { id: 'playlist' },
@@ -54,6 +56,7 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
     { id: 'sequencer', position: { referencePanel: 'playlist', direction: 'below' }, height: 300 },
     { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
     { id: 'mixer', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
+    { id: 'voice', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
   ],
   mix: [
     { id: 'mixer' },
@@ -61,8 +64,32 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
     { id: 'sequencer', position: { referencePanel: 'mixer', direction: 'below' }, height: 260 },
     { id: 'playlist', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
     { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
+    { id: 'voice', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
+  ],
+  vocal: [
+    { id: 'voice' },
+    { id: 'browser', position: { referencePanel: 'voice', direction: 'left' }, width: 240 },
+    { id: 'playlist', position: { referencePanel: 'voice', direction: 'below' }, height: 240 },
+    { id: 'sequencer', position: { referencePanel: 'playlist', direction: 'within' }, inactive: true },
+    { id: 'mixer', position: { referencePanel: 'playlist', direction: 'within' }, inactive: true },
+    { id: 'pianoRoll', position: { referencePanel: 'playlist', direction: 'within' }, inactive: true },
   ],
 };
+
+/** Starsze zapisane układy nie znają nowych paneli (np. Voice Studio) — dokładamy je jako zakładki. */
+function addMissingPanels(api: DockviewApi, workspace: WorkspaceId): void {
+  for (const p of DEFAULT_LAYOUTS[workspace]) {
+    if (api.getPanel(p.id)) continue;
+    const ref = DEFAULT_LAYOUTS[workspace].map((x) => x.id).find((id) => id !== p.id && api.getPanel(id));
+    api.addPanel({
+      id: p.id,
+      component: p.id,
+      title: pl.panels[p.id].title,
+      ...(ref ? { position: { referencePanel: ref, direction: 'within' as const } } : {}),
+      inactive: true,
+    });
+  }
+}
 
 function buildDefaultLayout(api: DockviewApi, workspace: WorkspaceId): void {
   api.clear();
@@ -85,6 +112,7 @@ function loadWorkspace(api: DockviewApi, workspace: WorkspaceId): void {
   if (saved) {
     try {
       api.fromJSON(saved as Parameters<DockviewApi['fromJSON']>[0]);
+      addMissingPanels(api, workspace);
       return;
     } catch {
       clearLayout(storage, workspace);

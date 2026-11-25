@@ -92,6 +92,27 @@ export function registerIpc(): void {
     return file;
   });
 
+  /** Voice Studio: zapis wokalu jako WAV albo OGG (Opus). */
+  handle('export:audio', async (e, suggested: unknown, data: unknown, ext: unknown) => {
+    if (ext !== 'wav' && ext !== 'ogg') throw new Error('zły format');
+    const bytes = toBytes(data);
+    if (bytes.byteLength > MAX_EXPORT_BYTES) throw new Error('za duży plik');
+    fs.mkdirSync(dirs.exports, { recursive: true });
+    const win = BrowserWindow.fromWebContents(e.sender)!;
+    const label = ext === 'wav' ? 'Plik WAV' : 'Plik OGG (Opus)';
+    const res = await dialog.showSaveDialog(win, {
+      title: `Zapisz ${label}`,
+      defaultPath: path.join(dirs.exports, `${safeName(suggested, 'wokal')}.${ext}`),
+      filters: [{ name: label, extensions: [ext] }],
+      properties: ['showOverwriteConfirmation'],
+    });
+    if (res.canceled || !res.filePath) return null;
+    const file = res.filePath.toLowerCase().endsWith(`.${ext}`) ? res.filePath : `${res.filePath}.${ext}`;
+    fs.writeFileSync(file, bytes);
+    written.add(file);
+    return file;
+  });
+
   /** Stemy: użytkownik wybiera folder, w nim powstaje podfolder z plikami. */
   handle('export:pickFolder', async (e) => {
     fs.mkdirSync(dirs.exports, { recursive: true });

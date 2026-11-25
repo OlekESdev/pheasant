@@ -1,7 +1,7 @@
 import { app, BrowserWindow, Menu, session } from 'electron';
 import path from 'node:path';
 import { registerIpc } from './ipc';
-import { isAllowedUrl, SECURE_WEB_PREFERENCES } from './security';
+import { isAllowedMediaCheck, isAllowedMediaRequest, isAllowedUrl, SECURE_WEB_PREFERENCES } from './security';
 
 // Każdy proces renderujący w piaskownicy.
 app.enableSandbox();
@@ -26,9 +26,12 @@ function hardenSession(): void {
     callback({ cancel: !isAllowedUrl(details.url) });
   });
 
-  // Żadnych uprawnień (kamera, mikrofon, powiadomienia, lokalizacja...).
-  ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
-  ses.setPermissionCheckHandler(() => false);
+  // Żadnych uprawnień (kamera, powiadomienia, lokalizacja...) poza mikrofonem dla Voice Studio — tylko dźwięk, tylko własne okno.
+  ses.setPermissionRequestHandler((wc, permission, callback, details) => {
+    const types = 'mediaTypes' in details ? (details.mediaTypes as string[] | undefined) : undefined;
+    callback(wc === mainWindow?.webContents && isAllowedMediaRequest(permission, details.requestingUrl ?? '', types));
+  });
+  ses.setPermissionCheckHandler((wc, permission, origin, details) => wc === mainWindow?.webContents && isAllowedMediaCheck(permission, origin, (details as { mediaType?: string }).mediaType));
   ses.setDevicePermissionHandler(() => false);
 
   // Słownik pisowni Chromium pobiera pliki z internetu; program go nie potrzebuje.
