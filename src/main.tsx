@@ -7,6 +7,7 @@ import { startEngine } from './engine/engine';
 import { startAutosave } from './project/files';
 import { loadProject, saveProject } from './project/persistence';
 import { useProject } from './project/store';
+import { loadCc0 } from './library/cc0';
 import { initThemes } from './theme/themeStore';
 import { installTutorial } from './tutorial/tutorial';
 import { loadHotkeys } from './ui/actions';
@@ -32,6 +33,7 @@ void loadHotkeys();
 startEngine();
 startAutosave();
 installTutorial();
+void loadCc0();
 
 const rootEl = document.getElementById('root');
 if (rootEl) {

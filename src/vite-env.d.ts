@@ -12,7 +12,7 @@ interface SbSampleFile {
 
 /** API udostępniane przez preload (electron/preload.ts). */
 interface BeatMakerApi {
-  readonly apiVersion: 3;
+  readonly apiVersion: 4;
   readonly platform: string;
   readonly projects: {
     list(): Promise<SbProjectInfo[]>;
@@ -29,6 +29,12 @@ interface BeatMakerApi {
     showFolder(): Promise<void>;
     onChanged(cb: () => void): () => void;
   };
+  readonly library: {
+    list(): Promise<SbCc0Entry[]>;
+    add(meta: { name: string; ext: string; source: string; author: string; category: string; tags: string[] }, bytes: ArrayBuffer): Promise<{ entry: SbCc0Entry; duplicate: boolean }>;
+    read(id: string): Promise<Uint8Array | null>;
+    showFolder(): Promise<void>;
+  };
   readonly settings: {
     read(key: 'skroty' | 'ustawienia'): Promise<string | null>;
     write(key: 'skroty' | 'ustawienia', text: string): Promise<void>;
@@ -39,6 +45,19 @@ interface BeatMakerApi {
     saveStem(folder: string, sub: string, fileName: string, bytes: ArrayBuffer): Promise<string>;
     showItem(file: string): Promise<void>;
   };
+}
+
+interface SbCc0Entry {
+  id: string;
+  name: string;
+  file: string;
+  sha256: string;
+  source: string;
+  author: string;
+  license: 'CC0-1.0';
+  added: string;
+  category: string;
+  tags: string[];
 }
 
 interface Window {

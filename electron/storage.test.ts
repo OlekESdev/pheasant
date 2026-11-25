@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freeName, inside, isSampleId, isSettingsKey, listJson, listProjects, loadProject, MAX_VERSIONS, missingSamples, readJson, safeName, saveProject, writeJson } from './storage';
+import { addCc0, freeName, inside, isSampleId, isSettingsKey, listJson, listProjects, loadProject, MAX_VERSIONS, missingSamples, readCc0, readJson, readRegistry, safeName, saveProject, writeJson } from './storage';
 
 let root = '';
 beforeEach(() => {
@@ -63,5 +64,27 @@ describe('motywy i ustawienia', () => {
     expect(() => writeJson(root, 'x', 'nie json')).toThrow();
     expect(isSettingsKey('skroty')).toBe(true);
     expect(isSettingsKey('../x')).toBe(false);
+  });
+});
+
+describe('biblioteka CC0', () => {
+  it('liczy SHA-256, kopiuje plik, prowadzi rejestr i nie dubluje plików', () => {
+    const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3]);
+    const { entry, duplicate } = addCc0(root, { name: 'Kick z Freesound', ext: 'wav', source: 'https://freesound.org/s/1/', author: 'Jan', category: 'kick', tags: ['Dusty', 'trap'] }, bytes, new Date('2026-11-25T10:00:00Z'));
+    expect(duplicate).toBe(false);
+    // SHA-256 z bajtów pliku (sprawdzone niezależnie przez node:crypto)
+    expect(entry.sha256).toBe('9b46e36714cd80d334bbec74c107471bb599d3e5773322c32fca05d8f70151ae');
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(entry.sha256);
+    expect(entry.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(entry.id).toBe(`cc0-${entry.sha256.slice(0, 16)}`);
+    expect(entry.license).toBe('CC0-1.0');
+    expect(entry.tags).toEqual(['dusty', 'trap']);
+    expect(readCc0(root, entry.id)).toEqual(bytes);
+    expect(readRegistry(root)).toHaveLength(1);
+    expect(fs.readFileSync(path.join(root, 'REJESTR.md'), 'utf8')).toContain(entry.sha256);
+    expect(addCc0(root, { name: 'Kopia', ext: 'wav' }, bytes).duplicate).toBe(true);
+    expect(readRegistry(root)).toHaveLength(1);
+    expect(() => addCc0(root, { ext: 'exe' }, bytes)).toThrow();
+    expect(readCc0(root, '../x')).toBeNull();
   });
 });

@@ -16,7 +16,9 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Glass przerobiony na styl Liquid Glass (iOS) na prośbę użytkownika (zrzut z iPhone’a): jasne mleczne szkło, blur 30 px + saturate 180%, białe krawędzie (`semantic.glass.*`), pigułki, zielono-złota tapeta z 4 kolorów (`primitive.color.backdrop-1..3/base`). Canvasy czyszczą się co klatkę (`clearRect`), bo półprzezroczyste kolory się nakładały.
 - Użytkownik: „na razie nie sprawdzam… rób kolejny etap” — etap 6 nie był jeszcze testowany przez użytkownika.
 - **Etap 7 (samouczek): ZBUDOWANY 2026-11-24**, 220 testów. W Electronie: propozycja lekcji przy pierwszym starcie, przejście kroków, przerwanie (powrót do projektu użytkownika) i wznowienie od tego samego kroku, dymki słowniczka, słowniczek F1. Czeka na test i OK użytkownika.
-- **Następny krok:** etap 8 (pełna biblioteka ~400 dźwięków, tagi, wyszukiwarka, import CC0 z rejestrem).
+- Etap 7 zaakceptowany („dalej”, 2026-11-25).
+- **Etap 8 (pełna biblioteka): ZBUDOWANY 2026-11-25**, 228 testów. W Electronie: 410 dźwięków, wyszukiwanie po tagu/po polsku natychmiastowe (test: < 20 ms na zapytanie), filtry gatunek + charakter, import CC0 z rejestrem (SHA-256, autor, źródło, data), duplikaty pomijane, uszkodzone pliki odrzucane. Czeka na test i OK użytkownika. **To ostatni etap v0.1.**
+- **Po v0.1 (z master-planu):** eksport MP3, rozciąganie pętli w czasie, kontroler MIDI, nagrywanie wokalu. Szablony startowe (trap 140, drill 142…) i kosz projektu z master-promptu nie zostały jeszcze zrobione — do ustalenia z użytkownikiem.
 - **Folder projektu:** `C:\Users\olesl\Documents\beat-maker` (lokalne Documents, NIE „Dokumenty” z OneDrive, które Eksplorator pokazuje w panelu bocznym).
 - **Użytkownik chce, żeby Claude robił wszystko sam** (instalacja, uruchamianie, testy przez sterowanie komputerem).
 
@@ -100,6 +102,13 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - UI: `ui/tutorial/TutorialOverlay.tsx` (driver.js: `allowPageInteraction`, przyciski Wstecz/Przerwij/Pomiń/Zaczynamy w stopce okienka, odświeżanie pozycji co 400 ms; obrys aktywnego elementu w CSS), `LessonOffer` (karta przy pierwszym starcie), `HelpMenu` (Pomoc: wznów/od nowa/słowniczek/skróty), `Glossary.tsx` (okno słowniczka + dymek po 650 ms nad elementem, którego tekst to termin; `glossary.ts` dopasowuje też pierwsze/ostatnie słowo, np. „140 BPM”, „808/Bass”).
 - Akcje `lesson` i `glossary` (F1) w palecie i skrótach. Wiersze step sequencera mają `data-channel`.
 - Okna (z-index 10050) i menu są nad nakładką samouczka (10000).
+
+## Etap 8: co jest zrobione (2026-11-25)
+
+- `library/presets.ts`: `ARCHETYPES` (49 ręcznych, identyfikatory bez zmian) → `PRESETS = buildFactory(ARCHETYPES)` = 410 dźwięków. `library/factory.ts`: modyfikatory charakteru na kategorię (np. kick: Hard/Soft/Long/Short/Deep/High/Dusty/Clean) przesuwają parametry o ułamek zakresu (log dla Hz/s), dodają tag charakteru i usuwają przeciwny; pętle dostają wersje B i C (inne ziarno). `GENRES`, `CHARACTERS`.
+- Wyszukiwarka: indeks tekstowy liczony raz (nazwa, kategoria, tagi + polskie synonimy: stopa, werbel, ciemny, brudny…), bez polskich znaków; filtry gatunek/charakter. Dźwięki renderują się przy pierwszym odsłuchu (nie wszystkie na starcie — szybszy start).
+- CC0: `electron/storage.ts` (`addCc0`: SHA-256 w procesie głównym, plik do `Biblioteka\CC0\<sha16>.<ext>`, `rejestr.json` + czytelny `REJESTR.md`, duplikaty po SHA pomijane, tylko wav/mp3/ogg/flac/m4a/aiff), IPC `library:list/add/read/showFolder`, preload API v4. `library/cc0.ts` (import z potwierdzeniem licencji, dekodowanie jako sprawdzenie pliku, IndexedDB do grania, `ensureCc0Sample` przywraca plik z biblioteki). UI: chip „CC0”, przycisk „Import CC0…” (`ui/browser/Cc0Dialog.tsx`), znaczek CC0 na liście, w slicerze zamiast ostrzeżenia o clearance — „✓ CC0 · autor · źródło”. Akcja `cc0Import` w palecie.
+- Dźwięki tonalne (808, synth, pętle) mają znaczek ♪ „gra w tonacji projektu”.
 
 ## Znane problemy / do decyzji
 

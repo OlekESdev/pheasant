@@ -53,6 +53,7 @@ const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }
   themeFlat: { group: 'theme', keywords: 'motyw flat szary płaski', run: () => setActiveTheme('flat') },
   themeGlass: { group: 'theme', keywords: 'motyw glass szkło rozmycie', run: () => setActiveTheme('glass') },
   lesson: { group: 'help', keywords: 'lekcja samouczek pierwszy bit nauka pomoc', run: () => void startTutorial() },
+  cc0Import: { group: 'file', keywords: 'cc0 import biblioteka sample freesound licencja', run: () => useDialogs.getState().show('cc0') },
   glossary: { group: 'help', keywords: 'słowniczek pojęcia co to znaczy pomoc', run: () => useDialogs.getState().show('glossary') },
 };
 

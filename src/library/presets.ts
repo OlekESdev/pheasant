@@ -1,7 +1,8 @@
 import type { LoopStyleId } from '../instruments/loops';
 import type { GeneratorKind, Params } from '../instruments/types';
+import { buildFactory } from './factory';
 
-// Podstawowa biblioteka (etap 2): gotowe ustawienia generatorów. Pełna biblioteka ~400 dźwięków w etapie 8.
+// Archetypy biblioteki: ręcznie dobrane ustawienia generatorów. Z nich `factory.ts` robi ~400 wariantów.
 
 export type SoundCategory = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'perc' | '808' | 'fx' | 'synth' | 'loop';
 
@@ -30,7 +31,7 @@ const p = (
   volume?: number,
 ): SoundPreset => ({ id, name, category, kind, params, seed, tags, ...(volume !== undefined ? { volume } : {}) });
 
-export const PRESETS: readonly SoundPreset[] = [
+export const ARCHETYPES: readonly SoundPreset[] = [
   // Kick
   p('kick-trap-punch', 'Kick Trap Punch', 'kick', 'kick', { tune: 52, punch: 0.75, decay: 0.42, click: 0.45, drive: 0.35 }, 11, ['trap', 'drill', 'punch', 'hard']),
   p('kick-boombap-dusty', 'Kick Boom Bap Dusty', 'kick', 'kick', { tune: 58, punch: 0.45, decay: 0.32, click: 0.2, drive: 0.55 }, 12, ['boom bap', 'lo-fi', 'dusty', 'warm']),
@@ -92,14 +93,64 @@ export const PRESETS: readonly SoundPreset[] = [
   { id: 'loop-guitar', name: 'Pętla Gitara', category: 'loop', kind: 'sampler', params: {}, seed: 205, tags: ['r&b', 'laid-back', 'guitar', 'warm'], loop: 'guitar', volume: -6 },
 ];
 
+export const PRESETS: readonly SoundPreset[] = buildFactory(ARCHETYPES);
+
 export const CATEGORIES: readonly SoundCategory[] = ['kick', 'snare', 'clap', 'hat', 'openhat', 'perc', '808', 'fx', 'synth', 'loop'];
 
-/** Wyszukiwanie po nazwie i tagach; wszystkie słowa zapytania muszą pasować. */
-export function searchPresets(query: string, category: SoundCategory | 'all'): SoundPreset[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+/** Polskie słowa, które też znajdą dźwięk (np. „stopa” → kick, „ciemny” → dark). */
+const SYNONYMS: Record<string, string> = {
+  kick: 'stopa bęben',
+  snare: 'werbel',
+  clap: 'klaśnięcie klask',
+  hat: 'hihat hi-hat talerz',
+  openhat: 'open hat otwarty talerz hihat hi-hat',
+  perc: 'perkusjonalia przeszkadzajki',
+  '808': 'bas basowy sub',
+  fx: 'efekt przejście',
+  synth: 'syntezator klawisze melodia',
+  loop: 'pętla sampel chop',
+  dark: 'ciemny mroczny',
+  bright: 'jasny ostry',
+  warm: 'ciepły',
+  dusty: 'brudny zakurzony winyl',
+  clean: 'czysty',
+  hard: 'twardy mocny',
+  soft: 'miękki delikatny',
+  tight: 'krótki zwarty',
+  wide: 'szeroki przestrzenny',
+  long: 'długi',
+  short: 'krótki',
+  distorted: 'przesterowany brudny',
+  choir: 'chór',
+  strings: 'smyczki',
+  piano: 'pianino fortepian',
+  guitar: 'gitara',
+  keys: 'klawisze',
+  bell: 'dzwonek',
+};
+
+export function fold(s: string): string {
+  return s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+const INDEX = new Map<string, string>(
+  PRESETS.map((s) => [s.id, fold(`${s.name} ${s.category} ${SYNONYMS[s.category] ?? ''} ${s.tags.map((t) => `${t} ${SYNONYMS[t] ?? ''}`).join(' ')}`)]),
+);
+
+export interface PresetFilter {
+  category?: SoundCategory | 'all';
+  genre?: string | null;
+  character?: string | null;
+}
+
+/** Wyszukiwanie po nazwie, tagach i polskich synonimach; wszystkie słowa zapytania muszą pasować. */
+export function searchPresets(query: string, category: SoundCategory | 'all' = 'all', filter: Omit<PresetFilter, 'category'> = {}): SoundPreset[] {
+  const words = fold(query).split(/\s+/).filter(Boolean);
   return PRESETS.filter((s) => {
     if (category !== 'all' && s.category !== category) return false;
-    const hay = `${s.name} ${s.tags.join(' ')} ${s.category}`.toLowerCase();
+    if (filter.genre && !s.tags.includes(filter.genre)) return false;
+    if (filter.character && !s.tags.includes(filter.character)) return false;
+    const hay = INDEX.get(s.id)!;
     return words.every((w) => hay.includes(w));
   });
 }

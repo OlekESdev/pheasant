@@ -5,6 +5,7 @@ import type { PlayMode } from '../../engine/sequence';
 import { pl } from '../../locale/pl';
 import { openProjectFile, saveProjectAs } from '../../project/files';
 import { useProject } from '../../project/store';
+import { Cc0Dialog } from '../browser/Cc0Dialog';
 import { CommandPalette } from '../palette/CommandPalette';
 import { GlossaryDialog } from '../tutorial/GlossaryPanel';
 import { useDialogs } from './dialogs';
@@ -208,5 +209,6 @@ export function FileDialogs() {
   if (open === 'export') return <ExportDialog onClose={close} />;
   if (open === 'palette') return <CommandPalette onClose={close} />;
   if (open === 'glossary') return <GlossaryDialog onClose={close} />;
+  if (open === 'cc0') return <Cc0Dialog onClose={close} />;
   return null;
 }

@@ -2308,3 +2308,76 @@ canvas {
   outline-offset: 3px;
   border-radius: var(--p-radius-sm);
 }
+
+/* ---------- Etap 8: biblioteka ---------- */
+.browser__filters,
+.browser__imports {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-1);
+}
+
+.browser__imports .browser__import {
+  flex: 1;
+  min-width: 0;
+}
+
+.browser__genre {
+  flex: 1;
+  height: var(--c-input-height);
+  padding: 0 var(--p-space-2);
+  border: var(--p-line-thin) solid var(--c-button-border);
+  border-radius: var(--c-button-radius);
+  background: var(--c-button-bg);
+  color: var(--c-button-text);
+  font: inherit;
+  font-size: var(--p-font-size-sm);
+}
+
+.chip--small {
+  padding: 1px var(--p-space-2);
+  font-size: var(--p-font-size-xs);
+}
+
+.sound__badge {
+  margin-left: var(--p-space-1);
+  padding: 0 4px;
+  border: var(--p-line-thin) solid var(--s-status-ok);
+  border-radius: var(--p-radius-sm);
+  color: var(--s-status-ok);
+  font-size: 9px;
+  vertical-align: 1px;
+}
+
+.sound__tonal {
+  margin-left: var(--p-space-1);
+  color: var(--s-text-muted);
+  font-size: var(--p-font-size-xs);
+}
+
+.cc0__files,
+.cc0__row {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+}
+
+.cc0__row > * {
+  flex: 1;
+}
+
+.field select {
+  height: var(--c-input-height);
+  padding: 0 var(--p-space-2);
+  border: var(--p-line-thin) solid var(--c-button-border);
+  border-radius: var(--c-button-radius);
+  background: var(--c-button-bg);
+  color: var(--c-button-text);
+  font: inherit;
+  font-size: var(--p-font-size-sm);
+}
+
+.slicer__cc0 {
+  margin-left: var(--p-space-3);
+  color: var(--s-status-ok);
+}

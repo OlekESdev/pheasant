@@ -13,10 +13,31 @@ export interface SampleFile {
   bytes: Uint8Array;
 }
 
+export interface Cc0Entry {
+  id: string;
+  name: string;
+  file: string;
+  sha256: string;
+  source: string;
+  author: string;
+  license: 'CC0-1.0';
+  added: string;
+  category: string;
+  tags: string[];
+}
+export interface Cc0Meta {
+  name: string;
+  ext: string;
+  source: string;
+  author: string;
+  category: string;
+  tags: string[];
+}
+
 const invoke = <T>(channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args) as Promise<T>;
 
 const api = Object.freeze({
-  apiVersion: 3 as const,
+  apiVersion: 4 as const,
   platform: process.platform,
   projects: Object.freeze({
     list: () => invoke<ProjectInfo[]>('project:list'),
@@ -39,6 +60,12 @@ const api = Object.freeze({
         ipcRenderer.removeListener('theme:changed', listener);
       };
     },
+  }),
+  library: Object.freeze({
+    list: () => invoke<Cc0Entry[]>('library:list'),
+    add: (meta: Cc0Meta, bytes: ArrayBuffer) => invoke<{ entry: Cc0Entry; duplicate: boolean }>('library:add', meta, bytes),
+    read: (id: string) => invoke<Uint8Array | null>('library:read', id),
+    showFolder: () => invoke<void>('library:showFolder'),
   }),
   settings: Object.freeze({
     read: (key: 'skroty' | 'ustawienia') => invoke<string | null>('settings:read', key),

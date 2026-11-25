@@ -26,8 +26,15 @@ Kliknij dwukrotnie `start.bat`.
 | Projekty | `Dokumenty\Słuchaj Bażancie\Projekty\<nazwa>` — plik projektu, kopie próbek i 50 poprzednich wersji. Autozapis co 30 sekund |
 | Eksport WAV | Domyślnie `Dokumenty\Słuchaj Bażancie\Eksport` (miejsce wybierasz przy zapisie) |
 | Motywy wyglądu | Fabryczne: Graphite, Flat, Glass. Własne: `Dokumenty\Słuchaj Bażancie\Motywy` (pliki JSON, zmiana pliku od razu widoczna w programie) |
+| Biblioteka CC0 | `Dokumenty\Słuchaj Bażancie\Biblioteka` — pliki CC0, `rejestr.json` i `REJESTR.md` (źródło, autor, licencja, data, SHA-256) |
 | Skróty i ustawienia | `Dokumenty\Słuchaj Bażancie\Ustawienia` (`skroty.json`, `ustawienia.json`) |
 | Układ paneli | Pamięć programu, osobno dla przestrzeni Compose, Arrange i Mix |
+
+## Biblioteka dźwięków
+
+Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle do cięcia) — wszystkie powstają w programie (synteza własna), więc możesz ich używać w bitach na sprzedaż. Szukaj po nazwie, tagu albo po polsku (np. „ciemny 808”, „brudny werbel”), filtruj gatunkiem i charakterem. Znaczek ♪ oznacza dźwięk grający w tonacji projektu.
+
+**Import CC0:** pobierz pliki na licencji CC0 (np. z Freesound z filtrem „Creative Commons 0”), kliknij „Import CC0…”, wpisz adres strony i autora, potwierdź licencję. Program zapisze plik i wpis w rejestrze z sumą SHA-256. Zwykły „Importuj audio…” nadal działa dla Twoich własnych nagrań — pamiętaj, że sample z cudzych płyt wymagają zgody właściciela praw.
 
 ## Samouczek
 

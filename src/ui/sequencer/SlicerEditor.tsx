@@ -9,6 +9,7 @@ import { useProject } from '../../project/store';
 import type { Channel, Slice } from '../../project/types';
 import { token } from '../../theme/applyTheme';
 import { useTheme } from '../../theme/themeStore';
+import { useCc0 } from '../../library/cc0';
 
 const H = 96;
 
@@ -43,6 +44,7 @@ export function SlicerEditor({ channel }: { channel: Channel }) {
   const [sel, setSel] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
   const themeVersion = useTheme((t) => t.version);
+  const cc0List = useCc0((s) => s.entries);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(600);
   const slices = sample.slices;
@@ -153,11 +155,14 @@ export function SlicerEditor({ channel }: { channel: Channel }) {
     setSel(0);
   };
 
+  const cc0Entry = !isLoop && source.type === 'import' ? cc0List.find((e) => e.id === source.id) : undefined;
+
   return (
     <div className="slicer">
       <div className="slicer__info">
         {isLoop ? pl.slicer.loopInfo(pl.loopStyles[source.style] ?? source.style, keyName, source.bpm) : `📁 ${source.name}`}
-        {!isLoop && <span className="slicer__reminder">⚠ {pl.importAudio.reminder}</span>}
+        {!isLoop && cc0Entry && <span className="slicer__cc0">✓ {pl.cc0.detail(cc0Entry.author, cc0Entry.source)}</span>}
+        {!isLoop && !cc0Entry && <span className="slicer__reminder">⚠ {pl.importAudio.reminder}</span>}
       </div>
       <div className="slicer__wave" ref={wrapRef} title={pl.slicer.editHint}>
         {state === 'ready' ? (

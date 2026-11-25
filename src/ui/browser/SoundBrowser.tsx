@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { getEngine } from '../../engine/engine';
 import { loopDuration } from '../../instruments/loops';
+import { ensureCc0Sample, searchCc0, useCc0 } from '../../library/cc0';
+import { CHARACTERS, GENRES } from '../../library/factory';
 import { CATEGORIES, searchPresets, type SoundCategory, type SoundPreset } from '../../library/presets';
 import { MAX_IMPORT_BYTES, saveSample } from '../../library/sampleStore';
 import { pl } from '../../locale/pl';
@@ -8,6 +10,7 @@ import { addChannel } from '../../project/commands';
 import { newId } from '../../project/ids';
 import { useProject } from '../../project/store';
 import type { SampleSource, Slice } from '../../project/types';
+import { useDialogs } from '../file/dialogs';
 import { autoSlices } from '../sequencer/SlicerEditor';
 
 function keyRootNote(): number {
@@ -59,12 +62,42 @@ async function addPreset(p: SoundPreset): Promise<void> {
   if (p.kind === 'synth') s.showPanel('pianoRoll');
 }
 
+const TONAL = new Set(['808', 'synth', 'loop']);
+
+async function cc0Source(e: SbCc0Entry): Promise<{ source: SampleSource; buf: AudioBuffer | null } | null> {
+  if (!(await ensureCc0Sample(e))) return null;
+  const source: SampleSource = { type: 'import', id: e.id, name: e.name };
+  const buf = (await getEngine()?.sampleBuffer(source)) ?? null;
+  return { source, buf };
+}
+
+async function previewCc0(e: SbCc0Entry): Promise<void> {
+  const r = await cc0Source(e);
+  if (!r) return;
+  getEngine()?.preview({ kind: 'sampler', params: {}, seed: 1, note: 60, volume: -6, sample: { source: r.source, slices: [{ start: 0, pitch: 0, reverse: false }] } }, 60);
+}
+
+async function addCc0(e: SbCc0Entry): Promise<void> {
+  const r = await cc0Source(e);
+  if (!r) return;
+  const long = (r.buf?.duration ?? 0) > 2;
+  addSampler(e.name.slice(0, 40), r.source, long && r.buf ? autoSlices(r.buf) : [{ start: 0, pitch: 0, reverse: false }]);
+}
+
+type Category = SoundCategory | 'all' | 'cc0';
+
 export function SoundBrowser() {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<SoundCategory | 'all'>('all');
+  const [category, setCategory] = useState<Category>('all');
+  const [genre, setGenre] = useState<string | null>(null);
+  const [character, setCharacter] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => searchPresets(query, category), [query, category]);
+  const cc0 = useCc0((s) => s.entries);
+  const showDialog = useDialogs((s) => s.show);
+  const results = useMemo(() => (category === 'cc0' ? [] : searchPresets(query, category, { genre, character })), [query, category, genre, character]);
+  const cc0Results = useMemo(() => searchCc0(cc0, query, category, { genre, character }), [cc0, query, category, genre, character]);
+  const total = results.length + cc0Results.length;
 
   const onImport = async (file: File) => {
     setMessage(null);
@@ -103,7 +136,7 @@ export function SoundBrowser() {
         onChange={(e) => setQuery(e.currentTarget.value)}
       />
       <div className="browser__chips" role="group">
-        {(['all', ...CATEGORIES] as const).map((c) => (
+        {(['all', ...CATEGORIES, 'cc0'] as const).map((c) => (
           <button
             key={c}
             type="button"
@@ -115,9 +148,36 @@ export function SoundBrowser() {
           </button>
         ))}
       </div>
-      <button type="button" className="button browser__import" title={pl.importAudio.hint} onClick={() => fileRef.current?.click()}>
-        📁 {pl.importAudio.button}
-      </button>
+      <div className="browser__filters">
+        <select className="browser__genre" aria-label={pl.browser.genre} value={genre ?? ''} onChange={(e) => setGenre(e.currentTarget.value || null)}>
+          <option value="">{pl.browser.anyGenre}</option>
+          {GENRES.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </select>
+        {(genre || character) && (
+          <button type="button" className="button button--ghost" onClick={() => (setGenre(null), setCharacter(null))}>
+            {pl.browser.clearFilters}
+          </button>
+        )}
+      </div>
+      <div className="browser__chips browser__chips--small" role="group" aria-label={pl.browser.character}>
+        {CHARACTERS.map((c) => (
+          <button key={c} type="button" className={`chip chip--small${character === c ? ' is-active' : ''}`} aria-pressed={character === c} onClick={() => setCharacter(character === c ? null : c)}>
+            {pl.characters[c] ?? c}
+          </button>
+        ))}
+      </div>
+      <div className="browser__imports">
+        <button type="button" className="button browser__import" title={pl.importAudio.hint} onClick={() => fileRef.current?.click()}>
+          📁 {pl.importAudio.button}
+        </button>
+        <button type="button" className="button browser__import" title={pl.cc0.hint} onClick={() => showDialog('cc0')}>
+          ＋ {pl.cc0.button}
+        </button>
+      </div>
       <input
         ref={fileRef}
         type="file"
@@ -137,9 +197,23 @@ export function SoundBrowser() {
           </button>
         </p>
       )}
-      <div className="browser__count">{pl.browser.count(results.length)}</div>
+      <div className="browser__count">{pl.browser.count(total)}</div>
       <ul className="browser__list">
-        {results.length === 0 && <li className="browser__none">{pl.browser.none}</li>}
+        {category === 'cc0' && cc0.length === 0 && <li className="browser__none">{pl.browser.cc0Empty}</li>}
+        {total === 0 && !(category === 'cc0' && cc0.length === 0) && <li className="browser__none">{pl.browser.none}</li>}
+        {cc0Results.map((e) => (
+          <li key={e.id} className="sound">
+            <button type="button" className="sound__main" title={pl.cc0.detail(e.author, e.source)} onClick={() => void previewCc0(e)} onDoubleClick={() => void addCc0(e)}>
+              <span className="sound__name">
+                {e.name} <span className="sound__badge">{pl.browser.cc0Badge}</span>
+              </span>
+              <span className="sound__tags">{[pl.categories[e.category] ?? e.category, ...e.tags.slice(0, 2)].join(' · ')}</span>
+            </button>
+            <button type="button" className="sound__add" title={pl.browser.add} aria-label={`${pl.browser.add}: ${e.name}`} onClick={() => void addCc0(e)}>
+              +
+            </button>
+          </li>
+        ))}
         {results.map((p) => (
           <li key={p.id} className="sound">
             <button
@@ -149,7 +223,14 @@ export function SoundBrowser() {
               onClick={() => previewPreset(p)}
               onDoubleClick={() => void addPreset(p)}
             >
-              <span className="sound__name">{p.name}</span>
+              <span className="sound__name">
+                {p.name}
+                {TONAL.has(p.category) && (
+                  <span className="sound__tonal" title={pl.browser.tonal} aria-label={pl.browser.tonal}>
+                    ♪
+                  </span>
+                )}
+              </span>
               <span className="sound__tags">{p.tags.slice(0, 3).join(' · ')}</span>
             </button>
             <button type="button" className="sound__add" title={pl.browser.add} aria-label={`${pl.browser.add}: ${p.name}`} onClick={() => void addPreset(p)}>

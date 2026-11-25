@@ -1,6 +1,7 @@
 // Zapis i odczyt projektów na dysku. Czyste funkcje na node:fs (bez Electrona), testowane.
 // Wszystkie ścieżki są budowane tutaj z oczyszczonych nazw, więc okno programu nie może
 // sięgnąć poza folder projektów.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -212,4 +213,93 @@ export function writeJson(dir: string, name: string, text: string): string {
   fs.writeFileSync(tmp, text);
   fs.renameSync(tmp, file);
   return safe;
+}
+
+// ---------- Biblioteka CC0: pliki użytkownika z rejestrem licencji ----------
+// Folder: Dokumenty\Słuchaj Bażancie\Biblioteka — CC0\<sha>.<ext>, rejestr.json (dane) i REJESTR.md (do wglądu/przy sprzedaży bitów).
+
+export const CC0_EXTS = ['wav', 'mp3', 'ogg', 'flac', 'm4a', 'aiff', 'aif'] as const;
+export const CC0_LICENSE = 'CC0-1.0';
+
+export interface Cc0Entry {
+  id: string;
+  name: string;
+  file: string;
+  sha256: string;
+  source: string;
+  author: string;
+  license: typeof CC0_LICENSE;
+  added: string;
+  category: string;
+  tags: string[];
+}
+
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
+
+export function readRegistry(libDir: string): Cc0Entry[] {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(libDir, 'rejestr.json'), 'utf8')) as { entries?: unknown };
+    if (!Array.isArray(raw.entries)) return [];
+    return raw.entries.filter((e): e is Cc0Entry => typeof e === 'object' && e !== null && /^cc0-[0-9a-f]{16}$/.test(String((e as Cc0Entry).id)));
+  } catch {
+    return [];
+  }
+}
+
+function registryMarkdown(entries: readonly Cc0Entry[]): string {
+  const rows = entries.map((e) => `| ${e.name.replace(/\|/g, '/')} | ${e.author.replace(/\|/g, '/') || '—'} | ${e.source.replace(/\|/g, '/') || '—'} | ${e.license} | ${e.added.slice(0, 10)} | \`${e.sha256}\` |`);
+  return [
+    '# Rejestr dźwięków CC0',
+    '',
+    'Pliki dodane do biblioteki programu „Słuchaj Bażancie” jako CC0 (domena publiczna). Plik tworzy program — nie edytuj go ręcznie.',
+    'Suma SHA-256 pozwala sprawdzić, że plik w folderze `CC0` to dokładnie ten sam plik, który pobrano ze źródła.',
+    '',
+    '| Nazwa | Autor | Źródło | Licencja | Data dodania | SHA-256 |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...rows,
+    '',
+  ].join('\n');
+}
+
+/** Dodaje plik CC0: liczy SHA-256, kopiuje do biblioteki i wpisuje do rejestru. Ten sam plik drugi raz nie jest dodawany. */
+export function addCc0(libDir: string, meta: Record<string, unknown>, bytes: Uint8Array, now = new Date()): { entry: Cc0Entry; duplicate: boolean } {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0 || bytes.byteLength > MAX_SAMPLE_BYTES) throw new Error('zły plik');
+  const ext = text(meta['ext'], 8).toLowerCase();
+  if (!(CC0_EXTS as readonly string[]).includes(ext)) throw new Error('nieobsługiwany format');
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const id = `cc0-${sha256.slice(0, 16)}`;
+  const entries = readRegistry(libDir);
+  const existing = entries.find((e) => e.sha256 === sha256);
+  if (existing) return { entry: existing, duplicate: true };
+  const dir = path.join(libDir, 'CC0');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = `${sha256.slice(0, 16)}.${ext}`;
+  fs.writeFileSync(path.join(dir, file), bytes);
+  const entry: Cc0Entry = {
+    id,
+    name: text(meta['name'], 80) || file,
+    file,
+    sha256,
+    source: text(meta['source'], 300),
+    author: text(meta['author'], 120),
+    license: CC0_LICENSE,
+    added: now.toISOString(),
+    category: text(meta['category'], 20) || 'perc',
+    tags: Array.isArray(meta['tags']) ? (meta['tags'] as unknown[]).map((t) => text(t, 24).toLowerCase()).filter(Boolean).slice(0, 12) : [],
+  };
+  const next = [...entries, entry];
+  writeJson(libDir, 'rejestr', JSON.stringify({ version: 1, license: CC0_LICENSE, entries: next }, null, 2));
+  fs.writeFileSync(path.join(libDir, 'REJESTR.md'), registryMarkdown(next));
+  return { entry, duplicate: false };
+}
+
+export function readCc0(libDir: string, id: unknown): Uint8Array | null {
+  const e = readRegistry(libDir).find((x) => x.id === id);
+  if (!e || !/^[0-9a-f]{16}\.[a-z0-9]{2,5}$/.test(e.file)) return null;
+  try {
+    const full = inside(path.join(libDir, 'CC0'), e.file);
+    return new Uint8Array(fs.readFileSync(full));
+  } catch {
+    return null;
+  }
 }

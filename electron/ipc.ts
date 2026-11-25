@@ -4,6 +4,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } f
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  addCc0,
   freeName,
   isSettingsKey,
   listJson,
@@ -12,7 +13,9 @@ import {
   MAX_EXPORT_BYTES,
   missingSamples,
   projectExists,
+  readCc0,
   readJson,
+  readRegistry,
   safeName,
   saveProject,
   writeJson,
@@ -26,6 +29,7 @@ export function appFolders() {
     exports: path.join(base, 'Eksport'),
     themes: path.join(base, 'Motywy'),
     settings: path.join(base, 'Ustawienia'),
+    library: path.join(base, 'Biblioteka'),
   };
 }
 
@@ -125,6 +129,18 @@ export function registerIpc(): void {
   handle('settings:write', (_e, key: unknown, text: unknown) => {
     if (!isSettingsKey(key)) throw new Error('nieznane ustawienie');
     writeJson(dirs.settings, key, String(text));
+  });
+
+  // Biblioteka CC0
+  handle('library:list', () => readRegistry(dirs.library));
+  handle('library:add', (_e, meta: unknown, data: unknown) => {
+    fs.mkdirSync(dirs.library, { recursive: true });
+    return addCc0(dirs.library, typeof meta === 'object' && meta !== null ? (meta as Record<string, unknown>) : {}, toBytes(data));
+  });
+  handle('library:read', (_e, id: unknown) => readCc0(dirs.library, id));
+  handle('library:showFolder', () => {
+    fs.mkdirSync(dirs.library, { recursive: true });
+    void shell.openPath(dirs.library);
   });
 
   handle('shell:showItem', (_e, file: unknown) => {
