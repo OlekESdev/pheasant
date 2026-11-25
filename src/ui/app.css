@@ -2071,7 +2071,7 @@ button {
   min-width: 0;
   /* Rozmycie (backdrop-filter) tworzy osobną warstwę — bez tego menu Plik chowało się pod panelami. */
   position: relative;
-  z-index: 30;
+  z-index: 10045;
 }
 
 .topbar__actions {
@@ -2084,7 +2084,7 @@ body {
   text-shadow: var(--s-glass-text-shadow);
 }
 
-.topbar,
+/* Pasek górny bez własnego rozmycia: inaczej menu Plik/Pomoc nie mogłyby rozmyć paneli pod sobą (były przezroczyste). */
 .statusbar {
   backdrop-filter: blur(var(--s-blur)) saturate(var(--s-glass-saturate));
 }
