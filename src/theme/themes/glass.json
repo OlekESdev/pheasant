@@ -304,7 +304,7 @@
       "zero": "{primitive.color.gray.500}"
     },
     "menu": {
-      "bg": "{semantic.bg.raised}",
+      "bg": "rgba(26, 24, 36, 0.94)",
       "hover": "{semantic.bg.active}",
       "border": "{semantic.border.default}",
       "shadow": "{semantic.shadow}"
