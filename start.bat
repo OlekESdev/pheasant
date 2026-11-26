@@ -12,6 +12,9 @@ if not exist "node_modules\electron\dist\electron.exe" goto :brak
 rem Skrót z ikoną na pulpicie i w tym folderze - tworzony raz.
 if not exist ".skrot-utworzony" call :skrot
 
+rem Samo electron.exe (np. stara przypięta ikonka) też ma otwierać program, a nie puste okno Electron.
+node scripts\launcher.cjs >nul 2>nul
+
 echo  Przygotowuję Słuchaj Bażancie...
 call npm run build --silent >build.log 2>&1
 if errorlevel 1 goto :blad

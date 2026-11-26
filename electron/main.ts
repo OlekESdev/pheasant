@@ -7,7 +7,8 @@ import { isAllowedMediaCheck, isAllowedMediaRequest, isAllowedUrl, SECURE_WEB_PR
 app.enableSandbox();
 // Własna tożsamość na pasku zadań Windows: ikona i grupowanie okna jako „Słuchaj Bażancie”, a nie „Electron”.
 // (Nazwy aplikacji celowo nie zmieniamy przez app.setName — przeniosłoby to folder z zapisanymi ustawieniami i nagraniami.)
-if (process.platform === 'win32') app.setAppUserModelId('pl.sluchajbazancie.app');
+const APP_ID = 'pl.sluchajbazancie.app';
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 // Brak sprawdzania aktualizacji, raportów i innych usług sieciowych Chromium.
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
@@ -78,6 +79,17 @@ function createWindow(): void {
     mainWindow = null;
   });
 
+  if (process.platform === 'win32') {
+    // Gdy ktoś przypnie okno do paska zadań: ikona bażanta i uruchamianie przez start.vbs (bez czarnego okna).
+    const root = path.join(__dirname, '..');
+    mainWindow.setAppDetails({
+      appId: APP_ID,
+      appIconPath: path.join(root, 'assets', 'icon.ico'),
+      appIconIndex: 0,
+      relaunchCommand: `"${path.join(process.env['WINDIR'] ?? 'C:\\Windows', 'System32', 'wscript.exe')}" "${path.join(root, 'start.vbs')}"`,
+      relaunchDisplayName: 'Słuchaj Bażancie',
+    });
+  }
   void mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
 }
 

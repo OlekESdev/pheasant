@@ -44,6 +44,7 @@ rem --- 4. Budowanie ---
 echo  [4/6] Buduję program...
 call npm run build
 if errorlevel 1 goto :fail
+node scripts\launcher.cjs
 
 rem --- 5. Testy ---
 echo  [5/6] Uruchamiam testy...

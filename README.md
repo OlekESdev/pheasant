@@ -45,7 +45,7 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 
 ## Skrót z ikoną
 
-Przy pierwszym uruchomieniu przez `start.bat` program sam tworzy skrót **„Słuchaj Bażancie”** z własną ikoną: na pulpicie i w folderze programu. Skrót otwiera program bez czarnego okna, a na pasku zadań widać ikonę programu zamiast Electrona. Skrót możesz przypiąć do paska zadań albo menu Start. Jeśli go usuniesz i chcesz odtworzyć, skasuj plik `.skrot-utworzony` w folderze programu i uruchom `start.bat`.
+Przy pierwszym uruchomieniu przez `start.bat` program sam tworzy skrót **„Słuchaj Bażancie”** z własną ikoną: na pulpicie i w folderze programu. Skrót otwiera program bez czarnego okna, a na pasku zadań widać ikonę programu zamiast Electrona. Skrót możesz przypiąć do paska zadań albo menu Start. Nawet stara ikonka Electrona (atom) otwiera teraz program, a nie puste okno. Jeśli go usuniesz i chcesz odtworzyć, skasuj plik `.skrot-utworzony` w folderze programu i uruchom `start.bat`.
 
 ## Gotowe rzeczy i pomoc
 
