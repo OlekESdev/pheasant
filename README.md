@@ -43,6 +43,10 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 - **Importuj audio…** przy dłuższym nagraniu (np. całym bicie w MP3) wykrywa tempo, tnie nagranie na takty i proponuje ustawienie tempa projektu. Rozdzielenia gotowego MP3 na osobne instrumenty program nie robi.
 - **Plik → Kosz projektu** — usunięte dźwięki i patterny (30 ostatnich) do przywrócenia, także po ponownym otwarciu projektu.
 
+## Skrót z ikoną
+
+Przy pierwszym uruchomieniu przez `start.bat` program sam tworzy skrót **„Słuchaj Bażancie”** z własną ikoną: na pulpicie i w folderze programu. Skrót otwiera program bez czarnego okna, a na pasku zadań widać ikonę programu zamiast Electrona. Skrót możesz przypiąć do paska zadań albo menu Start. Jeśli go usuniesz i chcesz odtworzyć, skasuj plik `.skrot-utworzony` w folderze programu i uruchom `start.bat`.
+
 ## Gotowe rzeczy i pomoc
 
 - **Gotowe bity:** Plik → Nowy… pokazuje 27 gotowych bitów w 10 gatunkach (trap, drill, boom bap, lo-fi, soul, R&B, pop, elektronika, minimal, laid-back). Każdy ma perkusję, bas, akordy, 8-taktową melodię i ułożony cały utwór. ▶ odtwarza refren przed wyborem. „Zaskocz mnie” losuje gatunek, tonację, akordy i melodię.

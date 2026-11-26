@@ -6,3 +6,5 @@ build.log
 SECURITY_REPORT.md
 THIRD_PARTY_LICENSES.md
 .env
+.skrot-utworzony
+*.lnk

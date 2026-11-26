@@ -5,6 +5,9 @@ import { isAllowedMediaCheck, isAllowedMediaRequest, isAllowedUrl, SECURE_WEB_PR
 
 // Każdy proces renderujący w piaskownicy.
 app.enableSandbox();
+// Własna tożsamość na pasku zadań Windows: ikona i grupowanie okna jako „Słuchaj Bażancie”, a nie „Electron”.
+// (Nazwy aplikacji celowo nie zmieniamy przez app.setName — przeniosłoby to folder z zapisanymi ustawieniami i nagraniami.)
+if (process.platform === 'win32') app.setAppUserModelId('pl.sluchajbazancie.app');
 // Brak sprawdzania aktualizacji, raportów i innych usług sieciowych Chromium.
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
@@ -46,7 +49,7 @@ function createWindow(): void {
     minWidth: 1024,
     minHeight: 640,
     title: 'Słuchaj Bażancie',
-    icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+    icon: path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     backgroundColor: '#0e0f11',
     show: false,
     autoHideMenuBar: true,
