@@ -1437,10 +1437,79 @@ button {
 }
 
 .playlist__canvas {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.playlist__canvas-area {
   position: relative;
   flex: 1;
-  min-width: 0;
+  min-height: 0;
   overflow: hidden;
+}
+
+.hscroll {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--p-space-1);
+  height: 30px;
+  padding: 0 var(--p-space-1);
+  border-top: var(--p-line-thin) solid var(--s-border-subtle);
+}
+
+.hscroll .button--icon {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.hscroll__track {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  border-radius: var(--p-radius-full);
+  background: var(--s-bg-sunken, rgba(0, 0, 0, 0.25));
+  cursor: pointer;
+}
+
+.hscroll__song {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: var(--p-radius-full);
+  background: var(--s-border-strong);
+  pointer-events: none;
+}
+
+.hscroll__thumb {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  min-width: 24px;
+  border: var(--p-line-thin) solid var(--s-accent-base);
+  border-radius: var(--p-radius-full);
+  background: var(--s-accent-soft);
+  cursor: grab;
+  touch-action: none;
+}
+
+.hscroll__thumb:hover {
+  background: var(--s-accent-base);
+}
+
+.hscroll__thumb:active {
+  cursor: grabbing;
+}
+
+.hscroll__sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--p-space-1);
+  background: var(--s-border-subtle);
 }
 
 .playlist__canvas canvas {
