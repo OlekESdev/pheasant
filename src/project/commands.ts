@@ -195,6 +195,7 @@ export const removeChannel = (channelId: string, now = Date.now()): Command => (
       steps: Object.fromEntries(doc.patterns.map((p) => [p.id, p.steps[channelId] ?? []])),
       notes: Object.fromEntries(doc.patterns.map((p) => [p.id, p.notes[channelId] ?? []])),
       lanes: doc.arrangement.lanes.filter((l) => l.target.kind === 'channel' && l.target.channelId === channelId),
+      ...(doc.arrangement.clips.some((c) => c.channelId === channelId) ? { clips: doc.arrangement.clips.filter((c) => c.channelId === channelId) } : {}),
     };
     const patterns = doc.patterns.map((p) => {
       const steps = { ...p.steps };
@@ -204,7 +205,8 @@ export const removeChannel = (channelId: string, now = Date.now()): Command => (
       return { ...p, steps, notes };
     });
     const lanes = doc.arrangement.lanes.filter((l) => !(l.target.kind === 'channel' && l.target.channelId === channelId));
-    return { ...doc, channels: doc.channels.filter((c) => c.id !== channelId), patterns, arrangement: { ...doc.arrangement, lanes }, trash: pushTrash(doc, item) };
+    const clips = doc.arrangement.clips.filter((c) => c.channelId !== channelId);
+    return { ...doc, channels: doc.channels.filter((c) => c.id !== channelId), patterns, arrangement: { ...doc.arrangement, lanes, clips }, trash: pushTrash(doc, item) };
   },
 });
 
@@ -513,7 +515,8 @@ export const restoreFromTrash = (trashId: string): Command => ({
         notes: { ...p.notes, [id]: item.notes[p.id] ?? [] },
       }));
       const lanes = [...doc.arrangement.lanes, ...item.lanes.map((l) => ({ ...l, target: { ...l.target, channelId: id } as AutoTarget }))];
-      return { ...doc, channels, patterns, arrangement: { ...doc.arrangement, lanes }, trash };
+      const clips = [...doc.arrangement.clips, ...(item.clips ?? []).map((c) => ({ ...c, channelId: id, track: Math.min(c.track, doc.arrangement.tracks - 1) }))];
+      return { ...doc, channels, patterns, arrangement: { ...doc.arrangement, lanes, clips }, trash };
     }
     const taken = new Set(doc.patterns.map((p) => p.id));
     const pid = taken.has(item.pattern.id) ? newId('pat') : item.pattern.id;
@@ -542,7 +545,8 @@ function cleanClip(c: Clip, doc: ProjectDoc): Clip {
   const start = Math.max(0, Math.min(MAX_SONG_STEPS - 1, Math.round(c.start)));
   return {
     id: c.id,
-    patternId: c.patternId,
+    patternId: c.channelId ? '' : c.patternId,
+    ...(c.channelId ? { channelId: c.channelId } : {}),
     track: Math.max(0, Math.min(doc.arrangement.tracks - 1, Math.round(c.track))),
     start,
     length: Math.max(1, Math.min(MAX_SONG_STEPS - start, Math.round(c.length))),
@@ -557,7 +561,7 @@ export const addClip = (clip: Clip, mergeKey?: string): Command => ({
   label: 'Dodanie klipu',
   ...(mergeKey ? { mergeKey } : {}),
   apply: (doc) =>
-    doc.patterns.some((p) => p.id === clip.patternId)
+    (clip.channelId ? doc.channels.some((c) => c.id === clip.channelId) : doc.patterns.some((p) => p.id === clip.patternId))
       ? mapArrangement(doc, (a) => ({ ...a, clips: [...a.clips, cleanClip(clip, doc)] }))
       : doc,
 });

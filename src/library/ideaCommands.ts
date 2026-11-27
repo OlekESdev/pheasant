@@ -162,6 +162,8 @@ export function autoArrange(ids: IdGen = newId): Command {
       const patterns = [...keep, intro, verse];
       const order: [Pattern, number][] = [[intro, 0], [a, 1], [b, 1], [verse, 2], [verse, 2], [a, 1], [b, 1], [verse, 2], [verse, 2], [a, 1], [b, 1], [intro, 0]];
       const clips: Clip[] = order.map(([p, track], i) => ({ id: ids('clip'), patternId: p.id, track, start: i * 64, length: 64 }));
+      // klipy audio (np. producer tag) zostają na swoim miejscu, poniżej ułożonych patternów
+      for (const c of doc.arrangement.clips) if (c.channelId) clips.push({ ...c, track: Math.max(3, c.track) });
       return { ...doc, patterns, arrangement: { ...doc.arrangement, tracks: Math.max(4, doc.arrangement.tracks), clips } };
     },
   };

@@ -49,6 +49,7 @@ export function slicesAt(doc: ProjectDoc, mode: PlayMode, position: number): { p
   }
   const out: { pattern: Pattern; step: number }[] = [];
   for (const c of doc.arrangement.clips) {
+    if (c.channelId) continue;
     if (position < c.start || position >= c.start + c.length) continue;
     const pattern = doc.patterns.find((p) => p.id === c.patternId);
     if (pattern) out.push({ pattern, step: (position - c.start) % pattern.length });
@@ -72,10 +73,24 @@ function notesByStep(notes: Note[]): Map<number, Note[]> {
   return idx;
 }
 
+/** Wysokość, na której klip audio gra dźwięk w oryginale (cały plik, bez przestrajania). */
+export function audioClipPitch(ch: Channel): number {
+  if (getGenerator(ch.kind).engine === 'sampler') return ch.sample && ch.sample.slices.length > 1 ? SLICE_ROOT : CHROMATIC_ROOT;
+  return stepPitch(ch);
+}
+
 /** Wszystkie uderzenia i nuty, które zaczynają się na kroku `position`. Wyciszone kanały są pomijane. */
 export function eventsAt(doc: ProjectDoc, mode: PlayMode, position: number): SeqEvent[] {
   const anySolo = doc.channels.some((c) => c.solo);
   const events: SeqEvent[] = [];
+  if (mode === 'song') {
+    for (const c of doc.arrangement.clips) {
+      if (!c.channelId || c.start !== position) continue;
+      const ch = doc.channels.find((x) => x.id === c.channelId);
+      if (!ch || (anySolo ? !ch.solo : ch.mute)) continue;
+      events.push({ channel: ch, pitch: audioClipPitch(ch), offsetTicks: 0, lengthTicks: c.length * TICKS_PER_STEP, velocity: 1, slide: false });
+    }
+  }
   for (const { pattern, step } of slicesAt(doc, mode, position)) {
     for (const ch of doc.channels) {
       if (anySolo ? !ch.solo : ch.mute) continue;

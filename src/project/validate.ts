@@ -167,11 +167,14 @@ function validateArrangement(v: unknown, patterns: Pattern[], channelIds: Set<st
   const tracks = Math.round(num(v['tracks'], 8, MIN_TRACKS, MAX_TRACKS));
   const clips: Clip[] = [];
   for (const c of Array.isArray(v['clips']) ? v['clips'].slice(0, 4000) : []) {
-    if (!isObj(c) || typeof c['patternId'] !== 'string' || !patternIds.has(c['patternId'])) continue;
+    if (!isObj(c)) continue;
+    const audio = typeof c['channelId'] === 'string' && channelIds.has(c['channelId']) ? c['channelId'] : null;
+    if (!audio && (typeof c['patternId'] !== 'string' || !patternIds.has(c['patternId']))) continue;
     const start = Math.round(num(c['start'], 0, 0, MAX_SONG_STEPS - 1));
     clips.push({
       id: typeof c['id'] === 'string' ? c['id'] : `clip-${clips.length}`,
-      patternId: c['patternId'],
+      patternId: audio ? '' : (c['patternId'] as string),
+      ...(audio ? { channelId: audio } : {}),
       track: Math.round(num(c['track'], 0, 0, tracks - 1)),
       start,
       length: Math.round(num(c['length'], 16, 1, MAX_SONG_STEPS - start)),
@@ -239,8 +242,8 @@ function validateTrash(raw: unknown): TrashItem[] {
       const notes: Record<string, Note[]> = {};
       for (const [k, v] of Object.entries(isObj(t['steps']) ? t['steps'] : {})) steps[k] = stepsArray(v);
       for (const [k, v] of Object.entries(isObj(t['notes']) ? t['notes'] : {})) notes[k] = validateNotes(v);
-      const lanes = validateArrangement({ lanes: t['lanes'], clips: [] }, [], new Set([channel.id])).lanes;
-      out.push({ kind: 'channel', id: t['id'], deletedAt, index, channel, steps, notes, lanes });
+      const kept = validateArrangement({ tracks: MAX_TRACKS, lanes: t['lanes'], clips: t['clips'] }, [], new Set([channel.id]));
+      out.push({ kind: 'channel', id: t['id'], deletedAt, index, channel, steps, notes, lanes: kept.lanes, ...(kept.clips.length ? { clips: kept.clips } : {}) });
     } else if (t['kind'] === 'pattern' && isObj(t['pattern']) && typeof t['pattern']['id'] === 'string') {
       const p = t['pattern'];
       const length = (PATTERN_LENGTHS as readonly number[]).includes(p['length'] as number) ? (p['length'] as PatternLength) : 16;

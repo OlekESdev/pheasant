@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HScroll } from "./HScroll";
+import { brushChannel, importSoundFile, soundBrush, soundBuffer, soundSteps, wavePeaks } from "./audioClips";
+import { pickFile } from "../file/dialogs";
 import { getEngine } from "../../engine/engine";
 import { laneValueAt, songLength } from "../../engine/sequence";
 import { pl } from "../../locale/pl";
@@ -81,6 +83,7 @@ export function Playlist() {
   const playMode = useProject((s) => s.playMode);
   const setPlayMode = useProject((s) => s.setPlayMode);
   const selectedChannelId = useProject((s) => s.selectedChannelId);
+  const selectChannel = useProject((s) => s.selectChannel);
 
   const { clips, lanes, tracks } = doc.arrangement;
   const [brush, setBrush] = useState(doc.activePatternId);
@@ -89,6 +92,10 @@ export function Playlist() {
   const brushPattern =
     doc.patterns.find((p) => p.id === brush) ??
     doc.patterns.find((p) => p.id === doc.activePatternId)!;
+  const brushSoundId = brushChannel(brush);
+  const brushSound = brushSoundId ? doc.channels.find((c) => c.id === brushSoundId) ?? null : null;
+  const [message, setMessage] = useState<string | null>(null);
+  const brushValue = brushSound ? soundBrush(brushSound.id) : brushPattern.id;
 
   // Pędzel podąża za patternem wybranym w step sequencerze.
   useEffect(() => setBrush(doc.activePatternId), [doc.activePatternId]);
@@ -200,6 +207,48 @@ export function Playlist() {
       const x = stepToX(v, c.start);
       const w = c.length * v.pxPerStep;
       if (y > H || y + TRACK_H < RULER_H || x > W || x + w < 0) continue;
+      const sound = c.channelId ? doc.channels.find((ch) => ch.id === c.channelId) : undefined;
+      if (c.channelId) {
+        // klip audio: fala dźwięku + nazwa
+        const color = col(`primitive.color.channel.${((sound?.color ?? 0) % 8) + 1}`, accent);
+        g.fillStyle = color;
+        g.globalAlpha = 0.22;
+        g.beginPath();
+        g.roundRect(x + 1, y + 2, Math.max(2, w - 2), TRACK_H - 4, 6);
+        g.fill();
+        g.globalAlpha = 1;
+        g.strokeStyle = c.id === selectedClip ? textPri : color;
+        g.lineWidth = c.id === selectedClip ? 2 : 1;
+        g.setLineDash([4, 2]);
+        g.stroke();
+        g.setLineDash([]);
+        const buf = sound ? soundBuffer(sound) : null;
+        if (buf && w > 6) {
+          const peaks = wavePeaks(buf);
+          const sec = c.length * (15 / doc.bpm);
+          const mid = y + TRACK_H / 2 + 4;
+          const amp = (TRACK_H - 18) / 2;
+          g.fillStyle = color;
+          const x0 = Math.max(0, Math.floor(x + 2));
+          const x1 = Math.min(W, Math.ceil(x + w - 2));
+          for (let px = x0; px < x1; px++) {
+            const t = ((px - x) / w) * sec;
+            if (t > buf.duration) break;
+            const v = peaks[Math.min(peaks.length - 1, Math.floor((t / buf.duration) * peaks.length))] ?? 0;
+            g.fillRect(px, mid - v * amp, 1, Math.max(1, v * amp * 2));
+          }
+        }
+        if (w > 30) {
+          g.save();
+          g.beginPath();
+          g.rect(x, y, w - 4, TRACK_H);
+          g.clip();
+          g.fillStyle = textPri;
+          g.fillText(`🔊 ${sound?.name ?? "?"}`, x + 6, y + 13);
+          g.restore();
+        }
+        continue;
+      }
       const pattern = doc.patterns.find((p) => p.id === c.patternId);
       const color = col(
         `primitive.color.channel.${(patternIndex(c.patternId) % 8) + 1}`,
@@ -350,6 +399,20 @@ export function Playlist() {
 
   useEffect(() => draw());
 
+  // pliki dźwięków z klipów audio wczytują się w tle — po wczytaniu dorysuj falę
+  useEffect(() => {
+    const engine = getEngine();
+    if (!engine) return;
+    let alive = true;
+    const ids = new Set(clips.filter((c) => c.channelId).map((c) => c.channelId!));
+    for (const ch of doc.channels) {
+      if (ids.has(ch.id) && ch.sample) void engine.samples.ensure(ch.sample.source).then(() => alive && draw());
+    }
+    return () => {
+      alive = false;
+    };
+  }, [clips, doc.channels, draw]);
+
   useEffect(() => {
     if (!playing || playMode !== "song") {
       draw();
@@ -408,8 +471,13 @@ export function Playlist() {
       if (e.button !== 0) return;
       if (hit) {
         setSelectedClip(hit.clip.id);
-        setBrush(hit.clip.patternId);
-        setActivePattern(hit.clip.patternId);
+        if (hit.clip.channelId) {
+          setBrush(soundBrush(hit.clip.channelId));
+          selectChannel(hit.clip.channelId);
+        } else {
+          setBrush(hit.clip.patternId);
+          setActivePattern(hit.clip.patternId);
+        }
         drag.current =
           hit.part === "end"
             ? { kind: "resize", clip: hit.clip, key }
@@ -423,13 +491,23 @@ export function Playlist() {
         return;
       }
       const start = snapStep(xToStep(view, x), snap);
-      const clip: Clip = {
-        id: newId("clip"),
-        patternId: brushPattern.id,
-        track: row.index,
-        start,
-        length: brushPattern.length,
-      };
+      const clip: Clip = brushSound
+        ? {
+            id: newId("clip"),
+            patternId: "",
+            channelId: brushSound.id,
+            track: row.index,
+            start,
+            length: soundSteps(brushSound, doc.bpm),
+          }
+        : {
+            id: newId("clip"),
+            patternId: brushPattern.id,
+            track: row.index,
+            start,
+            length: brushPattern.length,
+          };
+      setMessage(null);
       dispatch(addClip(clip, key));
       setSelectedClip(clip.id);
       ensureSongMode();
@@ -537,14 +615,18 @@ export function Playlist() {
     if (d.kind === "resize") {
       const c = current.arrangement.clips.find((cl) => cl.id === d.clip.id);
       if (!c) return;
+      const sound = c.channelId ? current.channels.find((ch) => ch.id === c.channelId) : undefined;
+      // dźwięk przycina się co krok (i nie dłużej niż sam dźwięk), pattern — według siatki
+      const grid = sound ? 1 : snap;
       const endStep = Math.max(
         c.start + 1,
-        Math.round(xToStep(view, x) / snap) * snap,
+        Math.round(xToStep(view, x) / grid) * grid,
       );
-      const length = Math.max(
-        snap >= 16 ? Math.min(16, c.length) : 1,
+      let length = Math.max(
+        grid >= 16 ? Math.min(16, c.length) : 1,
         endStep - c.start,
       );
+      if (sound) length = Math.min(length, soundSteps(sound, current.bpm));
       if (length !== c.length) dispatch(updateClips([{ ...c, length }], d.key));
       return;
     }
@@ -578,7 +660,10 @@ export function Playlist() {
     const row = rowAt(view, y, tracks, lanes.length);
     if (row?.kind !== "track") return;
     const hit = hitClip(view, clips, row.index, x);
-    if (hit) {
+    if (hit?.clip.channelId) {
+      selectChannel(hit.clip.channelId);
+      showPanel("sequencer");
+    } else if (hit) {
       setActivePattern(hit.clip.patternId);
       showPanel("sequencer");
     }
@@ -666,16 +751,48 @@ export function Playlist() {
         <label className="piano__field" title={pl.playlist.brushHint}>
           <span>{pl.playlist.brush}</span>
           <select
-            value={brushPattern.id}
-            onChange={(e) => setBrush(e.currentTarget.value)}
+            value={brushValue}
+            onChange={(e) => {
+              setBrush(e.currentTarget.value);
+              setMessage(brushChannel(e.currentTarget.value) ? pl.playlist.soundPick : null);
+            }}
           >
-            {doc.patterns.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
+            <optgroup label={pl.playlist.patternGroup}>
+              {doc.patterns.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={pl.playlist.soundGroup}>
+              {doc.channels.map((c) => (
+                <option key={c.id} value={soundBrush(c.id)}>
+                  🔊 {c.name}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
+        <button
+          type="button"
+          className="button"
+          title={pl.playlist.addSoundHint}
+          onClick={() =>
+            void pickFile("audio/*,.wav,.mp3,.ogg,.flac,.m4a").then(async (file) => {
+              if (!file) return;
+              const r = await importSoundFile(file);
+              if (!r.ok) {
+                setMessage(r.message);
+                return;
+              }
+              setBrush(soundBrush(r.channelId));
+              setMessage(pl.playlist.soundReady(r.name));
+              canvasRef.current?.focus();
+            })
+          }
+        >
+          {pl.playlist.addSound}
+        </button>
         <span className="piano__sep" />
         <span className="seq__toolbar-label">{pl.playlist.snap}</span>
         <div className="segment" role="group" aria-label={pl.playlist.snap}>
@@ -717,7 +834,7 @@ export function Playlist() {
           {pl.playlist.addLane}
         </button>
         <span className="seq__toolbar-spacer" />
-        <span className="playlist__hint">{pl.playlist.hint}</span>
+        <span className={`playlist__hint${message ? " playlist__hint--msg" : ""}`}>{message ?? pl.playlist.hint}</span>
       </div>
       <div className="playlist__body">
         <div className="playlist__heads" style={{ paddingTop: RULER_H }}>

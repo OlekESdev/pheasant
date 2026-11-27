@@ -155,7 +155,13 @@ export interface ProjectKey {
 /** Klip patternu na playliście. Czas w krokach (szesnastkach). Dłuższy klip zapętla pattern. */
 export interface Clip {
   id: string;
+  /** Pattern grany przez klip; pusty w klipie audio. */
   patternId: string;
+  /**
+   * Klip audio: zamiast patternu gra raz cały dźwięk tego kanału (np. producer tag, wejście, efekt przejścia).
+   * Dźwięk idzie przez mikser jak zwykły kanał; koniec klipu ucina dźwięk.
+   */
+  channelId?: string;
   track: number;
   start: number;
   length: number;
@@ -222,6 +228,8 @@ export type TrashItem =
       steps: Record<string, number[]>;
       notes: Record<string, Note[]>;
       lanes: AutoLane[];
+      /** Klipy audio tego dźwięku na playliście. */
+      clips?: Clip[];
     }
   | {
       kind: 'pattern';

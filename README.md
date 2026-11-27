@@ -43,6 +43,10 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 - **Importuj audio…** przy dłuższym nagraniu (np. całym bicie w MP3) wykrywa tempo, tnie nagranie na takty i proponuje ustawienie tempa projektu. Rozdzielenia gotowego MP3 na osobne instrumenty program nie robi.
 - **Plik → Kosz projektu** — usunięte dźwięki i patterny (30 ostatnich) do przywrócenia, także po ponownym otwarciu projektu.
 
+## Pojedynczy dźwięk na playliście (np. producer tag)
+
+W Playliście kliknij **„🎤 + Dźwięk (np. tag)”** i wybierz plik (WAV, MP3, OGG…). Dźwięk trafia na pędzel — kliknij na playliście w miejscu, gdzie ma zabrzmieć. Zagra raz, w całości, i będzie w eksporcie. Klip przesuwasz przeciągając, prawy brzeg go skraca, prawy przycisk usuwa, Ctrl+D kopiuje dalej. Głośność ustawisz w mikserze (dźwięk ma tam swój pasek). W liście „Pędzel” w grupie „Pojedynczy dźwięk” możesz też wybrać każdy inny dźwięk z projektu (np. crash albo efekt przejścia).
+
 ## Skrót z ikoną
 
 Przy pierwszym uruchomieniu przez `start.bat` program sam tworzy skrót **„Słuchaj Bażancie”** z własną ikoną: na pulpicie i w folderze programu. Skrót otwiera program bez czarnego okna, a na pasku zadań widać ikonę programu zamiast Electrona. Skrót możesz przypiąć do paska zadań albo menu Start. Nawet stara ikonka Electrona (atom) otwiera teraz program, a nie puste okno. Jeśli go usuniesz i chcesz odtworzyć, skasuj plik `.skrot-utworzony` w folderze programu i uruchom `start.bat`.
