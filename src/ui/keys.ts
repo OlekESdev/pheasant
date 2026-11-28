@@ -1,7 +1,7 @@
 import { KEY_TO_SEMITONE } from './keyboardPiano';
 
 // Skróty klawiszowe jako dane: akcja → lista kombinacji, np. { save: ['Ctrl+S'] }.
-// Zapisywane w Dokumenty\Słuchaj Bażancie\Ustawienia\skroty.json.
+// Zapisywane w Dokumenty\Pheasant\Settings\skroty.json.
 
 export const ACTION_IDS = [
   'playStop',

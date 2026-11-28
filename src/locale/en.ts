@@ -3,7 +3,7 @@ import type { Strings } from './pl';
 
 export const en: Strings = {
   app: {
-    name: 'Słuchaj Bażancie',
+    name: 'Pheasant',
     offline: 'Offline mode',
     stage: 'Version 0.1.0',
   },

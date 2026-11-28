@@ -2,16 +2,16 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title Słuchaj Bażancie - budowanie instalatora
+title Pheasant - budowanie instalatora
 
-rem Buduje plik instalatora dla innych osób: release\Sluchaj-Bazancie-Setup-<wersja>.exe
+rem Buduje plik instalatora dla innych osób: release\Pheasant-Setup-<wersja>.exe
 rem Skrypty instalacyjne bibliotek są zablokowane jak w install.bat.
 set npm_config_ignore_scripts=true
 set npm_config_fund=false
 
 echo.
 echo  ==============================================
-echo    Słuchaj Bażancie - budowanie instalatora
+echo    Pheasant - budowanie instalatora
 echo  ==============================================
 echo.
 echo  [1/2] Dociągam narzędzie do budowania instalatora...

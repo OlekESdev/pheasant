@@ -1,12 +1,15 @@
 import { app, BrowserWindow, Menu, session } from 'electron';
 import path from 'node:path';
+import { resolveUserData } from './folders';
 import { registerIpc } from './ipc';
 import { isAllowedMediaCheck, isAllowedMediaRequest, isAllowedUrl, SECURE_WEB_PREFERENCES } from './security';
 
 // Każdy proces renderujący w piaskownicy.
 app.enableSandbox();
-// Własna tożsamość na pasku zadań Windows: ikona i grupowanie okna jako „Słuchaj Bażancie”, a nie „Electron”.
-// (Nazwy aplikacji celowo nie zmieniamy przez app.setName — przeniosłoby to folder z zapisanymi ustawieniami i nagraniami.)
+// Dane okna (układ, autozapis, język): stary folder „Słuchaj Bażancie”, jeśli istnieje, inaczej „Pheasant”.
+app.setPath('userData', resolveUserData(app.getPath('appData')));
+// Własna tożsamość na pasku zadań Windows: ikona i grupowanie okna jako „Pheasant”, a nie „Electron”.
+// Identyfikator zostaje stary, żeby przypięte skróty dalej działały.
 const APP_ID = 'pl.sluchajbazancie.app';
 if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 // Brak sprawdzania aktualizacji, raportów i innych usług sieciowych Chromium.
@@ -49,7 +52,7 @@ function createWindow(): void {
     height: 900,
     minWidth: 1024,
     minHeight: 640,
-    title: 'Słuchaj Bażancie',
+    title: 'Pheasant',
     icon: path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     backgroundColor: '#0e0f11',
     show: false,
@@ -88,7 +91,7 @@ function createWindow(): void {
       appIconPath: path.join(root, 'assets', 'icon.ico'),
       appIconIndex: 0,
       relaunchCommand: `"${path.join(process.env['WINDIR'] ?? 'C:\\Windows', 'System32', 'wscript.exe')}" "${path.join(root, 'start.vbs')}"`,
-      relaunchDisplayName: 'Słuchaj Bażancie',
+      relaunchDisplayName: 'Pheasant',
     });
   }
   void mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));

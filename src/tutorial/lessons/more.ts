@@ -833,7 +833,7 @@ export const FILES: Lesson = {
       id: 'import',
       target: '.filemenu',
       title: t('Import', 'Import'),
-      text: t('„Importuj bit” otwiera pliki MIDI i projekty FL Studio, a w Przeglądarce „Importuj audio…” dodaje Twoje sample. Twoje projekty są w Dokumentach, w folderze „Słuchaj Bażancie” — gdy wyślesz komuś program, nie dostanie Twoich bitów.', '“Import beat” opens MIDI files and FL Studio projects, and “Import audio…” in the Browser adds your own samples. Your projects are in Documents, in the “Słuchaj Bażancie” folder — if you send the app to someone, they won’t get your beats.'),
+      text: t('„Importuj bit” otwiera pliki MIDI i projekty FL Studio, a w Przeglądarce „Importuj audio…” dodaje Twoje sample. Twoje projekty są w Dokumentach, w folderze „Pheasant” — gdy wyślesz komuś program, nie dostanie Twoich bitów.', '“Import beat” opens MIDI files and FL Studio projects, and “Import audio…” in the Browser adds your own samples. Your projects are in Documents, in the “Pheasant” folder — if you send the app to someone, they won’t get your beats.'),
       button: t('Dalej', 'Next'),
     },
     {

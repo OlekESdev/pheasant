@@ -1,14 +1,19 @@
-<p align="center"><img src="assets/logo.png" alt="Słuchaj Bażancie" width="420"></p>
+<p align="center"><img src="assets/logo.png" alt="Pheasant" width="420"></p>
 
-# Słuchaj Bażancie
+# Pheasant
 
 A free beat-making app for Windows. Step sequencer, piano roll, playlist, mixer and vocal recording in one window, with built-in lessons for people who have never made music before. It works offline and needs no account.
 
-![Słuchaj Bażancie](docs/screenshot.png)
+![Pheasant — playlist and step sequencer](docs/screenshot.png)
+
+<p>
+  <img src="docs/screenshot-mixer.png" alt="Mixer" width="49%">
+  <img src="docs/screenshot-voice.png" alt="Voice Studio" width="49%">
+</p>
 
 ## Download
 
-Get the latest installer from [Releases](../../releases/latest). Download `Sluchaj-Bazancie-Setup-<version>.exe`, run it and follow the steps.
+Get the latest installer from [Releases](../../releases/latest). Download `Pheasant-Setup-<version>.exe`, run it and follow the steps.
 
 The installer isn't code-signed, so on first launch Windows may show "Windows protected your PC". Click "More info", then "Run anyway".
 
@@ -33,7 +38,7 @@ Full feature guide and keyboard shortcuts: [docs/MANUAL.md](docs/MANUAL.md).
 
 ## Your beats
 
-Projects save automatically to `Documents\Słuchaj Bażancie`. Beats you make belong to you — you can publish and sell them. Samples taken from other people's recordings are your responsibility and need the rights holder's permission before you sell a beat that uses them.
+Projects save automatically to `Documents\Pheasant`. Beats you make belong to you — you can publish and sell them. Samples taken from other people's recordings are your responsibility and need the rights holder's permission before you sell a beat that uses them.
 
 ## Building from source
 

@@ -5,7 +5,7 @@ import { LANG } from './lang';
 
 const plStrings = {
   app: {
-    name: 'Słuchaj Bażancie',
+    name: 'Pheasant',
     offline: 'Tryb offline',
     stage: 'Wersja 0.1.0',
   },

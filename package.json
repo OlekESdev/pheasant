@@ -1,9 +1,9 @@
 {
-  "name": "sluchaj-bazancie",
-  "productName": "Słuchaj Bażancie",
+  "name": "pheasant",
+  "productName": "Pheasant",
   "version": "0.1.0",
   "private": true,
-  "description": "Słuchaj Bażancie — darmowy program do robienia bitów na Windows",
+  "description": "Pheasant — a free beat-making app for Windows",
   "author": "OlekESdev",
   "license": "SEE LICENSE IN LICENSE",
   "main": "dist-electron/main.js",
@@ -38,7 +38,7 @@
   },
   "build": {
     "appId": "pl.sluchajbazancie.app",
-    "productName": "Słuchaj Bażancie",
+    "productName": "Pheasant",
     "copyright": "Copyright © 2026 OlekESdev",
     "directories": {
       "output": "release",
@@ -74,7 +74,7 @@
         }
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "Sluchaj-Bazancie-Setup-${version}.${ext}"
+      "artifactName": "Pheasant-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -82,7 +82,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Słuchaj Bażancie",
+      "shortcutName": "Pheasant",
       "license": "LICENSE",
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",

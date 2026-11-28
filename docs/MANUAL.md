@@ -1,20 +1,18 @@
-# Słuchaj Bażancie — manual
+# Pheasant — manual
 
 A guide to every feature. For a short introduction see the [README](../README.md). A Polish version is in [INSTRUKCJA-PL.md](INSTRUKCJA-PL.md).
 
 ## Where things are stored
 
-Folder names inside Documents are always in Polish, whatever the interface language.
-
 | What | Where |
 | --- | --- |
-| The app | The folder chosen during installation (default `%LOCALAPPDATA%\Programs\Słuchaj Bażancie`) |
-| Window layout, imported audio samples | App storage in `%APPDATA%\Słuchaj Bażancie` |
-| Projects | `Documents\Słuchaj Bażancie\Projekty\<name>` — project file, copies of samples and the last 50 versions. Autosaves every 30 seconds |
-| WAV export | `Documents\Słuchaj Bażancie\Eksport` by default (you choose the location when saving) |
-| Themes | Built-in: Graphite, Flat, Glass. Your own: `Documents\Słuchaj Bażancie\Motywy` (JSON files; edits show up in the app immediately) |
-| CC0 library | `Documents\Słuchaj Bażancie\Biblioteka` — CC0 files plus `rejestr.json` and `REJESTR.md` (source, author, licence, date, SHA-256) |
-| Shortcuts and settings | `Documents\Słuchaj Bażancie\Ustawienia` |
+| The app | The folder chosen during installation (default `%LOCALAPPDATA%\Programs\Pheasant`) |
+| Window layout, imported audio samples | App storage in `%APPDATA%\Pheasant` |
+| Projects | `Documents\Pheasant\Projects\<name>` — project file, copies of samples and the last 50 versions. Autosaves every 30 seconds |
+| WAV export | `Documents\Pheasant\Exports` by default (you choose the location when saving) |
+| Themes | Built-in: Graphite, Flat, Glass. Your own: `Documents\Pheasant\Themes` (JSON files; edits show up in the app immediately) |
+| CC0 library | `Documents\Pheasant\Library` — CC0 files plus `rejestr.json` and `REJESTR.md` (source, author, licence, date, SHA-256) |
+| Shortcuts and settings | `Documents\Pheasant\Settings` |
 
 ## Sound library
 
@@ -114,7 +112,7 @@ Most shortcuts can be changed in Settings → Shortcuts. Defaults:
 
 ## Backup
 
-All your beats, themes and settings are in `Documents\Słuchaj Bażancie`. Copy that folder to a USB stick or cloud storage.
+All your beats, themes and settings are in `Documents\Pheasant`. Copy that folder to a USB stick or cloud storage.
 
 ## License
 

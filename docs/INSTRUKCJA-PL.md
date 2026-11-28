@@ -1,4 +1,4 @@
-# Instrukcja — Słuchaj Bażancie
+# Instrukcja — Pheasant
 
 Opis wszystkich funkcji programu (wersja angielska: [MANUAL.md](MANUAL.md)).
 
@@ -6,14 +6,14 @@ Opis wszystkich funkcji programu (wersja angielska: [MANUAL.md](MANUAL.md)).
 
 | Co | Gdzie |
 | --- | --- |
-| Program | Folder wybrany przy instalacji (domyślnie `%LOCALAPPDATA%\Programs\Słuchaj Bażancie`) |
-| Ułożenie paneli | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
-| Zaimportowane próbki audio | Pamięć programu w `%APPDATA%\Słuchaj Bażancie` |
-| Projekty | `Dokumenty\Słuchaj Bażancie\Projekty\<nazwa>` — plik projektu, kopie próbek i 50 poprzednich wersji. Autozapis co 30 sekund |
-| Eksport WAV | Domyślnie `Dokumenty\Słuchaj Bażancie\Eksport` (miejsce wybierasz przy zapisie) |
-| Motywy wyglądu | Fabryczne: Graphite, Flat, Glass. Własne: `Dokumenty\Słuchaj Bażancie\Motywy` (pliki JSON, zmiana pliku od razu widoczna w programie) |
-| Biblioteka CC0 | `Dokumenty\Słuchaj Bażancie\Biblioteka` — pliki CC0, `rejestr.json` i `REJESTR.md` (źródło, autor, licencja, data, SHA-256) |
-| Skróty i ustawienia | `Dokumenty\Słuchaj Bażancie\Ustawienia` (`skroty.json`, `ustawienia.json`) |
+| Program | Folder wybrany przy instalacji (domyślnie `%LOCALAPPDATA%\Programs\Pheasant`) |
+| Ułożenie paneli | Pamięć programu w `%APPDATA%\Pheasant` |
+| Zaimportowane próbki audio | Pamięć programu w `%APPDATA%\Pheasant` |
+| Projekty | `Dokumenty\Pheasant\Projects\<nazwa>` — plik projektu, kopie próbek i 50 poprzednich wersji. Autozapis co 30 sekund |
+| Eksport WAV | Domyślnie `Dokumenty\Pheasant\Exports` (miejsce wybierasz przy zapisie) |
+| Motywy wyglądu | Fabryczne: Graphite, Flat, Glass. Własne: `Dokumenty\Pheasant\Themes` (pliki JSON, zmiana pliku od razu widoczna w programie) |
+| Biblioteka CC0 | `Dokumenty\Pheasant\Library` — pliki CC0, `rejestr.json` i `REJESTR.md` (źródło, autor, licencja, data, SHA-256) |
+| Skróty i ustawienia | `Dokumenty\Pheasant\Settings` (`skroty.json`, `ustawienia.json`) |
 | Układ paneli | Pamięć programu, osobno dla przestrzeni Compose, Arrange i Mix |
 
 ## Biblioteka dźwięków
@@ -32,7 +32,7 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 ## Moje bity i nazwa bitu
 
 - **Nazwa bitu:** kliknij nazwę na górnym pasku (obok „Plik”) i wpisz nową — Enter zapisuje. Ctrl+S przy bicie bez własnej nazwy (nowy albo nazwany automatycznie, np. „Beat 2026-11-28”) najpierw zapyta o nazwę. W oknie zapisu jest też „Zapisz jako kopię”.
-- **Moje bity** (zakładka obok Przeglądarki, Plik → Moje bity, Ctrl+O): lista wszystkich zapisanych bitów z tempem, tonacją, długością i znaczkiem 🎤, jeśli jest wokal. ▶ odtwarza początek bitu bez otwierania go. Do tego: Otwórz (albo podwójne kliknięcie), ✎ zmień nazwę, ⧉ zrób kopię, 🗑 usuń. Usunięty bit można od razu cofnąć albo przywrócić później z listy „Ostatnio usunięte” (leży w folderze `Usunięte projekty`). Jest wyszukiwarka i sortowanie.
+- **Moje bity** (zakładka obok Przeglądarki, Plik → Moje bity, Ctrl+O): lista wszystkich zapisanych bitów z tempem, tonacją, długością i znaczkiem 🎤, jeśli jest wokal. ▶ odtwarza początek bitu bez otwierania go. Do tego: Otwórz (albo podwójne kliknięcie), ✎ zmień nazwę, ⧉ zrób kopię, 🗑 usuń. Usunięty bit można od razu cofnąć albo przywrócić później z listy „Ostatnio usunięte” (leży w folderze `Deleted projects`). Jest wyszukiwarka i sortowanie.
 
 ## Pojedynczy dźwięk na playliście (np. producer tag)
 
@@ -82,7 +82,7 @@ W rogu paneli (sekwencer, piano roll, playlista, mikser, przeglądarka, Voice St
 
 ## Wygląd
 
-Ustawienia → Wygląd: gotowe motywy (Graphite, Flat, Glass), **10 palet kolorów** jednym kliknięciem, **🎲 Losuj wygląd**, **↺ Przywróć fabryczny** (duże zmiany można cofnąć), ilość animacji (wyłączone / delikatne / zwykłe / żywe) i ich tempo, poświata włączonych kratek, czcionka (8 czcionek z Windows), tło (z motywu, jednolite albo ruchoma **zorza**), krycie paneli, kształt kratek (kwadraty, zaokrąglone, kółka), gęstość, zaokrąglenia, rozmiar tekstu i rozmycie. Wszystko zapisuje się jako Twój własny motyw w `Dokumenty\Słuchaj Bażancie\Motywy`.
+Ustawienia → Wygląd: gotowe motywy (Graphite, Flat, Glass), **10 palet kolorów** jednym kliknięciem, **🎲 Losuj wygląd**, **↺ Przywróć fabryczny** (duże zmiany można cofnąć), ilość animacji (wyłączone / delikatne / zwykłe / żywe) i ich tempo, poświata włączonych kratek, czcionka (8 czcionek z Windows), tło (z motywu, jednolite albo ruchoma **zorza**), krycie paneli, kształt kratek (kwadraty, zaokrąglone, kółka), gęstość, zaokrąglenia, rozmiar tekstu i rozmycie. Wszystko zapisuje się jako Twój własny motyw w `Dokumenty\Pheasant\Themes`.
 
 ## Skróty
 
@@ -123,7 +123,7 @@ Większość skrótów zmienisz w Ustawienia → Skróty. Poniżej domyślne.
 
 ## Kopia zapasowa
 
-Wszystkie Twoje bity, motywy i ustawienia są w folderze `Dokumenty\Słuchaj Bażancie`. Wystarczy skopiować ten folder na pendrive albo do chmury.
+Wszystkie Twoje bity, motywy i ustawienia są w folderze `Dokumenty\Pheasant`. Wystarczy skopiować ten folder na pendrive albo do chmury.
 
 ## Licencja
 

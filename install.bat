@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title Słuchaj Bażancie - instalacja
+title Pheasant - instalacja
 
 rem Ustawienia npm na czas instalacji: blokada skryptów instalacyjnych bibliotek.
 set npm_config_ignore_scripts=true
@@ -10,7 +10,7 @@ set npm_config_fund=false
 
 echo.
 echo  ==============================================
-echo    Słuchaj Bażancie - instalacja
+echo    Pheasant - instalacja
 echo  ==============================================
 echo.
 

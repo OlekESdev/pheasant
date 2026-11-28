@@ -29,7 +29,7 @@ export function opusHead(channels: number, preSkip: number, inputRate: number): 
   return b;
 }
 
-export function opusTags(vendor = 'Sluchaj Bazancie'): Uint8Array {
+export function opusTags(vendor = 'Pheasant'): Uint8Array {
   const vend = new TextEncoder().encode(vendor);
   const b = new Uint8Array(8 + 4 + vend.length + 4);
   const v = new DataView(b.buffer);

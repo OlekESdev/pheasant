@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const RUNTIME = ['react', 'react-dom', 'scheduler', 'zustand', 'dockview', 'dockview-core', 'driver.js'];
 
 const parts = [
-  'Słuchaj Bażancie — third-party notices / informacje o licencjach bibliotek',
+  'Pheasant — third-party notices / informacje o licencjach bibliotek',
   '',
   'This program includes the following open-source libraries. / Program zawiera poniższe biblioteki open source.',
   'Electron and Chromium licences are in LICENSE.electron.txt and LICENSES.chromium.html next to the program.',

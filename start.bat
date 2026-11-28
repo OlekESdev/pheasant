@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title Słuchaj Bażancie
+title Pheasant
 
 rem Uruchomienie ze skrótu (start.vbs) jest bez czarnego okna: parametr "cicho".
 set "CICHO=%~1"
@@ -10,12 +10,12 @@ set "CICHO=%~1"
 if not exist "node_modules\electron\dist\electron.exe" goto :brak
 
 rem Skrót z ikoną na pulpicie i w tym folderze - tworzony raz.
-if not exist ".skrot-utworzony" call :skrot
+if not exist ".skrot-pheasant" call :skrot
 
 rem Samo electron.exe (np. stara przypięta ikonka) też ma otwierać program, a nie puste okno Electron.
 node scripts\launcher.cjs >nul 2>nul
 
-echo  Przygotowuję Słuchaj Bażancie...
+echo  Przygotowuję Pheasant...
 call npm run build --silent >build.log 2>&1
 if errorlevel 1 goto :blad
 
@@ -24,7 +24,7 @@ exit /b 0
 
 :brak
 if "%CICHO%"=="cicho" (
-  start "Słuchaj Bażancie" cmd /c "echo. & echo  Program nie jest jeszcze zainstalowany. Najpierw kliknij dwukrotnie install.bat & echo. & pause"
+  start "Pheasant" cmd /c "echo. & echo  Program nie jest jeszcze zainstalowany. Najpierw kliknij dwukrotnie install.bat & echo. & pause"
   exit /b 1
 )
 echo.
@@ -48,6 +48,6 @@ pause
 exit /b 1
 
 :skrot
-powershell -NoProfile -Command "$n='S'+[char]0x142+'uchaj Ba'+[char]0x17C+'ancie'; $w=New-Object -ComObject WScript.Shell; foreach($d in @([Environment]::GetFolderPath('Desktop'), (Get-Location).Path)){ $s=$w.CreateShortcut((Join-Path $d ($n+'.lnk'))); $s.TargetPath=(Join-Path $env:WINDIR 'System32\wscript.exe'); $s.Arguments='\"'+(Join-Path (Get-Location).Path 'start.vbs')+'\"'; $s.WorkingDirectory=(Get-Location).Path; $s.IconLocation=(Join-Path (Get-Location).Path 'assets\icon.ico'); $s.Description=$n; $s.Save() }" >nul 2>nul
-if not errorlevel 1 echo utworzono>".skrot-utworzony"
+powershell -NoProfile -Command "$n='Pheasant'; $w=New-Object -ComObject WScript.Shell; foreach($d in @([Environment]::GetFolderPath('Desktop'), (Get-Location).Path)){ $s=$w.CreateShortcut((Join-Path $d ($n+'.lnk'))); $s.TargetPath=(Join-Path $env:WINDIR 'System32\wscript.exe'); $s.Arguments='\"'+(Join-Path (Get-Location).Path 'start.vbs')+'\"'; $s.WorkingDirectory=(Get-Location).Path; $s.IconLocation=(Join-Path (Get-Location).Path 'assets\icon.ico'); $s.Description=$n; $s.Save() }" >nul 2>nul
+if not errorlevel 1 echo utworzono>".skrot-pheasant"
 exit /b 0

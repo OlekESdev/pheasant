@@ -1,4 +1,4 @@
-// Projekty w plikach: Dokumenty\Słuchaj Bażancie\Projekty\<nazwa>\ (projekt.json, samples\, versions\).
+// Projekty w plikach: Dokumenty\Pheasant\Projects\<nazwa>\ (projekt.json, samples\, versions\).
 import { loadSample, saveSample } from '../library/sampleStore';
 import { useProject } from './store';
 import type { ProjectDoc } from './types';

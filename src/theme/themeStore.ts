@@ -8,7 +8,7 @@ import graphite from './themes/graphite.json';
 import type { ThemeAdjust, ThemeFile } from './types';
 import { validateTheme } from './validate';
 
-// Motywy: trzy fabryczne (wbudowane, nie da się ich zepsuć) + własne pliki w Dokumenty\Słuchaj Bażancie\Motywy.
+// Motywy: trzy fabryczne (wbudowane, nie da się ich zepsuć) + własne pliki w Dokumenty\Pheasant\Themes.
 // Edycja motywu fabrycznego tworzy jego kopię „(własny)”, którą zapisujemy do pliku po każdej zmianie.
 
 export const FACTORY_THEMES: readonly ThemeFile[] = [graphite, flat, glass] as ThemeFile[];

@@ -3,6 +3,7 @@
 import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveAppFolders, type AppFolders } from './folders';
 import {
   addCc0,
   duplicateProject,
@@ -37,16 +38,10 @@ async function isEnglish(win: BrowserWindow): Promise<boolean> {
   }
 }
 
-export function appFolders() {
-  const base = path.join(app.getPath('documents'), 'Słuchaj Bażancie');
-  return {
-    projects: path.join(base, 'Projekty'),
-    deletedProjects: path.join(base, 'Usunięte projekty'),
-    exports: path.join(base, 'Eksport'),
-    themes: path.join(base, 'Motywy'),
-    settings: path.join(base, 'Ustawienia'),
-    library: path.join(base, 'Biblioteka'),
-  };
+let folders: AppFolders | null = null;
+export function appFolders(): AppFolders {
+  folders ??= resolveAppFolders(app.getPath('documents'));
+  return folders;
 }
 
 /** Pliki zapisane w tej sesji (tylko je wolno pokazać w Eksploratorze). */
@@ -161,7 +156,7 @@ export function registerIpc(): void {
     return file;
   });
 
-  // Motywy: pliki JSON w Dokumenty\Słuchaj Bażancie\Motywy, obserwowane — ręczna zmiana pliku od razu trafia do programu.
+  // Motywy: pliki JSON w Dokumenty\Pheasant\Themes, obserwowane — ręczna zmiana pliku od razu trafia do programu.
   fs.mkdirSync(dirs.themes, { recursive: true });
   handle('theme:list', () => listJson(dirs.themes));
   handle('theme:save', (_e, name: unknown, text: unknown) => writeJson(dirs.themes, safeName(name, 'motyw'), String(text)));

@@ -1,4 +1,4 @@
-// Sprawia, że samo uruchomienie electron.exe (np. z ikonki przypiętej do paska zadań) otwiera Słuchaj Bażancie,
+// Sprawia, że samo uruchomienie electron.exe (np. z ikonki przypiętej do paska zadań) otwiera Pheasant,
 // a nie puste okno „Electron”. Electron najpierw szuka aplikacji w resources/app — kładziemy tam mały plik startowy.
 // Wywoływane przez start.bat i install.bat; bezpieczne do wielokrotnego uruchamiania.
 'use strict';

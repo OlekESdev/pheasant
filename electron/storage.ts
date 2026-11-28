@@ -320,7 +320,7 @@ export function writeJson(dir: string, name: string, text: string): string {
 }
 
 // ---------- Biblioteka CC0: pliki użytkownika z rejestrem licencji ----------
-// Folder: Dokumenty\Słuchaj Bażancie\Biblioteka — CC0\<sha>.<ext>, rejestr.json (dane) i REJESTR.md (do wglądu/przy sprzedaży bitów).
+// Folder: Dokumenty\Pheasant\Library — CC0\<sha>.<ext>, rejestr.json (dane) i REJESTR.md (do wglądu/przy sprzedaży bitów).
 
 export const CC0_EXTS = ['wav', 'mp3', 'ogg', 'flac', 'm4a', 'aiff', 'aif'] as const;
 export const CC0_LICENSE = 'CC0-1.0';
@@ -355,7 +355,7 @@ function registryMarkdown(entries: readonly Cc0Entry[]): string {
   return [
     '# Rejestr dźwięków CC0',
     '',
-    'Pliki dodane do biblioteki programu „Słuchaj Bażancie” jako CC0 (domena publiczna). Plik tworzy program — nie edytuj go ręcznie.',
+    'Pliki dodane do biblioteki programu „Pheasant” jako CC0 (domena publiczna). Plik tworzy program — nie edytuj go ręcznie.',
     'Suma SHA-256 pozwala sprawdzić, że plik w folderze `CC0` to dokładnie ten sam plik, który pobrano ze źródła.',
     '',
     '| Nazwa | Autor | Źródło | Licencja | Data dodania | SHA-256 |',

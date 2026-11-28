@@ -13,12 +13,12 @@
 
 ## Everyday use
 
-Double-click `start.bat`, or the "Słuchaj Bażancie" shortcut it creates on the desktop on first run. The shortcut starts the app without a console window. To recreate it, delete `.skrot-utworzony` and run `start.bat`.
+Double-click `start.bat`, or the "Pheasant" shortcut it creates on the desktop on first run. The shortcut starts the app without a console window. To recreate it, delete `.skrot-pheasant` and run `start.bat`.
 
 ## Installer
 
 1. Double-click `zbuduj-instalator.bat` (or run `npm install`, then `npm run dist`).
-2. After a few minutes `release\Sluchaj-Bazancie-Setup-<version>.exe` appears. Attach that file to a GitHub release.
+2. After a few minutes `release\Pheasant-Setup-<version>.exe` appears. Attach that file to a GitHub release.
 3. The installer is not code-signed, so Windows SmartScreen shows a warning on first launch ("More info" → "Run anyway").
 4. For a new version, bump `version` in `package.json`, build again and publish a new release. The app never updates itself or connects to the internet.
 

@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 // Wąskie, typowane API dla okna programu. Okno nie dostaje dostępu do Node ani do dowolnych plików:
-// tylko zapis/odczyt projektów po nazwie (w Dokumenty\Słuchaj Bażancie\Projekty) i eksport WAV przez okno systemowe.
+// tylko zapis/odczyt projektów po nazwie (w Dokumenty\Pheasant\Projects) i eksport WAV przez okno systemowe.
 
 export interface ProjectInfo {
   name: string;
