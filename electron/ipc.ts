@@ -5,10 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   addCc0,
+  duplicateProject,
   freeName,
   isSettingsKey,
   listJson,
   listProjects,
+  listTrashedProjects,
   loadProject,
   MAX_EXPORT_BYTES,
   missingSamples,
@@ -16,8 +18,11 @@ import {
   readCc0,
   readJson,
   readRegistry,
+  renameProject,
+  restoreProject,
   safeName,
   saveProject,
+  trashProject,
   writeJson,
   type SampleFile,
 } from './storage';
@@ -26,6 +31,7 @@ export function appFolders() {
   const base = path.join(app.getPath('documents'), 'Słuchaj Bażancie');
   return {
     projects: path.join(base, 'Projekty'),
+    deletedProjects: path.join(base, 'Usunięte projekty'),
     exports: path.join(base, 'Eksport'),
     themes: path.join(base, 'Motywy'),
     settings: path.join(base, 'Ustawienia'),
@@ -70,6 +76,11 @@ export function registerIpc(): void {
   handle('project:missingSamples', (_e, name: unknown, ids: unknown) => missingSamples(dirs.projects, safeName(name), Array.isArray(ids) ? ids : []));
   handle('project:save', (_e, name: unknown, json: unknown, samples: unknown) => saveProject(dirs.projects, safeName(name), String(json), toSamples(samples)));
   handle('project:load', (_e, name: unknown) => loadProject(dirs.projects, safeName(name)));
+  handle('project:rename', (_e, from: unknown, to: unknown) => renameProject(dirs.projects, safeName(from), safeName(to)));
+  handle('project:duplicate', (_e, name: unknown) => duplicateProject(dirs.projects, safeName(name)));
+  handle('project:trash', (_e, name: unknown) => trashProject(dirs.projects, dirs.deletedProjects, safeName(name)));
+  handle('project:listTrash', () => listTrashedProjects(dirs.deletedProjects));
+  handle('project:restore', (_e, id: unknown) => restoreProject(dirs.projects, dirs.deletedProjects, String(id)));
   handle('project:showFolder', () => {
     void shell.openPath(dirs.projects);
   });

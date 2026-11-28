@@ -8,6 +8,7 @@ const ICONS: Record<PanelId, string> = {
   playlist: '☰',
   mixer: '⫶',
   voice: '🎙',
+  beats: '♫',
 };
 
 export function Placeholder({ panelId }: { panelId: PanelId }) {

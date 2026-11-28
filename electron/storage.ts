@@ -43,6 +43,33 @@ export function inside(base: string, ...parts: string[]): string {
 export interface ProjectInfo {
   name: string;
   modified: number;
+  /** Krótkie informacje do biblioteki bitów (mogą być puste, gdy plik jest uszkodzony). */
+  bpm?: number;
+  key?: { root: number; mode: string };
+  /** Długość utworu w taktach (playlista). */
+  bars?: number;
+  sounds?: number;
+  vocal?: boolean;
+}
+
+/** Odczyt podstawowych danych z projekt.json bez pełnego sprawdzania (to robi program przy otwarciu). */
+export function projectSummary(json: string): Omit<ProjectInfo, 'name' | 'modified'> {
+  try {
+    const d = JSON.parse(json) as Record<string, unknown>;
+    const out: Omit<ProjectInfo, 'name' | 'modified'> = {};
+    if (typeof d['bpm'] === 'number' && Number.isFinite(d['bpm'])) out.bpm = Math.round(d['bpm']);
+    const k = d['key'] as { root?: unknown; mode?: unknown } | undefined;
+    if (k && typeof k.root === 'number' && (k.mode === 'major' || k.mode === 'minor')) out.key = { root: Math.round(k.root) % 12, mode: k.mode };
+    const arr = d['arrangement'] as { clips?: { start?: unknown; length?: unknown }[] } | undefined;
+    const end = Array.isArray(arr?.clips) ? arr.clips.reduce((m, c) => Math.max(m, Number(c.start) + Number(c.length) || 0), 0) : 0;
+    out.bars = Math.max(1, Math.ceil(end / 16));
+    if (Array.isArray(d['channels'])) out.sounds = d['channels'].length;
+    const v = d['voice'] as { clips?: unknown[] } | undefined;
+    out.vocal = Array.isArray(v?.clips) && v.clips.length > 0;
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 export function listProjects(root: string): ProjectInfo[] {
@@ -52,12 +79,89 @@ export function listProjects(root: string): ProjectInfo[] {
     if (!e.isDirectory() || safeName(e.name, '') !== e.name) continue;
     const file = path.join(root, e.name, PROJECT_FILE);
     try {
-      out.push({ name: e.name, modified: fs.statSync(file).mtimeMs });
+      const st = fs.statSync(file);
+      const summary = st.size <= MAX_PROJECT_BYTES ? projectSummary(fs.readFileSync(file, 'utf8')) : {};
+      out.push({ name: e.name, modified: st.mtimeMs, ...summary });
     } catch {
       // folder bez projektu
     }
   }
   return out.sort((a, b) => b.modified - a.modified);
+}
+
+const sameName = (a: string, b: string) => a.toLocaleLowerCase('pl') === b.toLocaleLowerCase('pl');
+
+/** Zmiana nazwy projektu (folderu). Zwraca nową nazwę; zajęta nazwa = błąd. */
+export function renameProject(root: string, from: string, to: string): string {
+  const a = safeName(from);
+  const b = safeName(to);
+  const src = inside(root, a);
+  if (!fs.existsSync(path.join(src, PROJECT_FILE))) throw new Error('brak projektu');
+  if (a === b) return b;
+  if (!sameName(a, b) && fs.existsSync(inside(root, b))) throw new Error('nazwa zajęta');
+  if (sameName(a, b)) {
+    // Windows nie rozróżnia wielkości liter — zmiana przez nazwę tymczasową
+    const tmp = inside(root, `${a}.zmiana-${Date.now()}`);
+    fs.renameSync(src, tmp);
+    fs.renameSync(tmp, inside(root, b));
+  } else fs.renameSync(src, inside(root, b));
+  return b;
+}
+
+/** Kopia projektu (bez historii wersji) pod wolną nazwą „… (kopia)”. */
+export function duplicateProject(root: string, name: string): string {
+  const a = safeName(name);
+  const src = inside(root, a);
+  if (!fs.existsSync(path.join(src, PROJECT_FILE))) throw new Error('brak projektu');
+  const b = freeName(root, `${a} (kopia)`);
+  const dst = inside(root, b);
+  fs.mkdirSync(path.join(dst, VERSIONS_DIR), { recursive: true });
+  fs.copyFileSync(path.join(src, PROJECT_FILE), path.join(dst, PROJECT_FILE));
+  const sdir = path.join(src, SAMPLES_DIR);
+  if (fs.existsSync(sdir)) fs.cpSync(sdir, path.join(dst, SAMPLES_DIR), { recursive: true });
+  else fs.mkdirSync(path.join(dst, SAMPLES_DIR), { recursive: true });
+  return b;
+}
+
+export interface DeletedProject {
+  /** Nazwa folderu w koszu (do przywrócenia). */
+  id: string;
+  name: string;
+  deleted: number;
+}
+
+const TRASH_SEP = '~';
+
+/** Usunięcie projektu = przeniesienie do kosza (folder obok projektów); da się przywrócić. */
+export function trashProject(root: string, trash: string, name: string, now = Date.now()): DeletedProject {
+  const a = safeName(name);
+  const src = inside(root, a);
+  if (!fs.existsSync(path.join(src, PROJECT_FILE))) throw new Error('brak projektu');
+  fs.mkdirSync(trash, { recursive: true });
+  const id = `${a}${TRASH_SEP}${now}`;
+  fs.renameSync(src, inside(trash, id));
+  return { id, name: a, deleted: now };
+}
+
+export function listTrashedProjects(trash: string): DeletedProject[] {
+  if (!fs.existsSync(trash)) return [];
+  const out: DeletedProject[] = [];
+  for (const e of fs.readdirSync(trash, { withFileTypes: true })) {
+    const i = e.name.lastIndexOf(TRASH_SEP);
+    if (!e.isDirectory() || i <= 0) continue;
+    const deleted = Number(e.name.slice(i + 1));
+    if (!Number.isFinite(deleted)) continue;
+    out.push({ id: e.name, name: e.name.slice(0, i), deleted });
+  }
+  return out.sort((a, b) => b.deleted - a.deleted);
+}
+
+/** Przywraca projekt z kosza (pod wolną nazwą, gdy oryginalna jest zajęta). */
+export function restoreProject(root: string, trash: string, id: string): string {
+  if (typeof id !== 'string' || !listTrashedProjects(trash).some((d) => d.id === id)) throw new Error('brak w koszu');
+  const name = freeName(root, id.slice(0, id.lastIndexOf(TRASH_SEP)));
+  fs.renameSync(inside(trash, id), inside(root, name));
+  return name;
 }
 
 export function projectExists(root: string, name: string): boolean {

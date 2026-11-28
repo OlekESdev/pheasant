@@ -107,15 +107,16 @@ export function skipTip(tip: TipId): void {
   useIdeas.setState((s) => ({ skipped: [...s.skipped, tip], flash: null }));
 }
 
-const PANELS: Record<string, PanelId> = { sequencer: 'sequencer', pianoRoll: 'pianoRoll', browser: 'browser', mixer: 'mixer', playlist: 'playlist' };
-const SPOT: Record<string, string> = { sequencer: '.seq', pianoRoll: '.piano', browser: '.browser', mixer: '.mixer', playlist: '.playlist', voice: '.voice', bpm: '.bpm' };
+const PANELS: Record<string, PanelId> = { beats: 'beats', sequencer: 'sequencer', pianoRoll: 'pianoRoll', browser: 'browser', mixer: 'mixer', playlist: 'playlist' };
+const SPOT: Record<string, string> = { sequencer: '.seq', pianoRoll: '.piano', browser: '.browser', mixer: '.mixer', playlist: '.playlist', voice: '.voice', bpm: '.bpm', beats: '.beats' };
 
 /** „Pokaż mi” z okna „Jak to zrobić?”: otwiera właściwe miejsce i na chwilę je podświetla. */
 export function goTo(where: string): void {
   const st = useProject.getState();
   const dialogs = useDialogs.getState();
   dialogs.show(null);
-  if (where === 'new' || where === 'export' || where === 'open' || where === 'glossary') dialogs.show(where);
+  if (where === 'new' || where === 'export' || where === 'glossary') dialogs.show(where);
+  else if (where === 'beats') st.showPanel('beats');
   else if (where === 'ideas') openIdeas();
   else if (where === 'ideasSong') openIdeas('song');
   else if (where === 'lesson') void startTutorial();

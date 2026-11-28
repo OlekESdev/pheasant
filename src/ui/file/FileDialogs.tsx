@@ -4,7 +4,7 @@ import { runExport, useExport } from '../../export/exporter';
 import type { ExportKind } from '../../export/plan';
 import type { PlayMode } from '../../engine/sequence';
 import { pl } from '../../locale/pl';
-import { openProjectFile, saveProjectAs } from '../../project/files';
+import { isAutoNamed, nameCurrentProject, openProjectFile, saveProjectAs } from '../../project/files';
 import { useProject } from '../../project/store';
 import { Cc0Dialog } from '../browser/Cc0Dialog';
 import { CommandPalette } from '../palette/CommandPalette';
@@ -67,22 +67,31 @@ function OpenDialog({ onClose }: { onClose: () => void }) {
 
 function SaveAsDialog({ onClose }: { onClose: () => void }) {
   const current = useProject((s) => s.projectName);
-  const [name, setName] = useState(current ?? 'Mój beat');
+  const auto = isAutoNamed(current);
+  const docName = useProject((s) => s.doc.name);
+  const [name, setName] = useState(current && !auto ? current : current ?? docName ?? 'Mój bit');
   const [exists, setExists] = useState(false);
+  const clean = name.trim();
   useEffect(() => {
     let alive = true;
-    void window.beatmaker?.projects.exists(name).then((v) => alive && setExists(v && name !== current));
+    void window.beatmaker?.projects.exists(clean).then((v) => alive && setExists(v && clean.toLocaleLowerCase('pl') !== (current ?? '').toLocaleLowerCase('pl')));
     return () => {
       alive = false;
     };
-  }, [name, current]);
+  }, [clean, current]);
   const save = async () => {
-    if (!name.trim()) return;
+    if (!clean || exists) return;
     onClose();
-    await saveProjectAs(name.trim(), name.trim() === current);
+    await nameCurrentProject(clean);
+  };
+  const saveCopy = async () => {
+    if (!clean) return;
+    onClose();
+    await saveProjectAs(clean);
   };
   return (
     <Modal title={pl.file.saveAsTitle} onClose={onClose}>
+      <p className="modal__text modal__text--muted">{pl.file.saveAsText}</p>
       <label className="field">
         <span>{pl.file.nameLabel}</span>
         <input
@@ -99,7 +108,12 @@ function SaveAsDialog({ onClose }: { onClose: () => void }) {
         <button type="button" className="button" onClick={onClose}>
           {pl.file.cancel}
         </button>
-        <button type="button" className="button button--primary" disabled={!name.trim()} onClick={() => void save()}>
+        {current && (
+          <button type="button" className="button" title={pl.file.saveAsCopyHint} disabled={!clean} onClick={() => void saveCopy()}>
+            {pl.file.saveAsCopy}
+          </button>
+        )}
+        <button type="button" className="button button--primary" disabled={!clean || exists} onClick={() => void save()}>
           {pl.file.confirmSave}
         </button>
       </div>

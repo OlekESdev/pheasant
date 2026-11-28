@@ -7,6 +7,38 @@ import { validateProject } from './validate';
 
 export const AUTOSAVE_MS = 30_000;
 const LAST_KEY = 'sb.project.name';
+/** Nazwy nadane automatycznie (autozapis) — przy Ctrl+S program zapyta o prawdziwą nazwę. */
+const AUTO_KEY = 'sb.project.autoNames';
+
+function autoNames(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(AUTO_KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(-200) : [];
+  } catch {
+    return [];
+  }
+}
+function setAutoName(name: string, auto: boolean): void {
+  const list = autoNames().filter((n) => n !== name);
+  if (auto) list.push(name);
+  try {
+    localStorage.setItem(AUTO_KEY, JSON.stringify(list));
+  } catch {
+    // brak pamięci przeglądarki
+  }
+}
+/** Czy nazwę nadał program (np. „Beat 2026-11-28”), a nie użytkownik. */
+export function isAutoNamed(name: string | null): boolean {
+  return !name || autoNames().includes(name);
+}
+function rememberLast(name: string | null): void {
+  try {
+    if (name) localStorage.setItem(LAST_KEY, name);
+    else localStorage.removeItem(LAST_KEY);
+  } catch {
+    // brak pamięci przeglądarki
+  }
+}
 
 export function filesAvailable(): boolean {
   return !!window.beatmaker?.projects;
@@ -72,10 +104,95 @@ async function doSave(name?: string): Promise<boolean> {
 }
 
 /** Zapis pod nową nazwą; jeśli nazwa jest zajęta, dobiera wolną („Beat 2”). */
-export async function saveProjectAs(name: string, overwrite = false): Promise<boolean> {
+export async function saveProjectAs(name: string, overwrite = false, auto = false): Promise<boolean> {
   const a = api();
   const target = overwrite ? name : await a.projects.freeName(name);
-  return saveProjectFile(target);
+  const ok = await saveProjectFile(target);
+  const saved = useProject.getState().projectName;
+  if (ok && saved) setAutoName(saved, auto);
+  return ok;
+}
+
+/** Zmiana nazwy projektu na dysku (także otwartego — wtedy najpierw zapisuje zmiany). Zwraca nową nazwę albo null. */
+export async function renameProjectFile(from: string, to: string): Promise<string | null> {
+  const st = useProject.getState();
+  const current = st.projectName === from;
+  try {
+    if (current) await flushAutosave();
+    const name = await api().projects.rename(from, to);
+    setAutoName(from, false);
+    setAutoName(name, false);
+    if (current) {
+      useProject.getState().setFileState({ projectName: name });
+      rememberLast(name);
+    }
+    status(`Zmieniono nazwę na „${name}”`);
+    return name;
+  } catch (err) {
+    console.error(err);
+    status('Nie udało się zmienić nazwy (może jest już bit o tej nazwie?)', true);
+    return null;
+  }
+}
+
+/** Nadaje nazwę bieżącemu bitowi: zmiana nazwy zapisanego albo pierwszy zapis nowego. */
+export async function nameCurrentProject(name: string): Promise<boolean> {
+  const st = useProject.getState();
+  const clean = name.trim();
+  if (!clean) return false;
+  if (st.projectName) {
+    if (clean === st.projectName) {
+      setAutoName(clean, false);
+      return saveProjectFile();
+    }
+    const ok = !!(await renameProjectFile(st.projectName, clean));
+    if (ok) await saveProjectFile();
+    return ok;
+  }
+  return saveProjectAs(clean);
+}
+
+export async function duplicateProjectFile(name: string): Promise<string | null> {
+  try {
+    if (useProject.getState().projectName === name) await flushAutosave();
+    const copy = await api().projects.duplicate(name);
+    status(`Utworzono kopię „${copy}”`);
+    return copy;
+  } catch (err) {
+    console.error(err);
+    status('Nie udało się zrobić kopii', true);
+    return null;
+  }
+}
+
+/** Usuwa projekt do kosza (da się przywrócić). Otwarty projekt zamyka się (zaczyna się nowy, pusty). */
+export async function trashProjectFile(name: string): Promise<SbDeletedProject | null> {
+  try {
+    const st = useProject.getState();
+    const current = st.projectName === name;
+    if (current) await flushAutosave();
+    const d = await api().projects.trash(name);
+    setAutoName(name, false);
+    if (current) await newProject();
+    status(`Usunięto „${name}” — można przywrócić`);
+    return d;
+  } catch (err) {
+    console.error(err);
+    status('Nie udało się usunąć projektu', true);
+    return null;
+  }
+}
+
+export async function restoreProjectFile(id: string): Promise<string | null> {
+  try {
+    const name = await api().projects.restore(id);
+    status(`Przywrócono „${name}”`);
+    return name;
+  } catch (err) {
+    console.error(err);
+    status('Nie udało się przywrócić projektu', true);
+    return null;
+  }
 }
 
 export async function openProjectFile(name: string): Promise<boolean> {
@@ -136,9 +253,11 @@ export async function flushAutosave(): Promise<void> {
   const st = useProject.getState();
   if (!st.projectName) {
     // Projekt bez nazwy dostaje ją przy pierwszym autozapisie, żeby nic nie zginęło.
+    // Gotowy bit nosi nazwę szablonu; Ctrl+S i tak zapyta potem o własną nazwę.
     const today = new Date();
     const base = `Beat ${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    await saveProjectAs(base);
+    const fromDoc = st.doc.name && !/^(Mój beat|Pierwszy bit|Projekt)/i.test(st.doc.name) ? st.doc.name : null;
+    await saveProjectAs(fromDoc ?? base, false, true);
     return;
   }
   await saveProjectFile();

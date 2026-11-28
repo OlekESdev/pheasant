@@ -35,7 +35,7 @@ const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }
   undo: { group: 'edit', keywords: 'cofnij undo', run: () => useProject.getState().undo() },
   redo: { group: 'edit', keywords: 'ponów redo', run: () => useProject.getState().redo() },
   newProject: { group: 'file', keywords: 'nowy pusty projekt szablon trap drill boom bap lo-fi', run: () => useDialogs.getState().show('new') },
-  open: { group: 'file', keywords: 'otwórz wczytaj projekt', run: () => files() && useDialogs.getState().show('open') },
+  open: { group: 'file', keywords: 'otwórz wczytaj projekt moje bity biblioteka lista', run: () => files() && useProject.getState().showPanel('beats') },
   save: { group: 'file', keywords: 'zapisz save', run: saveCommand },
   saveAs: { group: 'file', keywords: 'zapisz jako nazwa', run: () => files() && useDialogs.getState().show('saveAs') },
   export: { group: 'file', keywords: 'eksport wav stems stemy plik render', run: () => useDialogs.getState().show('export') },

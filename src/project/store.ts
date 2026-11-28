@@ -44,7 +44,7 @@ export interface PianoRollPrefs {
   noteLength: number;
 }
 
-export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer' | 'playlist' | 'voice';
+export type PanelId = 'pianoRoll' | 'sequencer' | 'browser' | 'mixer' | 'playlist' | 'voice' | 'beats';
 export type PanelRequest = { id: PanelId; n: number; maximize?: boolean } | null;
 
 export type PlayMode = 'pattern' | 'song';

@@ -3,6 +3,16 @@
 interface SbProjectInfo {
   name: string;
   modified: number;
+  bpm?: number;
+  key?: { root: number; mode: string };
+  bars?: number;
+  sounds?: number;
+  vocal?: boolean;
+}
+interface SbDeletedProject {
+  id: string;
+  name: string;
+  deleted: number;
 }
 interface SbSampleFile {
   id: string;
@@ -22,6 +32,11 @@ interface BeatMakerApi {
     save(name: string, json: string, samples: SbSampleFile[]): Promise<{ name: string; changed: boolean }>;
     load(name: string): Promise<{ name: string; json: string; samples: SbSampleFile[] }>;
     showFolder(): Promise<void>;
+    rename(from: string, to: string): Promise<string>;
+    duplicate(name: string): Promise<string>;
+    trash(name: string): Promise<SbDeletedProject>;
+    listTrash(): Promise<SbDeletedProject[]>;
+    restore(id: string): Promise<string>;
   };
   readonly themes: {
     list(): Promise<{ file: string; text: string }[]>;

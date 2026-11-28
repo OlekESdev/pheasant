@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { addCc0, freeName, inside, isSampleId, isSettingsKey, listJson, listProjects, loadProject, MAX_VERSIONS, missingSamples, readCc0, readJson, readRegistry, safeName, saveProject, writeJson } from './storage';
+import { addCc0, duplicateProject, freeName, inside, isSampleId, isSettingsKey, listJson, listProjects, listTrashedProjects, loadProject, MAX_VERSIONS, missingSamples, projectExists, readCc0, readJson, readRegistry, renameProject, restoreProject, safeName, saveProject, trashProject, VERSIONS_DIR, writeJson } from './storage';
 
 let root = '';
 beforeEach(() => {
@@ -86,5 +86,49 @@ describe('biblioteka CC0', () => {
     expect(readRegistry(root)).toHaveLength(1);
     expect(() => addCc0(root, { ext: 'exe' }, bytes)).toThrow();
     expect(readCc0(root, '../x')).toBeNull();
+  });
+});
+
+describe('biblioteka bitów: zmiana nazwy, kopia, kosz', () => {
+  const mk = () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-lib-'));
+    const root = path.join(base, 'Projekty');
+    const trash = path.join(base, 'Usunięte projekty');
+    const json = JSON.stringify({ bpm: 142.4, key: { root: 9, mode: 'minor' }, channels: [{}, {}], arrangement: { clips: [{ start: 0, length: 64 }, { start: 64, length: 70 }] }, voice: { clips: [{}] } });
+    saveProject(root, 'Mój bit', json, [{ id: 'smp-a', name: 'a.wav', bytes: new Uint8Array([1, 2, 3]) }]);
+    return { root, trash };
+  };
+  it('lista zawiera tempo, tonację, długość i wokal', () => {
+    const { root } = mk();
+    expect(listProjects(root)[0]).toMatchObject({ name: 'Mój bit', bpm: 142, key: { root: 9, mode: 'minor' }, bars: 9, sounds: 2, vocal: true });
+  });
+  it('zmiana nazwy (też samej wielkości liter), zajęta nazwa = błąd', () => {
+    const { root } = mk();
+    expect(renameProject(root, 'Mój bit', 'Nocna jazda')).toBe('Nocna jazda');
+    expect(projectExists(root, 'Nocna jazda')).toBe(true);
+    expect(projectExists(root, 'Mój bit')).toBe(false);
+    expect(renameProject(root, 'Nocna jazda', 'nocna JAZDA')).toBe('nocna JAZDA');
+    expect(listProjects(root).map((p) => p.name)).toEqual(['nocna JAZDA']);
+    saveProject(root, 'Inny', '{}');
+    expect(() => renameProject(root, 'Inny', 'nocna JAZDA')).toThrow();
+  });
+  it('kopia z próbkami, bez historii', () => {
+    const { root } = mk();
+    saveProject(root, 'Mój bit', '{"bpm":90}');
+    const copy = duplicateProject(root, 'Mój bit');
+    expect(copy).toBe('Mój bit (kopia)');
+    expect(loadProject(root, copy).samples.map((s) => s.id)).toEqual(['smp-a']);
+    expect(fs.readdirSync(path.join(root, copy, VERSIONS_DIR))).toEqual([]);
+    expect(duplicateProject(root, 'Mój bit')).toBe('Mój bit (kopia) 2');
+  });
+  it('usunięcie przenosi do kosza, przywrócenie wraca (pod wolną nazwą)', () => {
+    const { root, trash } = mk();
+    const d = trashProject(root, trash, 'Mój bit', 1000);
+    expect(listProjects(root)).toEqual([]);
+    expect(listTrashedProjects(trash)).toEqual([d]);
+    saveProject(root, 'Mój bit', '{}');
+    expect(restoreProject(root, trash, d.id)).toBe('Mój bit 2');
+    expect(listTrashedProjects(trash)).toEqual([]);
+    expect(() => restoreProject(root, trash, '../x~1')).toThrow();
   });
 });

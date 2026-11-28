@@ -12,6 +12,7 @@ import { StepSequencer } from './sequencer/StepSequencer';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { MixerPanel } from './mixer/MixerPanel';
 import { VoiceStudio } from './voice/VoiceStudio';
+import { BeatLibrary } from './beats/BeatLibrary';
 
 /** Treść panelu: osobny korzeń React wewnątrz elementu dostarczonego przez dockview. */
 class ReactPanel implements IContentRenderer {
@@ -26,7 +27,7 @@ class ReactPanel implements IContentRenderer {
   init(): void {
     this.root = createRoot(this.element);
     const content =
-      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : this.name === 'playlist' ? <Playlist /> : this.name === 'voice' ? <VoiceStudio /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
+      this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : this.name === 'playlist' ? <Playlist /> : this.name === 'voice' ? <VoiceStudio /> : this.name === 'beats' ? <BeatLibrary /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
     this.root.render(content);
   }
 
@@ -45,6 +46,7 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
   compose: [
     { id: 'sequencer' },
     { id: 'browser', position: { referencePanel: 'sequencer', direction: 'left' }, width: 280 },
+    { id: 'beats', position: { referencePanel: 'browser', direction: 'within' }, inactive: true },
     { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'below' }, height: 320 },
     { id: 'playlist', position: { referencePanel: 'pianoRoll', direction: 'within' }, inactive: true },
     { id: 'mixer', position: { referencePanel: 'pianoRoll', direction: 'within' }, inactive: true },
@@ -53,6 +55,7 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
   arrange: [
     { id: 'playlist' },
     { id: 'browser', position: { referencePanel: 'playlist', direction: 'left' }, width: 260 },
+    { id: 'beats', position: { referencePanel: 'browser', direction: 'within' }, inactive: true },
     { id: 'sequencer', position: { referencePanel: 'playlist', direction: 'below' }, height: 300 },
     { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
     { id: 'mixer', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
@@ -61,6 +64,7 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
   mix: [
     { id: 'mixer' },
     { id: 'browser', position: { referencePanel: 'mixer', direction: 'left' }, width: 240 },
+    { id: 'beats', position: { referencePanel: 'browser', direction: 'within' }, inactive: true },
     { id: 'sequencer', position: { referencePanel: 'mixer', direction: 'below' }, height: 260 },
     { id: 'playlist', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
     { id: 'pianoRoll', position: { referencePanel: 'sequencer', direction: 'within' }, inactive: true },
@@ -69,6 +73,7 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
   vocal: [
     { id: 'voice' },
     { id: 'browser', position: { referencePanel: 'voice', direction: 'left' }, width: 240 },
+    { id: 'beats', position: { referencePanel: 'browser', direction: 'within' }, inactive: true },
     { id: 'playlist', position: { referencePanel: 'voice', direction: 'below' }, height: 240 },
     { id: 'sequencer', position: { referencePanel: 'playlist', direction: 'within' }, inactive: true },
     { id: 'mixer', position: { referencePanel: 'playlist', direction: 'within' }, inactive: true },
@@ -80,7 +85,8 @@ const DEFAULT_LAYOUTS: Record<WorkspaceId, PanelSpec[]> = {
 function addMissingPanels(api: DockviewApi, workspace: WorkspaceId): void {
   for (const p of DEFAULT_LAYOUTS[workspace]) {
     if (api.getPanel(p.id)) continue;
-    const ref = DEFAULT_LAYOUTS[workspace].map((x) => x.id).find((id) => id !== p.id && api.getPanel(id));
+    const preferred = p.position && 'referencePanel' in p.position ? (p.position.referencePanel as string) : null;
+    const ref = preferred && api.getPanel(preferred) ? preferred : DEFAULT_LAYOUTS[workspace].map((x) => x.id).find((id) => id !== p.id && api.getPanel(id));
     api.addPanel({
       id: p.id,
       component: p.id,

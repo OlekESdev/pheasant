@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { saveProjectFile } from '../../project/files';
+import { isAutoNamed, saveProjectFile } from '../../project/files';
 import { useProject } from '../../project/store';
 
 export type DialogId = 'open' | 'saveAs' | 'export' | 'palette' | 'glossary' | 'cc0' | 'new' | 'trash' | 'notice' | 'ideas' | 'howto' | null;
@@ -28,7 +28,9 @@ export const useDialogs = create<{
 /** Zapisz (Ctrl+S): pod bieżącą nazwą, a jeśli projekt jej nie ma — okno „Zapisz jako”. */
 export function saveCommand(): void {
   if (!window.beatmaker?.projects) return;
-  if (useProject.getState().projectName) void saveProjectFile();
+  const name = useProject.getState().projectName;
+  // Bit bez własnej nazwy (nowy albo nazwany automatycznie): najpierw zapytaj o nazwę.
+  if (name && !isAutoNamed(name)) void saveProjectFile();
   else useDialogs.getState().show('saveAs');
 }
 

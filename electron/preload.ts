@@ -6,6 +6,16 @@ import { contextBridge, ipcRenderer } from 'electron';
 export interface ProjectInfo {
   name: string;
   modified: number;
+  bpm?: number;
+  key?: { root: number; mode: string };
+  bars?: number;
+  sounds?: number;
+  vocal?: boolean;
+}
+export interface DeletedProject {
+  id: string;
+  name: string;
+  deleted: number;
 }
 export interface SampleFile {
   id: string;
@@ -47,6 +57,11 @@ const api = Object.freeze({
     save: (name: string, json: string, samples: SampleFile[]) => invoke<{ name: string; changed: boolean }>('project:save', name, json, samples),
     load: (name: string) => invoke<{ name: string; json: string; samples: SampleFile[] }>('project:load', name),
     showFolder: () => invoke<void>('project:showFolder'),
+    rename: (from: string, to: string) => invoke<string>('project:rename', from, to),
+    duplicate: (name: string) => invoke<string>('project:duplicate', name),
+    trash: (name: string) => invoke<DeletedProject>('project:trash', name),
+    listTrash: () => invoke<DeletedProject[]>('project:listTrash'),
+    restore: (id: string) => invoke<string>('project:restore', id),
   }),
   themes: Object.freeze({
     list: () => invoke<{ file: string; text: string }[]>('theme:list'),

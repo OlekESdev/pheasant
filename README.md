@@ -43,6 +43,11 @@ Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle d
 - **Importuj audio…** przy dłuższym nagraniu (np. całym bicie w MP3) wykrywa tempo, tnie nagranie na takty i proponuje ustawienie tempa projektu. Rozdzielenia gotowego MP3 na osobne instrumenty program nie robi.
 - **Plik → Kosz projektu** — usunięte dźwięki i patterny (30 ostatnich) do przywrócenia, także po ponownym otwarciu projektu.
 
+## Moje bity i nazwa bitu
+
+- **Nazwa bitu:** kliknij nazwę na górnym pasku (obok „Plik”) i wpisz nową — Enter zapisuje. Ctrl+S przy bicie bez własnej nazwy (nowy albo nazwany automatycznie, np. „Beat 2026-11-28”) najpierw zapyta o nazwę. W oknie zapisu jest też „Zapisz jako kopię”.
+- **Moje bity** (zakładka obok Przeglądarki, Plik → Moje bity, Ctrl+O): lista wszystkich zapisanych bitów z tempem, tonacją, długością i znaczkiem 🎤, jeśli jest wokal. ▶ odtwarza początek bitu bez otwierania go. Do tego: Otwórz (albo podwójne kliknięcie), ✎ zmień nazwę, ⧉ zrób kopię, 🗑 usuń. Usunięty bit można od razu cofnąć albo przywrócić później z listy „Ostatnio usunięte” (leży w folderze `Usunięte projekty`). Jest wyszukiwarka i sortowanie.
+
 ## Pojedynczy dźwięk na playliście (np. producer tag)
 
 W Playliście kliknij **„🎤 + Dźwięk (np. tag)”** i wybierz plik (WAV, MP3, OGG…). Dźwięk trafia na pędzel — kliknij na playliście w miejscu, gdzie ma zabrzmieć. Zagra raz, w całości, i będzie w eksporcie. Klip przesuwasz przeciągając, prawy brzeg go skraca, prawy przycisk usuwa, Ctrl+D kopiuje dalej. Głośność ustawisz w mikserze (dźwięk ma tam swój pasek). W liście „Pędzel” w grupie „Pojedynczy dźwięk” możesz też wybrać każdy inny dźwięk z projektu (np. crash albo efekt przejścia).
