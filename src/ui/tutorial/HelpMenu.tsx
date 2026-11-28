@@ -4,6 +4,8 @@ import { startTutorial, useTutorial } from '../../tutorial/tutorial';
 import { useDialogs } from '../file/dialogs';
 import { openIdeas, toggleCoach, useIdeas } from '../ideas/ideasState';
 import { resetHints, toggleHints, useHints } from '../hints/PanelHint';
+import { LANG } from '../../locale/lang';
+import { switchLanguage } from '../settings/LanguagePicker';
 
 export function HelpMenu() {
   const [open, setOpen] = useState(false);
@@ -58,6 +60,7 @@ export function HelpMenu() {
           <div className="menu__sep" />
           {item(pl.help.glossary, () => show('glossary'))}
           {item(pl.help.keys, () => toggleDrawer(true, 'keys'))}
+          {item(LANG === 'en' ? '🇵🇱 Polski' : '🇬🇧 English', () => void switchLanguage(LANG === 'en' ? 'pl' : 'en'))}
         </div>
       )}
     </div>

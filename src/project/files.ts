@@ -4,6 +4,7 @@ import { useProject } from './store';
 import type { ProjectDoc } from './types';
 import { createDefaultProject } from './defaultProject';
 import { validateProject } from './validate';
+import { t } from '../locale/lang';
 
 export const AUTOSAVE_MS = 30_000;
 const LAST_KEY = 'sb.project.name';
@@ -46,7 +47,7 @@ export function filesAvailable(): boolean {
 
 function api() {
   const a = window.beatmaker;
-  if (!a?.projects) throw new Error('Zapis plików działa tylko w programie (nie w przeglądarce).');
+  if (!a?.projects) throw new Error(t('Zapis plików działa tylko w programie (nie w przeglądarce).', 'Saving files only works in the app (not in a browser).'));
   return a;
 }
 
@@ -94,11 +95,11 @@ async function doSave(name?: string): Promise<boolean> {
     } catch {
       // brak pamięci przeglądarki
     }
-    status(`Zapisano „${res.name}”`);
+    status(t(`Zapisano „${res.name}”`, `Saved “${res.name}”`));
     return true;
   } catch (err) {
     console.error(err);
-    status('Nie udało się zapisać projektu', true);
+    status(t('Nie udało się zapisać projektu', 'Couldn’t save the project'), true);
     return false;
   }
 }
@@ -126,11 +127,11 @@ export async function renameProjectFile(from: string, to: string): Promise<strin
       useProject.getState().setFileState({ projectName: name });
       rememberLast(name);
     }
-    status(`Zmieniono nazwę na „${name}”`);
+    status(t(`Zmieniono nazwę na „${name}”`, `Renamed to “${name}”`));
     return name;
   } catch (err) {
     console.error(err);
-    status('Nie udało się zmienić nazwy (może jest już bit o tej nazwie?)', true);
+    status(t('Nie udało się zmienić nazwy (może jest już bit o tej nazwie?)', 'Couldn’t rename (maybe there’s already a beat with this name?)'), true);
     return null;
   }
 }
@@ -156,11 +157,11 @@ export async function duplicateProjectFile(name: string): Promise<string | null>
   try {
     if (useProject.getState().projectName === name) await flushAutosave();
     const copy = await api().projects.duplicate(name);
-    status(`Utworzono kopię „${copy}”`);
+    status(t(`Utworzono kopię „${copy}”`, `Created the copy “${copy}”`));
     return copy;
   } catch (err) {
     console.error(err);
-    status('Nie udało się zrobić kopii', true);
+    status(t('Nie udało się zrobić kopii', 'Couldn’t make a copy'), true);
     return null;
   }
 }
@@ -174,11 +175,11 @@ export async function trashProjectFile(name: string): Promise<SbDeletedProject |
     const d = await api().projects.trash(name);
     setAutoName(name, false);
     if (current) await newProject();
-    status(`Usunięto „${name}” — można przywrócić`);
+    status(t(`Usunięto „${name}” — można przywrócić`, `Deleted “${name}” — it can be restored`));
     return d;
   } catch (err) {
     console.error(err);
-    status('Nie udało się usunąć projektu', true);
+    status(t('Nie udało się usunąć projektu', 'Couldn’t delete the project'), true);
     return null;
   }
 }
@@ -186,11 +187,11 @@ export async function trashProjectFile(name: string): Promise<SbDeletedProject |
 export async function restoreProjectFile(id: string): Promise<string | null> {
   try {
     const name = await api().projects.restore(id);
-    status(`Przywrócono „${name}”`);
+    status(t(`Przywrócono „${name}”`, `Restored “${name}”`));
     return name;
   } catch (err) {
     console.error(err);
-    status('Nie udało się przywrócić projektu', true);
+    status(t('Nie udało się przywrócić projektu', 'Couldn’t restore the project'), true);
     return null;
   }
 }
@@ -217,11 +218,11 @@ export async function openProjectFile(name: string): Promise<boolean> {
     } catch {
       // brak pamięci przeglądarki
     }
-    status(`Otwarto „${res.name}”`);
+    status(t(`Otwarto „${res.name}”`, `Opened “${res.name}”`));
     return true;
   } catch (err) {
     console.error(err);
-    status('Nie udało się otworzyć projektu', true);
+    status(t('Nie udało się otworzyć projektu', 'Couldn’t open the project'), true);
     return false;
   }
 }
@@ -287,5 +288,5 @@ export async function openImported(doc: ProjectDoc): Promise<void> {
   st.loadDoc(doc);
   st.setFileState({ projectName: null, savedDoc: null });
   if (filesAvailable()) await saveProjectAs(doc.name || 'Import');
-  status(`Zaimportowano „${doc.name}”`);
+  status(t(`Zaimportowano „${doc.name}”`, `Imported “${doc.name}”`));
 }

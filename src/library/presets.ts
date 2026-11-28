@@ -1,6 +1,7 @@
 import type { LoopStyleId } from '../instruments/loops';
 import type { GeneratorKind, Params } from '../instruments/types';
 import { buildFactory } from './factory';
+import { t } from '../locale/lang';
 
 // Archetypy biblioteki: ręcznie dobrane ustawienia generatorów. Z nich `factory.ts` robi ~400 wariantów.
 
@@ -141,11 +142,11 @@ export const ARCHETYPES: readonly SoundPreset[] = [
   p('syn-house-stab', 'House Stab', 'synth', 'synth', { wave1: 2, wave2: 3, semi2: 7, detune: 10, mix: 0.4, cutoff: 2200, reso: 0.3, envAmt: 0.6, attack: 0.003, decay: 0.2, sustain: 0.05, release: 0.15, vibrato: 0, level: 0.5 }, 925, ['house', 'electronic', 'bright', 'short'], -10),
   p('syn-choir-ooh', 'Choir Ooh', 'synth', 'synth', { wave1: 1, wave2: 2, semi2: 0, detune: 10, mix: 0.35, cutoff: 1800, reso: 0, envAmt: 0, attack: 0.6, decay: 1.5, sustain: 0.9, release: 1.4, vibrato: 0.35, formant: 0.5, level: 0.6 }, 926, ['soul chop', 'r&b', 'choir', 'soft', 'warm'], -9),
   // Pętle do cięcia (generowane w tonacji i tempie projektu)
-  { id: 'loop-soul', name: 'Pętla Soul Keys', category: 'loop', kind: 'sampler', params: {}, seed: 201, tags: ['soul chop', 'warm', 'dusty', 'vinyl'], loop: 'soul', volume: -6 },
-  { id: 'loop-choir', name: 'Pętla Chór', category: 'loop', kind: 'sampler', params: {}, seed: 202, tags: ['soul chop', 'choir', 'epic'], loop: 'choir', volume: -6 },
-  { id: 'loop-strings', name: 'Pętla Smyczki', category: 'loop', kind: 'sampler', params: {}, seed: 203, tags: ['soul chop', 'strings', 'dark', 'drill'], loop: 'strings', volume: -7 },
-  { id: 'loop-lofi', name: 'Pętla Lo-fi Piano', category: 'loop', kind: 'sampler', params: {}, seed: 204, tags: ['lo-fi', 'laid-back', 'piano', 'dusty'], loop: 'lofi', volume: -6 },
-  { id: 'loop-guitar', name: 'Pętla Gitara', category: 'loop', kind: 'sampler', params: {}, seed: 205, tags: ['r&b', 'laid-back', 'guitar', 'warm'], loop: 'guitar', volume: -6 },
+  { id: 'loop-soul', name: t('Pętla Soul Keys', 'Soul Keys Loop'), category: 'loop', kind: 'sampler', params: {}, seed: 201, tags: ['soul chop', 'warm', 'dusty', 'vinyl'], loop: 'soul', volume: -6 },
+  { id: 'loop-choir', name: t('Pętla Chór', 'Choir Loop'), category: 'loop', kind: 'sampler', params: {}, seed: 202, tags: ['soul chop', 'choir', 'epic'], loop: 'choir', volume: -6 },
+  { id: 'loop-strings', name: t('Pętla Smyczki', 'Strings Loop'), category: 'loop', kind: 'sampler', params: {}, seed: 203, tags: ['soul chop', 'strings', 'dark', 'drill'], loop: 'strings', volume: -7 },
+  { id: 'loop-lofi', name: t('Pętla Lo-fi Piano', 'Lo-fi Piano Loop'), category: 'loop', kind: 'sampler', params: {}, seed: 204, tags: ['lo-fi', 'laid-back', 'piano', 'dusty'], loop: 'lofi', volume: -6 },
+  { id: 'loop-guitar', name: t('Pętla Gitara', 'Guitar Loop'), category: 'loop', kind: 'sampler', params: {}, seed: 205, tags: ['r&b', 'laid-back', 'guitar', 'warm'], loop: 'guitar', volume: -6 },
 ];
 
 export const PRESETS: readonly SoundPreset[] = buildFactory(ARCHETYPES);

@@ -1,6 +1,7 @@
 import { pl } from '../../locale/pl';
 import { useDialogs } from '../file/dialogs';
 import { HotkeyEditor } from './HotkeyEditor';
+import { LanguagePicker } from './LanguagePicker';
 import { ThemeEditor } from './ThemeEditor';
 
 /** Panel ustawień z prawej strony (nie zasłania programu, więc zmiany motywu widać od razu). */
@@ -25,7 +26,10 @@ export function SettingsDrawer() {
           ×
         </button>
       </div>
-      <div className="drawer__body">{tab === 'theme' ? <ThemeEditor /> : <HotkeyEditor />}</div>
+      <div className="drawer__body">
+        <LanguagePicker />
+        {tab === 'theme' ? <ThemeEditor /> : <HotkeyEditor />}
+      </div>
     </aside>
   );
 }

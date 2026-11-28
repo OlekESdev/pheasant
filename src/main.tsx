@@ -10,12 +10,14 @@ import { loadProject, saveProject } from './project/persistence';
 import { useProject } from './project/store';
 import { loadCc0 } from './library/cc0';
 import { initThemes } from './theme/themeStore';
+import { LANG } from './locale/lang';
 import { installTutorial } from './tutorial/tutorial';
 import { loadHotkeys } from './ui/actions';
 import { installHotkeys } from './ui/hotkeys';
 import { browserStorage } from './ui/layoutStorage';
 
 initThemes();
+document.documentElement.lang = LANG;
 
 // Wczytanie ostatniego bitu i autozapis co chwilę po każdej zmianie.
 const storage = browserStorage();

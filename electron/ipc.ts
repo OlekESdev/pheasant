@@ -27,6 +27,16 @@ import {
   type SampleFile,
 } from './storage';
 
+
+/** Język okna (ustawiony w programie) — do tytułów okien zapisu. */
+async function isEnglish(win: BrowserWindow): Promise<boolean> {
+  try {
+    return (await win.webContents.executeJavaScript("localStorage.getItem('sb.lang')", false)) === 'en';
+  } catch {
+    return false;
+  }
+}
+
 export function appFolders() {
   const base = path.join(app.getPath('documents'), 'Słuchaj Bażancie');
   return {
@@ -90,10 +100,11 @@ export function registerIpc(): void {
     if (bytes.byteLength > MAX_EXPORT_BYTES) throw new Error('za duży plik');
     fs.mkdirSync(dirs.exports, { recursive: true });
     const win = BrowserWindow.fromWebContents(e.sender)!;
+    const en = await isEnglish(win);
     const res = await dialog.showSaveDialog(win, {
-      title: 'Zapisz plik WAV',
+      title: en ? 'Save WAV file' : 'Zapisz plik WAV',
       defaultPath: path.join(dirs.exports, `${safeName(suggested, 'beat')}.wav`),
-      filters: [{ name: 'Plik WAV', extensions: ['wav'] }],
+      filters: [{ name: en ? 'WAV file' : 'Plik WAV', extensions: ['wav'] }],
       properties: ['showOverwriteConfirmation'],
     });
     if (res.canceled || !res.filePath) return null;
@@ -110,9 +121,10 @@ export function registerIpc(): void {
     if (bytes.byteLength > MAX_EXPORT_BYTES) throw new Error('za duży plik');
     fs.mkdirSync(dirs.exports, { recursive: true });
     const win = BrowserWindow.fromWebContents(e.sender)!;
-    const label = ext === 'wav' ? 'Plik WAV' : 'Plik OGG (Opus)';
+    const en = await isEnglish(win);
+    const label = ext === 'wav' ? (en ? 'WAV file' : 'Plik WAV') : en ? 'OGG file (Opus)' : 'Plik OGG (Opus)';
     const res = await dialog.showSaveDialog(win, {
-      title: `Zapisz ${label}`,
+      title: `${en ? 'Save' : 'Zapisz'} ${label}`,
       defaultPath: path.join(dirs.exports, `${safeName(suggested, 'wokal')}.${ext}`),
       filters: [{ name: label, extensions: [ext] }],
       properties: ['showOverwriteConfirmation'],
@@ -128,7 +140,8 @@ export function registerIpc(): void {
   handle('export:pickFolder', async (e) => {
     fs.mkdirSync(dirs.exports, { recursive: true });
     const win = BrowserWindow.fromWebContents(e.sender)!;
-    const res = await dialog.showOpenDialog(win, { title: 'Wybierz folder na stemy', defaultPath: dirs.exports, properties: ['openDirectory', 'createDirectory'] });
+    const en = await isEnglish(win);
+    const res = await dialog.showOpenDialog(win, { title: en ? 'Choose a folder for stems' : 'Wybierz folder na stemy', defaultPath: dirs.exports, properties: ['openDirectory', 'createDirectory'] });
     if (res.canceled || !res.filePaths[0]) return null;
     const token = res.filePaths[0];
     pickedFolders.add(token);
@@ -157,6 +170,9 @@ export function registerIpc(): void {
   });
   watchThemes(dirs.themes);
 
+  handle('app:reload', (e) => {
+    e.sender.reload();
+  });
   handle('settings:read', (_e, key: unknown) => (isSettingsKey(key) ? readJson(dirs.settings, key) : null));
   handle('settings:write', (_e, key: unknown, text: unknown) => {
     if (!isSettingsKey(key)) throw new Error('nieznane ustawienie');

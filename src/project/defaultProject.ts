@@ -2,6 +2,7 @@ import { findPreset } from '../library/presets';
 import { defaultMixer } from '../mixer/defaults';
 import { makeChannel } from './commands';
 import { MAX_STEPS, type Channel, type ProjectDoc } from './types';
+import { t } from '../locale/lang';
 
 /** Zamienia zapis typu "x...x...x...x..." (16 znaków) na kroki; powtarza na 4 takty. */
 export function stepPattern(bars: string[], velocity = 100): number[] {
@@ -42,7 +43,7 @@ export function createDefaultProject(): ProjectDoc {
   };
   return {
     version: 4,
-    name: 'Nowy bit',
+    name: t('Nowy bit', 'New beat'),
     bpm: 140,
     swing: 0,
     key: { root: 5, mode: 'minor' },

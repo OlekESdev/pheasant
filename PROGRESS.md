@@ -185,3 +185,8 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Generator pętli renderuje z zapasem 2,5 s i dokłada ogon na początek (`foldTail`), bez wyciszania brzegów — koniec pętli przechodzi w jej początek płynnie.
 - Poprawka: uderzenia samplera w step sequencerze grają cały dźwięk (wcześniej były ucinane po jednym kroku, przez co pętla „Do patternu” grała tylko początek).
 - `__sbRender` przyjmuje `probe` (sekundy) i zwraca głośność w oknach 10 ms (test łączeń). Testy: `audioClip.test.ts`, `loops.test.ts`.
+
+## Język angielski i układ okienek
+- `src/locale/en.ts`: pełne angielskie teksty (ten sam kształt co `pl.ts`, sprawdzany przez TypeScript — typ `Strings`). `src/locale/lang.ts`: `LANG` (z `localStorage['sb.lang']`) i `t(pl, en)` dla tekstów w lekcjach, podpowiedziach, gotowych pomysłach, szablonach, paletach i komunikatach zapisu. Eksport `pl` daje teksty w wybranym języku.
+- Przełącznik: Ustawienia (na górze, `LanguagePicker`) i menu Pomoc. Zmiana zapisuje bit i przeładowuje okno przez główny proces (`app:reload`), bo nawigacja ze strony jest zablokowana. Okna zapisu (WAV/OGG/stemy) też mają angielskie tytuły.
+- Okienka: przyciski w rogu każdej grupy (`GroupActions` w `DockArea.tsx`): ⧉ pływające okno / ⊟ przypnij, ⤢ powiększ. Włączone okna pływające (w granicach okna programu), kursor „łapki” na kartach, szerszy i podświetlany uchwyt zmiany rozmiaru. Podpowiedź o układzie okienek w sekwencerze i playliście, odpowiedź w „Jak to zrobić?”, krok „Okienka” w lekcji „Wycieczka”.

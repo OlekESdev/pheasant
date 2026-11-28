@@ -12,6 +12,7 @@ import { GlossaryDialog } from '../tutorial/GlossaryPanel';
 import { useDialogs } from './dialogs';
 import { LearningCenter } from '../tutorial/LearningCenter';
 import { NewProjectDialog, NoticeDialog, TrashDialog } from './ProjectDialogs';
+import { t } from '../../locale/lang';
 
 export function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {
   useEffect(() => {
@@ -70,7 +71,7 @@ function SaveAsDialog({ onClose }: { onClose: () => void }) {
   const current = useProject((s) => s.projectName);
   const auto = isAutoNamed(current);
   const docName = useProject((s) => s.doc.name);
-  const [name, setName] = useState(current && !auto ? current : current ?? docName ?? 'Mój bit');
+  const [name, setName] = useState(current && !auto ? current : current ?? docName ?? t('Mój bit', 'My beat'));
   const [exists, setExists] = useState(false);
   const clean = name.trim();
   useEffect(() => {

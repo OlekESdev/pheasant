@@ -88,6 +88,10 @@ Przestrzeń **Vocal** (Ctrl+4) albo zakładka **Voice Studio** w każdym układz
 
 ## Podpowiedzi przy pracy
 
+**Język:** program jest po polsku albo po angielsku — przełącznik w Ustawieniach (na górze) i w menu Pomoc. Po zmianie okno uruchamia się od nowa, bit zostaje zapisany.
+
+**Okienka po swojemu:** każde okienko złapiesz za kartę (nazwę) i przeciągniesz w inne miejsce — podświetlenie pokazuje, gdzie wyląduje. Cienką linię między okienkami przeciągasz, żeby zmienić ich wielkość. W rogu każdego okienka: „⧉” wyjmuje je jako pływające (przesuwasz je i zmieniasz rozmiar za brzegi; „⊟” przypina z powrotem), „⤢” powiększa na cały ekran. Układ zapamiętuje się osobno dla każdej przestrzeni (Compose, Arrange, Mix, Vocal); „Reset widoku” przywraca domyślny.
+
 **Klipy bez przerwy:** dwa (lub więcej) klipy tego samego dźwięku położone tuż obok siebie na playliście grają jak jeden: dźwięk leci dalej bez przerwy i bez kliknięcia na łączeniu (najprościej: zaznacz klip i Ctrl+D). Wbudowane pętle są tak zrobione, że ich koniec płynnie przechodzi w początek.
 
 **Płynne przejścia na playliście:** kliknij klip (np. początek refrenu), wybierz „✨ Przejście” i długość (od 1 uderzenia do 4 taktów). Do wyboru: pojawianie się od ciszy, wyciszenie, otwieranie filtra, zamulenie przed wejściem, cisza tuż przed wejściem (stop) i przyciszenie na zmianę części. Przejście trafia na linię automatyzacji mastera (głośność albo nowy filtr całego bitu), więc możesz je potem poprawić myszką. Cofniesz Ctrl+Z.

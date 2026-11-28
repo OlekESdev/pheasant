@@ -1,4 +1,4 @@
-import { createDockview, type DockviewApi, type IContentRenderer } from 'dockview';
+import { createDockview, type DockviewApi, type DockviewGroupPanel, type IContentRenderer, type IGroupHeaderProps, type IHeaderActionsRenderer } from 'dockview';
 import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { pl } from '../locale/pl';
@@ -43,6 +43,88 @@ class ReactPanel implements IContentRenderer {
     this.root = null;
     // Odmontowanie po bieżącej klatce, żeby nie przerywać renderowania Reacta.
     queueMicrotask(() => root?.unmount());
+  }
+}
+
+/**
+ * Przyciski w rogu każdej grupy okienek: wyjmij jako pływające okno / przypnij z powrotem oraz powiększ.
+ * Zwykły DOM (bez Reacta), bo dockview tworzy je sam przy każdej grupie.
+ */
+class GroupActions implements IHeaderActionsRenderer {
+  readonly element: HTMLElement;
+  private readonly floatBtn: HTMLButtonElement;
+  private readonly maxBtn: HTMLButtonElement;
+  private subs: { dispose(): void }[] = [];
+  private props: IGroupHeaderProps | null = null;
+
+  constructor(private readonly group: DockviewGroupPanel) {
+    this.element = document.createElement('div');
+    this.element.className = 'dock-actions';
+    this.floatBtn = this.button(() => this.toggleFloat());
+    this.maxBtn = this.button(() => this.toggleMax());
+    this.element.append(this.floatBtn, this.maxBtn);
+  }
+
+  private button(run: () => void): HTMLButtonElement {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dock-actions__btn';
+    // pointerdown nie może zaczynać przeciągania karty
+    b.addEventListener('pointerdown', (e) => e.stopPropagation());
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      run();
+    });
+    return b;
+  }
+
+  init(props: IGroupHeaderProps): void {
+    this.props = props;
+    this.subs.push(props.api.onDidLocationChange(() => this.refresh()));
+    this.subs.push(props.containerApi.onDidMaximizedGroupChange(() => this.refresh()));
+    this.refresh();
+  }
+
+  private floating(): boolean {
+    return this.props?.api.location.type === 'floating';
+  }
+
+  private refresh(): void {
+    const floating = this.floating();
+    this.floatBtn.textContent = floating ? '⊟' : '⧉';
+    this.floatBtn.title = floating ? pl.dock.dock : pl.dock.float;
+    this.floatBtn.setAttribute('aria-label', this.floatBtn.title);
+    const max = !!this.props?.api.isMaximized();
+    this.maxBtn.hidden = floating;
+    this.maxBtn.textContent = max ? '⤡' : '⤢';
+    this.maxBtn.title = max ? pl.dock.restore : pl.dock.maximize;
+    this.maxBtn.setAttribute('aria-label', this.maxBtn.title);
+  }
+
+  private toggleFloat(): void {
+    const p = this.props;
+    if (!p) return;
+    if (this.floating()) {
+      p.api.moveTo({ position: 'right' });
+      return;
+    }
+    if (p.api.isMaximized()) p.api.exitMaximized();
+    const host = p.containerApi.width;
+    const width = Math.min(720, Math.max(360, Math.round(host * 0.45)));
+    const height = Math.min(480, Math.max(260, Math.round(p.containerApi.height * 0.55)));
+    p.containerApi.addFloatingGroup(this.group, { width, height, x: Math.max(20, Math.round((host - width) / 2)), y: 60 });
+  }
+
+  private toggleMax(): void {
+    const p = this.props;
+    if (!p) return;
+    if (p.api.isMaximized()) p.api.exitMaximized();
+    else p.api.maximize();
+  }
+
+  dispose(): void {
+    for (const s of this.subs) s.dispose();
+    this.subs = [];
   }
 }
 
@@ -150,7 +232,8 @@ export function DockArea() {
 
     const api = createDockview(host, {
       createComponent: ({ name }) => new ReactPanel(name),
-      disableFloatingGroups: true,
+      floatingGroupBounds: 'boundedWithinViewport',
+      createRightHeaderActionComponent: (group) => new GroupActions(group),
       theme: { name: 'beatmaker', className: 'dockview-theme-dark', gap: 4 },
     });
     apiRef.current = api;

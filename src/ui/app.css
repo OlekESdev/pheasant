@@ -3410,3 +3410,69 @@ html:not([data-anim='off']) .voice__fx .voice__row {
   font-size: var(--p-font-size-xs);
   white-space: nowrap;
 }
+
+/* ---------- Wybór języka ---------- */
+.lang-picker {
+  margin-bottom: var(--p-space-4);
+}
+.lang-picker h3 {
+  margin: 0 0 var(--p-space-2);
+}
+
+/* ---------- Okienka: przyciski w rogu, uchwyty zmiany rozmiaru, okna pływające ---------- */
+.bm-dock .dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: 0 var(--p-space-1);
+}
+.bm-dock .dock-actions__btn {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--p-radius-sm);
+  background: transparent;
+  color: var(--s-text-muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--s-motion-fast, 120ms), background var(--s-motion-fast, 120ms);
+}
+.bm-dock .dv-groupview:hover .dock-actions__btn,
+.bm-dock .dock-actions__btn:focus-visible {
+  opacity: 1;
+}
+.bm-dock .dock-actions__btn:hover {
+  background: var(--s-bg-hover);
+  color: var(--s-text-primary);
+}
+.bm-dock .dock-actions__btn[hidden] {
+  display: none;
+}
+/* Karta da się złapać i przeciągnąć — pokaż to kursorem */
+.bm-dock .dv-tab {
+  cursor: grab;
+}
+.bm-dock .dv-tab:active {
+  cursor: grabbing;
+}
+/* Szerszy (niewidoczny) obszar chwytania linii między okienkami + wyraźny pasek po najechaniu */
+.bm-dock .dv-sash::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+.bm-dock .dv-sash:hover,
+.bm-dock .dv-sash.dv-active {
+  background: var(--s-accent-base) !important;
+  opacity: 0.7;
+}
+/* Okienko pływające: cień, żeby było widać, że leży nad resztą */
+.bm-dock .dv-resize-container {
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
+  border-radius: var(--c-panel-radius);
+}

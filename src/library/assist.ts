@@ -5,6 +5,7 @@ import { applyGroove, autoArrange, channelCategory, insertIdea } from './ideaCom
 import { progressionsFor, PROGRESSIONS, type IdeaKind } from './ideas';
 import { findPreset } from './presets';
 import { TEMPLATES, type Template } from './templates';
+import { t } from '../locale/lang';
 
 // Asystent „co dalej”: patrzy na projekt i podpowiada następny krok. Każdy krok da się zrobić jednym kliknięciem.
 
@@ -70,8 +71,8 @@ export function progFor(doc: ProjectDoc, remembered: string | null): string {
 
 const NEW_SOUND: Record<IdeaKind, { preset: string; name: string }> = {
   bass: { preset: '808-trap-long', name: '808' },
-  chords: { preset: 'syn-soul-keys', name: 'Klawisze' },
-  melody: { preset: 'syn-bell', name: 'Melodia' },
+  chords: { preset: 'syn-soul-keys', name: t('Klawisze', 'Keys') },
+  melody: { preset: 'syn-bell', name: t('Melodia', 'Melody') },
 };
 
 /** Dodaje (w razie potrzeby) dźwięk i wstawia do niego gotową partię. Zwraca komendy do wykonania po kolei oraz id dźwięku. */

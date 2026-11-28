@@ -1,5 +1,6 @@
 import { colorParts, getToken, setAccent, setToken, shade, withHex } from './adjust';
 import type { ThemeFile } from './types';
+import { t } from '../locale/lang';
 
 // Gotowe zestawy kolorów („palety”) i losowy motyw. Zmieniają tylko kolory — suwaki zostają.
 
@@ -16,16 +17,16 @@ export interface Palette {
 }
 
 export const PALETTES: readonly Palette[] = [
-  { id: 'ember', name: 'Żar', accent: '#ff7a2f', bg: '#08090a', channels: ['#ff7a2f', '#f5c451', '#3ecf8e', '#38c6d9', '#5aa9ff', '#a68bff', '#ff6fb5', '#ff5468'], backdrop: ['#7a3412', '#5a2410', '#2a1408', '#140a06'] },
+  { id: 'ember', name: t('Żar', 'Ember'), accent: '#ff7a2f', bg: '#08090a', channels: ['#ff7a2f', '#f5c451', '#3ecf8e', '#38c6d9', '#5aa9ff', '#a68bff', '#ff6fb5', '#ff5468'], backdrop: ['#7a3412', '#5a2410', '#2a1408', '#140a06'] },
   { id: 'ocean', name: 'Ocean', accent: '#2ec5ff', bg: '#05090f', channels: ['#2ec5ff', '#3ad6c4', '#5aa9ff', '#7f8cff', '#38e0a0', '#9bd7ff', '#4f7dff', '#1fb5a8'], backdrop: ['#0d4a7a', '#0b6a72', '#102a5c', '#061524'] },
   { id: 'neon', name: 'Neon', accent: '#ff2bd6', bg: '#07040d', channels: ['#ff2bd6', '#00f0ff', '#b6ff00', '#ffe600', '#8a5cff', '#ff6b2b', '#00ff9c', '#ff3b6b'], backdrop: ['#6a0f6e', '#0d3f7a', '#3a0d6a', '#0a0414'] },
-  { id: 'forest', name: 'Las', accent: '#5fd068', bg: '#060a07', channels: ['#5fd068', '#c8d65a', '#3fbf9a', '#8fd3a0', '#e0b75a', '#6fae4f', '#a8e06a', '#d98f4e'], backdrop: ['#24492a', '#3f6230', '#6f7a2a', '#0b140c'] },
-  { id: 'sunset', name: 'Zachód słońca', accent: '#ff5e62', bg: '#0c0607', channels: ['#ff5e62', '#ff9966', '#ffc371', '#f78fb3', '#c56cf0', '#ff7a5c', '#ffd56b', '#e66767'], backdrop: ['#8a2a3a', '#a8582a', '#4a1a4a', '#160809'] },
+  { id: 'forest', name: t('Las', 'Forest'), accent: '#5fd068', bg: '#060a07', channels: ['#5fd068', '#c8d65a', '#3fbf9a', '#8fd3a0', '#e0b75a', '#6fae4f', '#a8e06a', '#d98f4e'], backdrop: ['#24492a', '#3f6230', '#6f7a2a', '#0b140c'] },
+  { id: 'sunset', name: t('Zachód słońca', 'Sunset'), accent: '#ff5e62', bg: '#0c0607', channels: ['#ff5e62', '#ff9966', '#ffc371', '#f78fb3', '#c56cf0', '#ff7a5c', '#ffd56b', '#e66767'], backdrop: ['#8a2a3a', '#a8582a', '#4a1a4a', '#160809'] },
   { id: 'sakura', name: 'Sakura', accent: '#ff8fc8', bg: '#0d080b', channels: ['#ff8fc8', '#ffc4e1', '#c99bff', '#ffd1a8', '#9ad0ff', '#ff9fb0', '#e7b6ff', '#ffb3d1'], backdrop: ['#7a3a5c', '#5c3a7a', '#7a4a4a', '#150b11'] },
-  { id: 'gold', name: 'Złoto', accent: '#e8b84a', bg: '#0a0907', channels: ['#e8b84a', '#d6943a', '#f0d68a', '#b8a06a', '#e0c070', '#c98a2a', '#fff0b0', '#a87a3a'], backdrop: ['#6a4f12', '#4a3a14', '#2a2010', '#0e0b06'] },
-  { id: 'mono', name: 'Czerń i biel', accent: '#e6e6e6', bg: '#080808', channels: ['#f2f2f2', '#d0d0d0', '#b0b0b0', '#909090', '#e0e0e0', '#c0c0c0', '#a0a0a0', '#808080'], backdrop: ['#3a3a3a', '#2a2a2a', '#1a1a1a', '#0a0a0a'] },
-  { id: 'ice', name: 'Lód', accent: '#8fe3ff', bg: '#070a0d', channels: ['#8fe3ff', '#b8f0ff', '#a0c4ff', '#c8b8ff', '#9ff5e0', '#d8f6ff', '#7fb0ff', '#b0fff0'], backdrop: ['#2a5a7a', '#3a4a7a', '#1a3a4a', '#081218'] },
-  { id: 'lava', name: 'Lawa', accent: '#ff3d1f', bg: '#0b0504', channels: ['#ff3d1f', '#ff7a1f', '#ffb21f', '#ff1f4b', '#ff5c8a', '#ffd21f', '#e0401f', '#ff8a5c'], backdrop: ['#8a1a0a', '#7a3a0a', '#3a0a0a', '#120504'] },
+  { id: 'gold', name: t('Złoto', 'Gold'), accent: '#e8b84a', bg: '#0a0907', channels: ['#e8b84a', '#d6943a', '#f0d68a', '#b8a06a', '#e0c070', '#c98a2a', '#fff0b0', '#a87a3a'], backdrop: ['#6a4f12', '#4a3a14', '#2a2010', '#0e0b06'] },
+  { id: 'mono', name: t('Czerń i biel', 'Black & white'), accent: '#e6e6e6', bg: '#080808', channels: ['#f2f2f2', '#d0d0d0', '#b0b0b0', '#909090', '#e0e0e0', '#c0c0c0', '#a0a0a0', '#808080'], backdrop: ['#3a3a3a', '#2a2a2a', '#1a1a1a', '#0a0a0a'] },
+  { id: 'ice', name: t('Lód', 'Ice'), accent: '#8fe3ff', bg: '#070a0d', channels: ['#8fe3ff', '#b8f0ff', '#a0c4ff', '#c8b8ff', '#9ff5e0', '#d8f6ff', '#7fb0ff', '#b0fff0'], backdrop: ['#2a5a7a', '#3a4a7a', '#1a3a4a', '#081218'] },
+  { id: 'lava', name: t('Lawa', 'Lava'), accent: '#ff3d1f', bg: '#0b0504', channels: ['#ff3d1f', '#ff7a1f', '#ffb21f', '#ff1f4b', '#ff5c8a', '#ffd21f', '#e0401f', '#ff8a5c'], backdrop: ['#8a1a0a', '#7a3a0a', '#3a0a0a', '#120504'] },
 ];
 
 /** Czy tło motywu jest półprzezroczyste (szkło) — wtedy nie przyciemniamy szarości. */
@@ -84,7 +85,7 @@ export function randomPalette(rand: () => number = Math.random): Palette {
   const channels = Array.from({ length: 8 }, (_, i) => hsl((h + i * spread) % 360, 0.75, 0.6));
   return {
     id: 'random',
-    name: 'Losowa',
+    name: t('Losowa', 'Random'),
     accent: hsl(h, 0.85, 0.6),
     bg: hsl(h, 0.25, 0.035),
     channels,

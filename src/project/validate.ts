@@ -35,6 +35,7 @@ import {
   type TrashItem,
   MAX_TRASH,
 } from './types';
+import { t } from '../locale/lang';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, def: number, min: number, max: number) =>
@@ -300,7 +301,7 @@ export function validateProject(raw: unknown): ProjectDoc | null {
 
   return {
     version: 4,
-    name: typeof raw['name'] === 'string' && raw['name'].trim() ? raw['name'] : 'Nowy bit',
+    name: typeof raw['name'] === 'string' && raw['name'].trim() ? raw['name'] : t('Nowy bit', 'New beat'),
     bpm: num(raw['bpm'], 140, MIN_BPM, MAX_BPM),
     swing: num(raw['swing'], 0, 0, 100),
     key: { root: Math.round(num(key['root'], 5, 0, 11)), mode: key['mode'] === 'major' ? 'major' : 'minor' },

@@ -1,5 +1,9 @@
 // Wszystkie teksty interfejsu w jednym miejscu. Terminy muzyczne zostają po angielsku.
-export const pl = {
+// Wersja angielska: en.ts (ten sam kształt). Eksport `pl` to teksty w języku wybranym w Ustawieniach.
+import { en } from './en';
+import { LANG } from './lang';
+
+const plStrings = {
   app: {
     name: 'Słuchaj Bażancie',
     offline: 'Tryb offline',
@@ -18,7 +22,7 @@ export const pl = {
     resetLayout: 'Reset widoku',
     resetLayoutHint: 'Przywraca domyślne ułożenie paneli w tej przestrzeni',
     settings: 'Ustawienia',
-    settingsHint: 'Motyw, kolory, rozmiary i skróty klawiszowe (Ctrl+,)',
+    settingsHint: 'Język, motyw, kolory, rozmiary i skróty klawiszowe (Ctrl+,)',
     palette: 'Polecenia',
     paletteHint: 'Wyszukaj i uruchom dowolne polecenie (Ctrl+K)',
     undo: 'Cofnij (Ctrl+Z)',
@@ -153,6 +157,8 @@ export const pl = {
   settings: {
     title: 'Ustawienia',
     close: 'Zamknij ustawienia',
+    language: 'Język / Language',
+    languageHint: 'Po zmianie okno uruchomi się od nowa w wybranym języku. Twój bit zostanie zapisany (historia cofania zaczyna się od nowa).',
     tabTheme: 'Wygląd',
     tabKeys: 'Skróty',
     themes: 'Motyw',
@@ -219,6 +225,13 @@ export const pl = {
     pianoWarn: 'Ten klawisz gra też na pianinie — jako skrót przestanie grać.',
     resetKeys: 'Przywróć domyślne skróty',
     fixedKeys: 'Stałe: klawisze pianina, − / = (oktawa), Delete i strzałki w edytorach.',
+  },
+  dock: {
+    float: 'Wyjmij jako pływające okienko (możesz je przesuwać i zmieniać rozmiar za brzegi)',
+    dock: 'Przypnij z powrotem do układu',
+    maximize: 'Powiększ na cały ekran (dwuklik na karcie też działa)',
+    restore: 'Przywróć zwykły rozmiar',
+    tip: 'Okienka możesz przestawiać: złap kartę (nazwę okienka) i przeciągnij — podświetlenie pokaże, gdzie wyląduje. Cienką linię między okienkami przeciągnij, żeby zmienić ich wielkość. ⧉ wyjmuje okienko jako pływające, ⤢ powiększa.',
   },
   hints: {
     ok: 'Rozumiem',
@@ -464,7 +477,7 @@ export const pl = {
       { q: 'Gdzie są moje projekty?', a: 'Projekt zapisuje się sam. Panel „Moje bity” (Plik → Moje bity, Ctrl+O) pokazuje wszystkie bity: możesz je tam posłuchać, otworzyć, zmienić nazwę, skopiować albo usunąć (z możliwością przywrócenia).', go: 'beats' },
       { q: 'Jak zmienić nazwę bitu?', a: 'Kliknij nazwę bitu na górnym pasku (obok przycisku Plik) i wpisz nową. Ctrl+S przy bicie bez własnej nazwy też zapyta o nazwę.', go: null },
       { q: 'Jak grać na klawiaturze komputera?', a: 'Kliknij dźwięk, a potem graj klawiszami Z S X D C V G B H N J M (dolny rząd to białe klawisze pianina).', go: 'pianoRoll' },
-      { q: 'Okna się porozjeżdżały', a: 'Przycisk „Reset widoku” na górnym pasku przywraca domyślny układ.', go: null },
+      { q: 'Jak przestawiać okienka i zmieniać ich wielkość?', a: 'Złap okienko za kartę (jego nazwę) i przeciągnij w inne miejsce — podświetlenie pokaże, gdzie wyląduje. Cienką linię między okienkami przeciągnij, żeby zmienić ich wielkość. „⧉” wyjmuje okienko jako pływające, „⤢” powiększa je na cały ekran. „Reset widoku” na górnym pasku przywraca domyślny układ.', go: null },
       { q: 'Co znaczy to angielskie słowo?', a: 'Najedź na nie myszą — pokaże się wyjaśnienie. Cały słowniczek otwiera F1.', go: 'glossary' },
       { q: 'Chcę przejść naukę od początku', a: 'Pomoc → „Zacznij lekcję od nowa”. Lekcja prowadzi krok po kroku przez cały bit w ok. 15 minut.', go: 'lesson' },
     ] as { q: string; a: string; go: string | null }[],
@@ -1004,7 +1017,19 @@ export const pl = {
   keyModes: { minor: 'moll', major: 'dur' },
 } as const;
 
-export type Locale = typeof pl;
+/** Kształt tekstów bez dosłownych wartości — wspólny dla wszystkich języków. */
+type Widen<T> = T extends string
+  ? string
+  : T extends number
+    ? number
+    : T extends (...args: infer A) => infer R
+      ? (...args: A) => Widen<R>
+      : { readonly [K in keyof T]: Widen<T[K]> };
+export type Strings = Widen<typeof plStrings>;
+
+export const pl: Strings = LANG === 'en' ? en : plStrings;
+
+export type Locale = Strings;
 
 /** Nazwa nuty MIDI, np. 29 → „F1”. */
 export function noteName(midi: number): string {

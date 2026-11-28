@@ -53,6 +53,7 @@ interface BeatMakerApi {
   readonly settings: {
     read(key: 'skroty' | 'ustawienia'): Promise<string | null>;
     write(key: 'skroty' | 'ustawienia', text: string): Promise<void>;
+    reload(): Promise<void>;
   };
   readonly exports: {
     saveWav(suggested: string, bytes: ArrayBuffer): Promise<string | null>;

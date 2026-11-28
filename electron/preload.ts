@@ -85,6 +85,8 @@ const api = Object.freeze({
   settings: Object.freeze({
     read: (key: 'skroty' | 'ustawienia') => invoke<string | null>('settings:read', key),
     write: (key: 'skroty' | 'ustawienia', text: string) => invoke<void>('settings:write', key, text),
+    /** Przeładowanie okna (np. po zmianie języka) — robi to główny proces, bo nawigacja ze strony jest zablokowana. */
+    reload: () => invoke<void>('app:reload'),
   }),
   exports: Object.freeze({
     saveWav: (suggested: string, bytes: ArrayBuffer) => invoke<string | null>('export:wav', suggested, bytes),
