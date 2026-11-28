@@ -1,7 +1,23 @@
 // Voice Studio: nagrania wokalu, klipy na osi czasu i ustawienia obróbki. Zapisywane w projekcie (doc.voice).
 
-export type FxId = 'eq' | 'comp' | 'deess' | 'reverb' | 'delay';
-export const FX_IDS: readonly FxId[] = ['eq', 'comp', 'deess', 'reverb', 'delay'];
+export type FxId = 'eq' | 'comp' | 'deess' | 'reverb' | 'delay' | 'sat' | 'filter' | 'lofi' | 'chorus' | 'double' | 'phaser';
+export const FX_IDS: readonly FxId[] = ['eq', 'comp', 'deess', 'reverb', 'delay', 'sat', 'filter', 'lofi', 'chorus', 'double', 'phaser'];
+/** Efekty, które robią z mono stereo (działają na obu kanałach naraz). */
+export const STEREO_FX: readonly FxId[] = ['reverb', 'delay', 'chorus', 'double'];
+/** Filtr: 0 = dolnoprzepustowy (ciemno), 1 = górnoprzepustowy (cienko), 2 = pasmowy (telefon/megafon). */
+export type FilterMode = 0 | 1 | 2;
+
+/** Pełna kolejność efektów: zapisana kolejność + brakujące (np. nowe efekty w starszych projektach) na końcu, przed pogłosem. */
+export function fullOrder(order: readonly FxId[]): FxId[] {
+  const out = [...new Set(order.filter((x) => FX_IDS.includes(x)))];
+  for (const id of FX_IDS) {
+    if (out.includes(id)) continue;
+    const rv = out.indexOf('delay');
+    if (rv >= 0 && !STEREO_FX.includes(id)) out.splice(rv, 0, id);
+    else out.push(id);
+  }
+  return out;
+}
 export type ScaleMode = 'major' | 'minor' | 'chromatic';
 
 export interface VoiceTake {
@@ -37,6 +53,18 @@ export interface VoiceSettings {
   deess: { on: boolean; freq: number; threshold: number; amount: number };
   reverb: { on: boolean; mix: number; size: number; damp: number };
   delay: { on: boolean; mix: number; time: number; feedback: number };
+  /** Przester / saturacja: ciepło albo agresja. drive w dB, tone w Hz. */
+  sat: { on: boolean; drive: number; tone: number; mix: number };
+  /** Filtr z rezonansem (telefon, megafon, „spod wody”). */
+  filter: { on: boolean; mode: number; freq: number; reso: number; mix: number };
+  /** Lo-fi: mniej bitów i niższa częstotliwość = brudny, cyfrowy dźwięk. */
+  lofi: { on: boolean; bits: number; rate: number; mix: number };
+  /** Chorus: kilka lekko rozstrojonych kopii — szeroki, „błyszczący” głos. */
+  chorus: { on: boolean; rate: number; depth: number; mix: number };
+  /** Dubel (double): jakby nagrać to samo dwa razy — głos na lewo i prawo. */
+  double: { on: boolean; width: number; mix: number };
+  /** Phaser: wirujący, psychodeliczny ruch. */
+  phaser: { on: boolean; rate: number; depth: number; feedback: number; mix: number };
   out: { limiter: boolean; ceiling: number; gain: number };
   /** A/B: true = słychać surowy wokal (bez żadnej obróbki). */
   bypass: boolean;
@@ -54,15 +82,32 @@ export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
   denoise: { on: false, amount: 0.6, sensitivity: 0.5 },
   gate: { on: false, threshold: -45, ratio: 4, range: 30, attack: 2, release: 120 },
   tune: { on: false, root: 5, mode: 'minor', speed: 40, humanize: 0.3, formant: 0, shift: 0 },
-  order: ['eq', 'comp', 'deess', 'delay', 'reverb'],
+  order: fullOrder(['eq', 'comp', 'deess', 'delay', 'reverb']),
   eq: { on: true, hpf: 90, mid: 0, midFreq: 400, presence: 2, air: 2 },
   comp: { on: true, threshold: -20, ratio: 3, attack: 8, release: 120, makeup: 4 },
   deess: { on: false, freq: 6500, threshold: -30, amount: 0.6 },
   reverb: { on: false, mix: 0.18, size: 0.5, damp: 0.5 },
   delay: { on: false, mix: 0.15, time: 0.25, feedback: 0.3 },
+  sat: { on: false, drive: 8, tone: 6000, mix: 0.5 },
+  filter: { on: false, mode: 2, freq: 1500, reso: 1.2, mix: 1 },
+  lofi: { on: false, bits: 10, rate: 12000, mix: 0.6 },
+  chorus: { on: false, rate: 0.8, depth: 3, mix: 0.4 },
+  double: { on: false, width: 0.7, mix: 0.5 },
+  phaser: { on: false, rate: 0.4, depth: 0.7, feedback: 0.5, mix: 0.5 },
   out: { limiter: true, ceiling: -1, gain: 0 },
   bypass: false,
 };
+
+/** Efekty kreatywne wyłączone — punkt wyjścia presetów (preset włącza tylko te, których chce). */
+const CREATIVE_OFF = (s: VoiceSettings): VoiceSettings => ({
+  ...s,
+  sat: { ...s.sat, on: false },
+  filter: { ...s.filter, on: false },
+  lofi: { ...s.lofi, on: false },
+  chorus: { ...s.chorus, on: false },
+  double: { ...s.double, on: false },
+  phaser: { ...s.phaser, on: false },
+});
 
 export function emptySession(): VoiceSession {
   return { takes: [], clips: [], settings: structuredClone(DEFAULT_VOICE_SETTINGS), volume: 0 };
@@ -70,7 +115,8 @@ export function emptySession(): VoiceSession {
 
 export type PresetId =
   | 'podcast' | 'pop' | 'trap' | 'radio'
-  | 'clean' | 'rapClean' | 'rapHard' | 'drill' | 'rnb' | 'lofi' | 'adlib' | 'backing' | 'whisper' | 'stadium' | 'phone' | 'deep';
+  | 'clean' | 'rapClean' | 'rapHard' | 'drill' | 'rnb' | 'lofi' | 'adlib' | 'backing' | 'whisper' | 'stadium' | 'phone' | 'deep'
+  | 'wide' | 'distorted' | 'megaphone' | 'underwater' | 'tape' | 'psych' | 'robotDirty' | 'dreamy';
 
 /** Presety samego strojenia (Auto-Tune): tylko szybkość, naturalność, barwa i transpozycja — tonacja zostaje. */
 export type TunePresetId = 'natural' | 'light' | 'rnb' | 'melodic' | 'hard' | 'robot' | 'deepVoice' | 'highVoice' | 'octDown' | 'octUp' | 'giant' | 'kid';
@@ -91,7 +137,7 @@ export const TUNE_PRESETS: Record<TunePresetId, TunePatch> = {
 };
 
 /** Presety łańcucha (nie zmieniają tonacji strojenia — ta pochodzi z projektu). */
-export const VOICE_PRESETS: Record<PresetId, (s: VoiceSettings) => VoiceSettings> = {
+const BASE_PRESETS: Record<PresetId, (s: VoiceSettings) => VoiceSettings> = {
   podcast: (s) => ({
     ...s,
     denoise: { on: true, amount: 0.7, sensitivity: 0.5 },
@@ -299,4 +345,67 @@ export const VOICE_PRESETS: Record<PresetId, (s: VoiceSettings) => VoiceSettings
     delay: { ...s.delay, on: false },
     out: { limiter: true, ceiling: -1, gain: 1 },
   }),
+  wide: (s) => ({
+    ...BASE_PRESETS.rapClean(s),
+    double: { on: true, width: 0.85, mix: 0.55 },
+    chorus: { on: true, rate: 0.6, depth: 2.5, mix: 0.2 },
+    reverb: { on: true, mix: 0.16, size: 0.55, damp: 0.5 },
+  }),
+  distorted: (s) => ({
+    ...BASE_PRESETS.rapHard(s),
+    order: ['eq', 'comp', 'sat', 'filter', 'deess', 'delay', 'reverb'],
+    sat: { on: true, drive: 18, tone: 5000, mix: 0.75 },
+    filter: { on: true, mode: 1, freq: 250, reso: 0.8, mix: 1 },
+  }),
+  megaphone: (s) => ({
+    ...BASE_PRESETS.rapHard(s),
+    order: ['comp', 'filter', 'sat', 'eq', 'deess', 'delay', 'reverb'],
+    filter: { on: true, mode: 2, freq: 1800, reso: 2.5, mix: 1 },
+    sat: { on: true, drive: 14, tone: 4500, mix: 0.8 },
+    eq: { on: true, hpf: 350, mid: 6, midFreq: 1600, presence: 2, air: -12 },
+    delay: { on: true, mix: 0.12, time: 0.18, feedback: 0.25 },
+  }),
+  underwater: (s) => ({
+    ...BASE_PRESETS.clean(s),
+    filter: { on: true, mode: 0, freq: 600, reso: 3, mix: 1 },
+    chorus: { on: true, rate: 0.3, depth: 6, mix: 0.5 },
+    reverb: { on: true, mix: 0.35, size: 0.8, damp: 0.9 },
+  }),
+  tape: (s) => ({
+    ...BASE_PRESETS.lofi(s),
+    sat: { on: true, drive: 10, tone: 7000, mix: 0.6 },
+    lofi: { on: true, bits: 12, rate: 16000, mix: 0.5 },
+    chorus: { on: true, rate: 0.25, depth: 1.5, mix: 0.25 },
+  }),
+  psych: (s) => ({
+    ...BASE_PRESETS.pop(s),
+    phaser: { on: true, rate: 0.35, depth: 0.85, feedback: 0.6, mix: 0.6 },
+    chorus: { on: true, rate: 1.2, depth: 4, mix: 0.35 },
+    delay: { on: true, mix: 0.3, time: 0.5, feedback: 0.5 },
+    reverb: { on: true, mix: 0.35, size: 0.85, damp: 0.4 },
+  }),
+  robotDirty: (s) => ({
+    ...BASE_PRESETS.trap(s),
+    lofi: { on: true, bits: 6, rate: 8000, mix: 0.55 },
+    sat: { on: true, drive: 12, tone: 6000, mix: 0.5 },
+  }),
+  dreamy: (s) => ({
+    ...BASE_PRESETS.rnb(s),
+    double: { on: true, width: 0.7, mix: 0.4 },
+    chorus: { on: true, rate: 0.5, depth: 3.5, mix: 0.35 },
+    reverb: { on: true, mix: 0.45, size: 0.95, damp: 0.35 },
+    delay: { on: true, mix: 0.25, time: 0.5, feedback: 0.45 },
+  }),
 };
+
+
+/** Presety łańcucha: najpierw efekty kreatywne wyłączone, potem ustawienia presetu, na końcu pełna kolejność efektów. */
+export const VOICE_PRESETS = Object.fromEntries(
+  (Object.keys(BASE_PRESETS) as PresetId[]).map((id) => [
+    id,
+    (s: VoiceSettings): VoiceSettings => {
+      const r = BASE_PRESETS[id](CREATIVE_OFF(s));
+      return { ...r, order: fullOrder(r.order) };
+    },
+  ]),
+) as Record<PresetId, (s: VoiceSettings) => VoiceSettings>;

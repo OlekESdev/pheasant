@@ -3,7 +3,7 @@ import { DockArea } from './ui/DockArea';
 import { FileDialogs } from './ui/file/FileDialogs';
 import { SettingsDrawer } from './ui/settings/SettingsDrawer';
 import { GlossaryTip } from './ui/tutorial/GlossaryPanel';
-import { LessonOffer, TutorialOverlay } from './ui/tutorial/TutorialOverlay';
+import { LessonOffer, TutorialOverlay, TutorialPill } from './ui/tutorial/TutorialOverlay';
 import { StatusBar } from './ui/StatusBar';
 import { TopBar } from './ui/TopBar';
 
@@ -20,6 +20,7 @@ export function App() {
       <FileDialogs />
       <TutorialOverlay />
       <LessonOffer />
+      <TutorialPill />
       <GlossaryTip />
     </div>
   );

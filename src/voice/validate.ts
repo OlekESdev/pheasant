@@ -1,4 +1,4 @@
-import { DEFAULT_VOICE_SETTINGS, FX_IDS, type FxId, type VoiceClip, type VoiceSession, type VoiceSettings, type VoiceTake } from './types';
+import { DEFAULT_VOICE_SETTINGS, FX_IDS, fullOrder, type FxId, type VoiceClip, type VoiceSession, type VoiceSettings, type VoiceTake } from './types';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, def: number, min: number, max: number) =>
@@ -30,8 +30,7 @@ export function validateSettings(raw: unknown): VoiceSettings {
   const r = isObj(raw) ? raw : {};
   const d = DEFAULT_VOICE_SETTINGS;
   const order = Array.isArray(r['order']) ? (r['order'] as unknown[]).filter((x): x is FxId => FX_IDS.includes(x as FxId)) : [];
-  const uniq = [...new Set(order)];
-  for (const id of FX_IDS) if (!uniq.includes(id)) uniq.push(id);
+  const uniq = fullOrder(order);
   const tuneRaw = isObj(r['tune']) ? r['tune'] : {};
   return {
     denoise: group(r['denoise'], d.denoise, { amount: [0, 1], sensitivity: [0, 1] }),
@@ -47,6 +46,12 @@ export function validateSettings(raw: unknown): VoiceSettings {
     deess: group(r['deess'], d.deess, { freq: [3000, 10000], threshold: [-60, 0], amount: [0, 1] }),
     reverb: group(r['reverb'], d.reverb, { mix: [0, 1], size: [0, 1], damp: [0, 1] }),
     delay: group(r['delay'], d.delay, { mix: [0, 1], time: [0.02, 2], feedback: [0, 0.9] }),
+    sat: group(r['sat'], d.sat, { drive: [0, 30], tone: [800, 16000], mix: [0, 1] }),
+    filter: { ...group(r['filter'], d.filter, { freq: [80, 16000], reso: [0.3, 10], mix: [0, 1] }), mode: [0, 1, 2].includes((isObj(r['filter']) ? r['filter']['mode'] : undefined) as number) ? ((r['filter'] as Record<string, number>)['mode'] as number) : d.filter.mode },
+    lofi: group(r['lofi'], d.lofi, { bits: [3, 16], rate: [1000, 44100], mix: [0, 1] }),
+    chorus: group(r['chorus'], d.chorus, { rate: [0.05, 6], depth: [0.2, 10], mix: [0, 1] }),
+    double: group(r['double'], d.double, { width: [0, 1], mix: [0, 1] }),
+    phaser: group(r['phaser'], d.phaser, { rate: [0.05, 5], depth: [0, 1], feedback: [0, 0.9], mix: [0, 1] }),
     out: group(r['out'], d.out, { ceiling: [-12, 0], gain: [-24, 24] }),
     bypass: bool(r['bypass'], false),
   };

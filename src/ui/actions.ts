@@ -2,7 +2,7 @@ import { openIdeas, runTip, toggleCoach } from './ideas/ideasState';
 import { create } from 'zustand';
 import { pl } from '../locale/pl';
 import { useProject, type WorkspaceId } from '../project/store';
-import { setActiveTheme } from '../theme/themeStore';
+import { setActiveTheme, randomTheme } from '../theme/themeStore';
 import { startTutorial } from '../tutorial/tutorial';
 import { saveCommand, useDialogs } from './file/dialogs';
 import { importBeatCommand } from './file/importBeatAction';
@@ -55,7 +55,9 @@ const RUN: Record<ActionId, { group: string; keywords: string; run: () => void }
   themeGraphite: { group: 'theme', keywords: 'motyw graphite ciemny', run: () => setActiveTheme('graphite') },
   themeFlat: { group: 'theme', keywords: 'motyw flat szary płaski', run: () => setActiveTheme('flat') },
   themeGlass: { group: 'theme', keywords: 'motyw glass szkło rozmycie', run: () => setActiveTheme('glass') },
-  lesson: { group: 'help', keywords: 'lekcja samouczek pierwszy bit nauka pomoc', run: () => void startTutorial() },
+  lesson: { group: 'help', keywords: 'lekcja samouczek pierwszy bit nauka pomoc', run: () => void startTutorial(false, 'first-beat') },
+  learn: { group: 'help', keywords: 'centrum nauki lekcje samouczek tutorial kurs nauka', run: () => useDialogs.getState().show('learn') },
+  randomLook: { group: 'theme', keywords: 'losuj wygląd kolory paleta motyw losowy', run: () => randomTheme(pl.settings.randomLabel) },
   importBeat: { group: 'file', keywords: 'import midi mid flp fl studio bit nuty', run: () => void importBeatCommand() },
   trash: { group: 'file', keywords: 'kosz przywróć usunięte', run: () => useDialogs.getState().show('trash') },
   cc0Import: { group: 'file', keywords: 'cc0 import biblioteka sample freesound licencja', run: () => useDialogs.getState().show('cc0') },

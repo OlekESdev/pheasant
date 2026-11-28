@@ -3,17 +3,18 @@ import { pl } from '../../locale/pl';
 import { startTutorial, useTutorial } from '../../tutorial/tutorial';
 import { useDialogs } from '../file/dialogs';
 import { openIdeas, toggleCoach, useIdeas } from '../ideas/ideasState';
+import { resetHints, toggleHints, useHints } from '../hints/PanelHint';
 
 export function HelpMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const step = useTutorial((s) => s.step);
-  const finished = useTutorial((s) => s.finished);
+  const fb = useTutorial((s) => s.lessons['first-beat']);
   const active = useTutorial((s) => s.active);
   const show = useDialogs((s) => s.show);
   const toggleDrawer = useDialogs((s) => s.toggleDrawer);
   const coachOn = useIdeas((s) => s.coachOn);
-  const canResume = !finished && step > 0;
+  const hintsOn = useHints((s) => s.on);
+  const canResume = !!fb && !fb.finished && fb.step > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -46,12 +47,14 @@ export function HelpMenu() {
       </button>
       {open && (
         <div className="menu menu--right" role="menu">
-          {item(canResume ? pl.help.resume : pl.help.lesson, () => void startTutorial(), active)}
-          {item(pl.help.restart, () => void startTutorial(true))}
+          {item(pl.help.center, () => show('learn'))}
+          {item(canResume ? pl.help.resume : pl.help.lesson, () => void startTutorial(false, 'first-beat'), active)}
           <div className="menu__sep" />
           {item(pl.help.howTo, () => show('howto'))}
           {item(pl.help.ideas, () => openIdeas())}
           {item(coachOn ? pl.coach.hide : pl.coach.show, () => toggleCoach())}
+          {item(hintsOn ? pl.hints.menuOn : pl.hints.menuOff, () => toggleHints())}
+          {item(pl.hints.reset, () => resetHints())}
           <div className="menu__sep" />
           {item(pl.help.glossary, () => show('glossary'))}
           {item(pl.help.keys, () => toggleDrawer(true, 'keys'))}

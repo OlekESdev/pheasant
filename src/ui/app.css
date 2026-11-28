@@ -3331,3 +3331,75 @@ button.template {
   font-size: var(--p-font-size-xs);
   font-style: normal;
 }
+
+/* ---------- Wokal: efekty kreatywne ---------- */
+.voice__fx.is-creative.is-off .voice__row {
+  display: none;
+}
+
+.voice__fx-head {
+  gap: var(--p-space-2);
+}
+
+.voice__fx-head > :first-child {
+  margin-right: auto;
+}
+
+.voice__fx-badge {
+  padding: 0 var(--p-space-2);
+  border-radius: var(--p-radius-full);
+  background: var(--s-accent-soft);
+  color: var(--s-accent-base);
+  font-size: var(--p-font-size-xs);
+}
+
+.segment--sm .segment__item {
+  height: calc(var(--c-button-height) - 8px);
+  padding: 0 var(--p-space-2);
+  font-size: var(--p-font-size-xs);
+}
+
+html:not([data-anim='off']) .voice__fx .voice__row {
+  animation: m-rise var(--s-motion-normal) var(--s-motion-easing);
+}
+
+/* ---------- Pasek górny: przy długiej nazwie bitu nic na siebie nie nachodzi ---------- */
+.topbar > .filemenu,
+.topbar > nav.segment,
+.topbar > .transport,
+.topbar__actions {
+  flex-shrink: 0;
+}
+
+.topbar__brand {
+  min-width: 26px;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+.topbar__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar .filemenu__name {
+  max-width: 140px;
+}
+
+@media (max-width: 1560px) {
+  .topbar__name {
+    display: none;
+  }
+}
+
+@media (max-width: 1500px) {
+  .topbar {
+    gap: var(--p-space-2);
+  }
+}
+
+/* Podświetlanie w lekcji przewija element do widoku — główny obszar nie może się przesunąć w bok. */
+.app,
+.app__main {
+  overflow: clip;
+}

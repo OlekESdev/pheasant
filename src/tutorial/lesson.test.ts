@@ -5,13 +5,16 @@ import { addTake, setVoiceSettings } from '../voice/commands';
 import { VOICE_PRESETS } from '../voice/types';
 import type { ProjectDoc } from '../project/types';
 import { FIRST_BEAT } from './lessons/firstBeat';
+import { LESSONS } from './lessons';
+import { FACTORY_THEMES } from '../theme/themeStore';
 import type { TutorialCtx } from './types';
 
 /** Przechodzi lekcję tak, jak użytkownik: każdy krok najpierw NIE jest spełniony, po akcji — jest. */
 describe('lekcja „Pierwszy bit”', () => {
   it('każdy krok kończy się dopiero po wykonaniu akcji, a cała lekcja kończy się eksportem', () => {
     let doc: ProjectDoc = createPracticeProject();
-    const ctx: Omit<TutorialCtx, 'doc' | 'base'> = { playing: false, playMode: 'pattern', selectedChannelId: 'ch-kick', exported: false };
+    const th = FACTORY_THEMES[0]!;
+    const ctx: Omit<TutorialCtx, 'doc' | 'base'> = { playing: false, playMode: 'pattern', selectedChannelId: 'ch-kick', exported: false, workspace: 'compose', dialog: null, drawer: false, drawerTab: 'theme', theme: th, baseTheme: th, projectName: null, shownPanels: [] };
     const run = (...cmds: Command[]) => {
       for (const c of cmds) doc = c.apply(doc);
     };
@@ -64,5 +67,29 @@ describe('lekcja „Pierwszy bit”', () => {
     expect(d.channels.map((c) => c.id)).toEqual(['ch-kick', 'ch-clap', 'ch-hat', 'ch-808']);
     expect(Object.values(d.patterns[0]!.steps).every((s) => s.every((v) => v === 0))).toBe(true);
     expect(d.arrangement.clips).toEqual([]);
+  });
+});
+
+describe('Centrum nauki', () => {
+  it('każda lekcja ma unikalne kroki, opis i kończy się przyciskiem', () => {
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+    for (const l of LESSONS) {
+      expect(l.description.length, l.id).toBeGreaterThan(10);
+      expect(l.minutes).toBeGreaterThan(0);
+      expect(new Set(l.steps.map((s) => s.id)).size, l.id).toBe(l.steps.length);
+      for (const s of l.steps) {
+        expect(!!s.check || !!s.button, `${l.id}/${s.id}: brak warunku i przycisku`).toBe(true);
+        if (s.check && !s.button) expect(!!s.demo || s.id === 'record', `${l.id}/${s.id}: brak „Zrób to za mnie”`).toBe(true);
+      }
+      expect(l.steps.at(-1)!.button, l.id).toBeTruthy();
+    }
+  });
+  it('projekty ćwiczebne lekcji są poprawne', () => {
+    for (const l of LESSONS) {
+      if (typeof l.practice !== 'function') continue;
+      const d = l.practice();
+      expect(d.channels.length, l.id).toBeGreaterThan(0);
+      expect(d.patterns.length, l.id).toBeGreaterThan(0);
+    }
   });
 });

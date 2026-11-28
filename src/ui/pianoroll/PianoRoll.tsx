@@ -508,7 +508,7 @@ export function PianoRoll() {
             </select>
           </label>
         ) : (
-          <label className="piano__field" title={pl.piano.chordHint}>
+          <label className="piano__field" data-tour="chord" title={pl.piano.chordHint}>
             <span>{pl.piano.chord}</span>
             <select value={prefs.chord} onChange={(e) => setPiano({ chord: e.currentTarget.value as typeof prefs.chord })}>
               {CHORD_TYPES.map((c) => (
@@ -530,7 +530,7 @@ export function PianoRoll() {
           </select>
         </label>
         <span className="piano__sep" />
-        <label className="piano__field" title={pl.piano.key}>
+        <label className="piano__field" data-tour="key" title={pl.piano.key}>
           <span>{pl.piano.key}</span>
           <select value={key.root} onChange={(e) => dispatch(setKey({ ...key, root: Number(e.currentTarget.value) }))} aria-label={pl.piano.key}>
             {pl.noteNames.map((n, i) => (
@@ -547,6 +547,7 @@ export function PianoRoll() {
         <button
           type="button"
           className={`button${prefs.lock ? ' button--on' : ''}`}
+          data-tour="scale-lock"
           title={pl.piano.lockHint}
           aria-pressed={prefs.lock}
           onClick={() => setPiano({ lock: !prefs.lock })}
@@ -554,10 +555,10 @@ export function PianoRoll() {
           {prefs.lock ? '🔒' : '🔓'} {pl.piano.lock}
         </button>
         <span className="piano__sep" />
-        <button type="button" className="button button--primary" title={pl.ideas.buttonHint} onClick={() => openIdeas(channel?.kind === 'bass808' ? 'bass' : 'melody')}>
+        <button type="button" data-tour="piano-ideas" className="button button--primary" title={pl.ideas.buttonHint} onClick={() => openIdeas(channel?.kind === 'bass808' ? 'bass' : 'melody')}>
           {pl.ideas.button}
         </button>
-        <button type="button" className="button button--ghost" title={pl.piano.humanizeHint} disabled={!notes.length} onClick={doHumanize}>
+        <button type="button" data-tour="humanize" className="button button--ghost" title={pl.piano.humanizeHint} disabled={!notes.length} onClick={doHumanize}>
           {pl.piano.humanize}
         </button>
         <button

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDefaultProject as newProject } from '../project/defaultProject';
 import { validateProject } from '../project/validate';
 import { addTake, deleteClip, moveFx, setFades, setVoiceSettings, splitClip, trimEnd, trimStart } from './commands';
+import { FX_IDS } from './types';
 
 const take = { id: 'voc-a', name: 'Nagranie 1', sampleRate: 48000, length: 48000 * 4 };
 const base = () => addTake(take, 1, 'c1').apply(newProject());
@@ -42,7 +43,7 @@ describe('komendy wokalu', () => {
     const bad = validateProject({ ...JSON.parse(JSON.stringify(d)), voice: { takes: [{ id: '../x' }], clips: [{ id: 'q', takeId: 'nope', duration: 1 }], settings: { order: ['eq', 'eq', 'hack'], comp: { ratio: 999 } } } })!;
     expect(bad.voice!.takes).toEqual([]);
     expect(bad.voice!.clips).toEqual([]);
-    expect(bad.voice!.settings.order).toHaveLength(5);
+    expect(bad.voice!.settings.order).toHaveLength(FX_IDS.length);
     expect(bad.voice!.settings.comp.ratio).toBe(20);
   });
 });

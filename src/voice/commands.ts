@@ -3,7 +3,7 @@
 import type { Command } from '../project/commands';
 import { newId } from '../project/ids';
 import type { ProjectDoc } from '../project/types';
-import { emptySession, type FxId, type VoiceClip, type VoiceSession, type VoiceSettings, type VoiceTake } from './types';
+import { emptySession, fullOrder, type FxId, type VoiceClip, type VoiceSession, type VoiceSettings, type VoiceTake } from './types';
 import { MAX_CLIPS, MAX_TAKES, MAX_VOICE_SEC } from './validate';
 
 /** Najkrótszy fragment klipu (50 ms). */
@@ -46,7 +46,7 @@ export const moveFx = (id: FxId, dir: -1 | 1): Command => ({
   label: 'Zmiana kolejności efektów',
   apply: (doc) =>
     withVoice(doc, (v) => {
-      const order = [...v.settings.order];
+      const order = fullOrder(v.settings.order);
       const i = order.indexOf(id);
       const j = i + dir;
       if (i < 0 || j < 0 || j >= order.length) return v;

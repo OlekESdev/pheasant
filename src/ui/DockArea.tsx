@@ -12,6 +12,8 @@ import { StepSequencer } from './sequencer/StepSequencer';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { MixerPanel } from './mixer/MixerPanel';
 import { VoiceStudio } from './voice/VoiceStudio';
+import { HINT_PANELS } from '../library/hints';
+import { PanelHint } from './hints/PanelHint';
 import { BeatLibrary } from './beats/BeatLibrary';
 
 /** Treść panelu: osobny korzeń React wewnątrz elementu dostarczonego przez dockview. */
@@ -21,14 +23,19 @@ class ReactPanel implements IContentRenderer {
 
   constructor(private readonly name: string) {
     this.element = document.createElement('div');
-    this.element.className = 'panel-content';
+    this.element.className = 'panel-shell';
   }
 
   init(): void {
     this.root = createRoot(this.element);
     const content =
       this.name === 'browser' ? <SoundBrowser /> : this.name === 'sequencer' ? <StepSequencer /> : this.name === 'pianoRoll' ? <PianoRoll /> : this.name === 'mixer' ? <MixerPanel /> : this.name === 'playlist' ? <Playlist /> : this.name === 'voice' ? <VoiceStudio /> : this.name === 'beats' ? <BeatLibrary /> : isPanelId(this.name) ? <Placeholder panelId={this.name} /> : null;
-    this.root.render(content);
+    this.root.render(
+      <>
+        <div className="panel-content">{content}</div>
+        {HINT_PANELS.includes(this.name) && <PanelHint panel={this.name} />}
+      </>,
+    );
   }
 
   dispose(): void {

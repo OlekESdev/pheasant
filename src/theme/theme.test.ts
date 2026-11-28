@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyAdjust, colorParts, defaultAdjust, getToken, setAccent, shade, withHex } from './adjust';
+import { applyAdjust, cleanAdjust, colorParts, defaultAdjust, getToken, setAccent, shade, withHex } from './adjust';
+import { applyPalette, PALETTES, randomPalette } from './palettes';
 import { flattenTheme } from './tokens';
 import type { ThemeFile } from './types';
 import { safeThemeId, safeValue, validateTheme } from './validate';
@@ -86,5 +87,44 @@ describe('motyw z pliku', () => {
     expect(validateTheme('x', factories)).toBeNull();
     expect(validateTheme({ semantic: { blur: '{semantic.blur}' } }, factories)).toBeNull();
     expect(safeThemeId('Łódź Ćma', 'f')).toBe('lodz-cma');
+  });
+});
+
+describe('nowe opcje wyglądu', () => {
+  const g = graphite as ThemeFile;
+  it('animacje: wyłączone = skala 0, tempo zmienia skalę', () => {
+    expect(getToken(applyAdjust(g, g, { ...defaultAdjust(g), anim: 'off', reduceMotion: false }), 'semantic', 'motion.scale')).toBe('0');
+    expect(getToken(applyAdjust(g, g, { ...defaultAdjust(g), anim: 'off', reduceMotion: true }), 'semantic', 'motion.scale')).toBe('0');
+    expect(getToken(applyAdjust(g, g, { ...defaultAdjust(g), speed: 2 }), 'semantic', 'motion.scale')).toBe('0.5');
+  });
+  it('czcionka i kształt kratek trafiają do tokenów, „z motywu” przywraca fabryczne', () => {
+    const t = applyAdjust(g, g, { ...defaultAdjust(g), font: 'consolas', stepShape: 'round' });
+    expect(getToken(t, 'primitive', 'font.family.ui')).toContain('Consolas');
+    expect(getToken(t, 'component', 'step.radius')).toBe('999px');
+    const back = applyAdjust(t, g, defaultAdjust(g));
+    expect(getToken(back, 'primitive', 'font.family.ui')).toBe(getToken(g, 'primitive', 'font.family.ui'));
+    expect(getToken(back, 'component', 'step.radius')).toBe(getToken(g, 'component', 'step.radius'));
+  });
+  it('stare pliki: reduceMotion bez anim = animacje wyłączone; śmieci odrzucone', () => {
+    expect(cleanAdjust({ reduceMotion: true }, g).anim).toBe('off');
+    const c = cleanAdjust({ anim: 'hack', font: 'x', panelAlpha: 9, backdrop: 'aurora' }, g);
+    expect(c.anim).toBe('normal');
+    expect(c.font).toBe('theme');
+    expect(c.panelAlpha).toBe(1);
+    expect(c.backdrop).toBe('aurora');
+  });
+  it('palety i losowanie zmieniają akcent i kanały, szkło zachowuje przezroczystość', () => {
+    for (const p of PALETTES) {
+      const t = applyPalette(g, p);
+      expect(getToken(t, 'primitive', 'color.accent.500')).toBe(p.accent);
+      expect(getToken(t, 'primitive', 'color.channel.1')).toBe(p.channels[0]);
+    }
+    const gt = glass as ThemeFile;
+    const gl = applyPalette(gt, PALETTES[1]!);
+    expect(getToken(gl, 'primitive', 'color.gray.1000')).toBe(getToken(gt, 'primitive', 'color.gray.1000'));
+    let seed = 1;
+    const r = randomPalette(() => ((seed = (seed * 16807) % 2147483647) / 2147483647));
+    expect(r.accent).toMatch(/^#[0-9a-f]{6}$/);
+    expect(r.channels).toHaveLength(8);
   });
 });

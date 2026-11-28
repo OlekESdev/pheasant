@@ -31,8 +31,28 @@ export interface ThemeAdjust {
   /** Siła rozmycia w pikselach (0…40). */
   blur: number;
   blurOn: boolean;
+  /** Zgodność ze starszymi plikami: true = animacje wyłączone (to samo co anim: 'off'). */
   reduceMotion: boolean;
+  /** Ile animacji: wyłączone, delikatne, zwykłe, żywe. */
+  anim: AnimLevel;
+  /** Tempo animacji (0,5 = wolniej … 2 = szybciej). */
+  speed: number;
+  /** Czcionka programu. */
+  font: FontId;
+  /** Krycie paneli (0,35 = mocno przezroczyste … 1 = pełne). */
+  panelAlpha: number;
+  /** Siła poświaty koloru akcentu (0…1). */
+  glow: number;
+  /** Tło za panelami: z motywu, jednolite albo animowana zorza. */
+  backdrop: BackdropStyle;
+  /** Kształt kratek w sekwencerze. */
+  stepShape: StepShape;
 }
+
+export type AnimLevel = 'off' | 'subtle' | 'normal' | 'lively';
+export type FontId = 'theme' | 'segoe' | 'bahnschrift' | 'verdana' | 'trebuchet' | 'georgia' | 'consolas' | 'comic';
+export type BackdropStyle = 'theme' | 'solid' | 'aurora';
+export type StepShape = 'theme' | 'square' | 'rounded' | 'round';
 
 export type TokenLayer = 'primitive' | 'semantic' | 'component';
 

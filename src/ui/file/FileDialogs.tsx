@@ -10,6 +10,7 @@ import { Cc0Dialog } from '../browser/Cc0Dialog';
 import { CommandPalette } from '../palette/CommandPalette';
 import { GlossaryDialog } from '../tutorial/GlossaryPanel';
 import { useDialogs } from './dialogs';
+import { LearningCenter } from '../tutorial/LearningCenter';
 import { NewProjectDialog, NoticeDialog, TrashDialog } from './ProjectDialogs';
 
 export function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {
@@ -231,5 +232,6 @@ export function FileDialogs() {
   if (open === 'notice') return <NoticeDialog onClose={close} />;
   if (open === 'ideas') return <IdeasDialog onClose={close} />;
   if (open === 'howto') return <HowToDialog onClose={close} />;
+  if (open === 'learn') return <LearningCenter onClose={close} />;
   return null;
 }

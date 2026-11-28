@@ -4,7 +4,8 @@
 import { Biquad } from '../../instruments/dsp/biquad';
 import { Compressor } from '../../mixer/dsp/compressor';
 import { Reverb } from '../../mixer/dsp/reverb';
-import type { FxId, VoiceSettings } from '../types';
+import { fullOrder, STEREO_FX, type FxId, type VoiceSettings } from '../types';
+import { applyChorus, applyDouble, applyFilter, applyLofi, applyPhaser, applySat } from './creative';
 import { denoise } from './denoise';
 import { gate } from './gate';
 import { tune } from './pitch';
@@ -140,18 +141,54 @@ export function preProcess(x: Float32Array, sr: number, s: VoiceSettings): Float
   return y;
 }
 
+function monoFx(id: FxId, v: Float32Array, sr: number, s: VoiceSettings): Float32Array {
+  switch (id) {
+    case 'eq':
+      return applyEq(v, sr, s.eq);
+    case 'comp':
+      return applyComp(v, sr, s.comp);
+    case 'deess':
+      return applyDeess(v, sr, s.deess);
+    case 'sat':
+      return applySat(v, sr, s.sat);
+    case 'filter':
+      return applyFilter(v, sr, s.filter);
+    case 'lofi':
+      return applyLofi(v, sr, s.lofi);
+    case 'phaser':
+      return applyPhaser(v, sr, s.phaser);
+    default:
+      return v;
+  }
+}
+
+function stereoFx(id: FxId, x: Stereo, sr: number, s: VoiceSettings): Stereo {
+  switch (id) {
+    case 'reverb':
+      return applyReverb(x, sr, s.reverb);
+    case 'delay':
+      return applyDelay(x, sr, s.delay);
+    case 'chorus':
+      return applyChorus(x, sr, s.chorus);
+    case 'double':
+      return applyDouble(x, sr, s.double);
+    default:
+      return x;
+  }
+}
+
 export function postProcess(x: Float32Array, sr: number, s: VoiceSettings): Stereo {
   let mono: Float32Array | null = x;
   let st: Stereo | null = null;
   const toStereo = (): Stereo => st ?? [mono!, mono!.slice()];
-  for (const id of s.order as FxId[]) {
-    if (!s[id].on) continue;
-    if (id === 'reverb' || id === 'delay') {
-      st = id === 'reverb' ? applyReverb(toStereo(), sr, s.reverb) : applyDelay(toStereo(), sr, s.delay);
+  for (const id of fullOrder(s.order)) {
+    if (!s[id]?.on) continue;
+    if (STEREO_FX.includes(id)) {
+      st = stereoFx(id, toStereo(), sr, s);
       mono = null;
       continue;
     }
-    const f = (v: Float32Array) => (id === 'eq' ? applyEq(v, sr, s.eq) : id === 'comp' ? applyComp(v, sr, s.comp) : applyDeess(v, sr, s.deess));
+    const f = (v: Float32Array) => monoFx(id, v, sr, s);
     if (st) st = [f(st[0]), f(st[1])];
     else mono = f(mono!);
   }

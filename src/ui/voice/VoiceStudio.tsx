@@ -3,7 +3,7 @@ import { pl } from '../../locale/pl';
 import { useProject } from '../../project/store';
 import { moveFx, setClipGain, setVoiceSettings, setVoiceVolume } from '../../voice/commands';
 import { closeMic, exportVoice, micMeter, openMic, playhead, record, refreshDevices, setPrefs, startPlayback, stop, useStudio, voiceOf, wireStudio } from '../../voice/studio';
-import { TUNE_PRESETS, VOICE_PRESETS, type FxId, type PresetId, type ScaleMode, type TunePresetId, type VoiceSettings } from '../../voice/types';
+import { fullOrder, TUNE_PRESETS, VOICE_PRESETS, type FxId, type PresetId, type ScaleMode, type TunePresetId, type VoiceSettings } from '../../voice/types';
 import { Knob } from '../controls/Knob';
 import { deleteSelected, splitSelected, Waveform } from './Waveform';
 
@@ -28,9 +28,11 @@ function Toggle({ on, label, title, onChange }: { on: boolean; label: string; ti
   );
 }
 
-function Card({ title, hint, children, right }: { title: string; hint?: string; children: ReactNode; right?: ReactNode }) {
+const CREATIVE: readonly FxId[] = ['sat', 'filter', 'lofi', 'chorus', 'double', 'phaser'];
+
+function Card({ title, hint, children, right, tour }: { title: string; hint?: string; children: ReactNode; right?: ReactNode; tour?: string }) {
   return (
-    <section className="voice__card" title={hint}>
+    <section className="voice__card" title={hint} data-tour={tour}>
       <header className="voice__card-head">
         <h3>{title}</h3>
         {right}
@@ -185,7 +187,7 @@ function ClipGain() {
 function CleanupCard() {
   const { settings: s, set } = useVoiceSettings();
   return (
-    <Card title={pl.voice.cleanup}>
+    <Card title={pl.voice.cleanup} tour="voice-cleanup">
       <div className="voice__row" title={pl.voice.denoiseHint}>
         <Toggle on={s.denoise.on} label={pl.voice.denoise} title={pl.voice.denoiseHint} onChange={(on) => set('denoise', { on })} />
         <Knob size="sm" label={pl.voice.amount} value={s.denoise.amount} defaultValue={0.6} min={0} max={1} unit="%" onChange={(v) => set('denoise', { amount: v }, 'amount')} onCommit={seal} />
@@ -208,6 +210,7 @@ function TuneCard() {
   const key = useProject((st) => st.doc.key);
   return (
     <Card
+      tour="voice-tune"
       title={pl.voice.tune}
       hint={pl.voice.tuneHint}
       right={
@@ -314,6 +317,61 @@ function FxKnobs({ id }: { id: FxId }) {
           <Knob size="sm" label={pl.voice.feedback} value={s.delay.feedback} defaultValue={0.3} min={0} max={0.9} unit="%" onChange={(v) => set('delay', { feedback: v }, 'fb')} onCommit={seal} />
         </>
       );
+    case 'sat':
+      return (
+        <>
+          <Knob size="sm" label={pl.voice.drive} value={s.sat.drive} defaultValue={8} min={0} max={30} unit="dB" onChange={(v) => set('sat', { drive: v }, 'drive')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.tone} value={s.sat.tone} defaultValue={6000} min={800} max={16000} curve="log" unit="Hz" onChange={(v) => set('sat', { tone: v }, 'tone')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.mix} value={s.sat.mix} defaultValue={0.5} min={0} max={1} unit="%" onChange={(v) => set('sat', { mix: v }, 'smix')} onCommit={seal} />
+        </>
+      );
+    case 'filter':
+      return (
+        <>
+          <div className="segment segment--sm" role="radiogroup" aria-label={pl.voice.filterMode}>
+            {[0, 1, 2].map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={s.filter.mode === m} className={`segment__item${s.filter.mode === m ? ' is-active' : ''}`} title={pl.voice.filterModeHints[m]} onClick={() => set('filter', { mode: m })}>
+                {pl.voice.filterModes[m]}
+              </button>
+            ))}
+          </div>
+          <Knob size="sm" label={pl.voice.freq} value={s.filter.freq} defaultValue={1500} min={80} max={16000} curve="log" unit="Hz" onChange={(v) => set('filter', { freq: v }, 'ffreq')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.reso} value={s.filter.reso} defaultValue={1.2} min={0.3} max={10} curve="log" unit="" onChange={(v) => set('filter', { reso: v }, 'freso')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.mix} value={s.filter.mix} defaultValue={1} min={0} max={1} unit="%" onChange={(v) => set('filter', { mix: v }, 'fmix')} onCommit={seal} />
+        </>
+      );
+    case 'lofi':
+      return (
+        <>
+          <Knob size="sm" label={pl.voice.bits} value={s.lofi.bits} defaultValue={10} min={3} max={16} unit="bit" onChange={(v) => set('lofi', { bits: Math.round(v) }, 'bits')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.rate} value={s.lofi.rate} defaultValue={12000} min={1000} max={44100} curve="log" unit="Hz" onChange={(v) => set('lofi', { rate: v }, 'rate')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.mix} value={s.lofi.mix} defaultValue={0.6} min={0} max={1} unit="%" onChange={(v) => set('lofi', { mix: v }, 'lmix')} onCommit={seal} />
+        </>
+      );
+    case 'chorus':
+      return (
+        <>
+          <Knob size="sm" label={pl.voice.rate2} value={s.chorus.rate} defaultValue={0.8} min={0.05} max={6} curve="log" unit="Hz" onChange={(v) => set('chorus', { rate: v }, 'crate')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.depth} value={s.chorus.depth} defaultValue={3} min={0.2} max={10} unit="ms" onChange={(v) => set('chorus', { depth: v }, 'cdepth')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.mix} value={s.chorus.mix} defaultValue={0.4} min={0} max={1} unit="%" onChange={(v) => set('chorus', { mix: v }, 'cmix')} onCommit={seal} />
+        </>
+      );
+    case 'double':
+      return (
+        <>
+          <Knob size="sm" label={pl.voice.width} value={s.double.width} defaultValue={0.7} min={0} max={1} unit="%" onChange={(v) => set('double', { width: v }, 'dwidth')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.mix} value={s.double.mix} defaultValue={0.5} min={0} max={1} unit="%" onChange={(v) => set('double', { mix: v }, 'dmix')} onCommit={seal} />
+        </>
+      );
+    case 'phaser':
+      return (
+        <>
+          <Knob size="sm" label={pl.voice.rate2} value={s.phaser.rate} defaultValue={0.4} min={0.05} max={5} curve="log" unit="Hz" onChange={(v) => set('phaser', { rate: v }, 'prate')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.depth} value={s.phaser.depth} defaultValue={0.7} min={0} max={1} unit="%" onChange={(v) => set('phaser', { depth: v }, 'pdepth')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.feedback} value={s.phaser.feedback} defaultValue={0.5} min={0} max={0.9} unit="%" onChange={(v) => set('phaser', { feedback: v }, 'pfb')} onCommit={seal} />
+          <Knob size="sm" label={pl.voice.mix} value={s.phaser.mix} defaultValue={0.5} min={0} max={1} unit="%" onChange={(v) => set('phaser', { mix: v }, 'pmix')} onCommit={seal} />
+        </>
+      );
   }
 }
 
@@ -338,18 +396,20 @@ function RackCard() {
       ))}
     </select>
   );
+  const order = fullOrder(s.order);
   return (
-    <Card title={pl.voice.rack} hint={pl.voice.rackHint} right={preset}>
+    <Card title={pl.voice.rack} hint={pl.voice.rackHint} right={preset} tour="voice-rack">
       <ol className="voice__rack">
-        {s.order.map((id, i) => (
-          <li key={id} className={`voice__fx${s[id].on ? '' : ' is-off'}`}>
+        {order.map((id, i) => (
+          <li key={id} className={`voice__fx${s[id].on ? '' : ' is-off'}${CREATIVE.includes(id) ? ' is-creative' : ''}`} title={pl.voice.fxHints[id]} data-fx={id}>
             <div className="voice__fx-head">
               <Toggle on={s[id].on} label={pl.voice.fx[id]!} onChange={(on) => set(id, { on })} />
+              {CREATIVE.includes(id) && <span className="voice__fx-badge">{pl.voice.creative}</span>}
               <span className="voice__fx-move">
                 <button type="button" className="button button--icon button--ghost" title={pl.voice.moveUp} disabled={i === 0} onClick={() => dispatch(moveFx(id, -1))}>
                   ↑
                 </button>
-                <button type="button" className="button button--icon button--ghost" title={pl.voice.moveDown} disabled={i === s.order.length - 1} onClick={() => dispatch(moveFx(id, 1))}>
+                <button type="button" className="button button--icon button--ghost" title={pl.voice.moveDown} disabled={i === order.length - 1} onClick={() => dispatch(moveFx(id, 1))}>
                   ↓
                 </button>
               </span>
@@ -372,7 +432,7 @@ function OutputCard() {
   const withBeat = useRef(false);
   const exportWith = (fmt: 'wav' | 'ogg') => void exportVoice(fmt, withBeat.current);
   return (
-    <Card title={pl.voice.output}>
+    <Card title={pl.voice.output} tour="voice-output">
       <div className="voice__row">
         <Toggle on={s.out.limiter} label={pl.voice.limiter} title={pl.voice.limiterHint} onChange={(limiter) => set('out', { limiter })} />
         <Knob size="sm" label={pl.voice.ceiling} value={s.out.ceiling} defaultValue={-1} min={-12} max={0} unit="dB" onChange={(v) => set('out', { ceiling: v }, 'ceil')} onCommit={seal} />

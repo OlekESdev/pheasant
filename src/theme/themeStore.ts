@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { applyAdjust, cleanAdjust } from './adjust';
+import { applyAdjust, cleanAdjust, defaultAdjust } from './adjust';
+import { applyPalette, randomPalette, type Palette } from './palettes';
 import { applyTheme } from './applyTheme';
 import flat from './themes/flat.json';
 import glass from './themes/glass.json';
@@ -51,8 +52,21 @@ export function currentAdjust(): ThemeAdjust {
   return cleanAdjust(t.adjust, factoryFor(t));
 }
 
+/** Ustawienia, których nie da się zapisać w samych tokenach (animacje, tło, poświata). */
+function applyExtras(theme: ThemeFile): void {
+  const a = cleanAdjust(theme.adjust, factoryFor(theme));
+  const root = document.documentElement;
+  root.dataset['anim'] = a.anim;
+  root.dataset['backdrop'] = a.backdrop;
+  root.dataset['stepShape'] = a.stepShape;
+  root.style.setProperty('--x-glow', String(a.glow));
+  root.style.setProperty('--x-panel-alpha', String(a.panelAlpha));
+  root.style.setProperty('--x-speed', String(a.speed));
+}
+
 function apply(theme: ThemeFile): void {
   applyTheme(theme);
+  applyExtras(theme);
   useTheme.setState((s) => ({ current: theme, version: s.version + 1 }));
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(theme));
@@ -88,6 +102,8 @@ async function saveActiveId(id: string): Promise<void> {
 export function setActiveTheme(id: string): void {
   const t = allThemes().find((x) => x.id === id);
   if (!t || t.id === useTheme.getState().current.id) return;
+  undoSnapshot = null;
+  useThemeUndo.setState({ label: null });
   apply(t);
   void saveActiveId(t.id);
 }
@@ -121,6 +137,46 @@ export function editTheme(fn: (t: ThemeFile, factory: ThemeFile) => ThemeFile): 
 /** Suwaki edytora. */
 export function setAdjust(patch: Partial<ThemeAdjust>): void {
   editTheme((t, factory) => applyAdjust(t, factory, { ...cleanAdjust(t.adjust, factory), ...patch }));
+}
+
+// ---------- Jeden krok „Cofnij” dla dużych zmian (paleta, losowanie, reset) ----------
+
+let undoSnapshot: ThemeFile | null = null;
+export const useThemeUndo = create<{ label: string | null }>(() => ({ label: null }));
+
+function bigChange(label: string, fn: (t: ThemeFile, factory: ThemeFile) => ThemeFile): void {
+  undoSnapshot = structuredClone(useTheme.getState().current);
+  editTheme(fn);
+  useThemeUndo.setState({ label });
+}
+
+export function undoThemeChange(): void {
+  const snap = undoSnapshot;
+  if (!snap) return;
+  undoSnapshot = null;
+  useThemeUndo.setState({ label: null });
+  if (isFactory(snap.id)) {
+    setActiveTheme(snap.id);
+    return;
+  }
+  const user = [...useTheme.getState().user.filter((u) => u.id !== snap.id), snap];
+  useTheme.setState({ user });
+  apply(snap);
+  scheduleSave(snap);
+  void saveActiveId(snap.id);
+}
+
+export function applyPaletteToTheme(p: Palette, label: string): void {
+  bigChange(label, (t) => applyPalette(t, p));
+}
+
+export function randomTheme(label: string): void {
+  bigChange(label, (t) => applyPalette(t, randomPalette()));
+}
+
+/** Przywraca kolory i suwaki motywu fabrycznego (nazwa i plik zostają). */
+export function resetTheme(label: string): void {
+  bigChange(label, (t, factory) => applyAdjust({ ...structuredClone(factory), id: t.id, name: t.name, base: factory.id }, factory, defaultAdjust(factory)));
 }
 
 export function renameTheme(name: string): void {

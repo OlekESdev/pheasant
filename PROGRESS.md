@@ -141,6 +141,21 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - UI: `ui/ideas/` (okno Gotowe pomysły F2, Jak to zrobić? F3, stan), `ui/coach/Coach.tsx` (pasek „Co dalej?”; gdy ukryty zostaje pusty `.coach-slot`, bo siatka okna ma 4 wiersze), `ui/file/beatPreview.ts` (odsłuch refrenu przez render offline), nowe okno „Nowy projekt”.
 - Smoke `ready.cjs`: odsłuch ~2 s, asystent prowadzi pusty projekt do ułożonego utworu, wstawianie pomysłów, losowy bit; `tour.cjs` (lekcja, 23 kroki) dalej przechodzi.
 
+## Pasek playlisty, klipy audio, Moje bity (2026-11-26…28)
+
+- Playlista: poziomy suwak (`ui/playlist/HScroll.tsx`), klipy audio (`Clip.channelId`, np. producer tag; `ui/playlist/audioClips.ts`).
+- Moje bity: nadawanie nazwy przy zapisie (Ctrl+S pyta, gdy bit nie ma własnej nazwy), panel `beats` z odsłuchem, zmianą nazwy, kopią i koszem (`Usunięte projekty`). Ikona na pasku zadań: shim `resources/app` + `setAppDetails`.
+
+## Animacje, wygląd, efekty wokalu, Centrum nauki (2026-11-28)
+
+- **Wygląd:** `ThemeAdjust` ma nowe pola: `anim` (off/subtle/normal/lively), `speed`, `font`, `panelAlpha`, `glow`, `backdrop` (theme/solid/aurora), `stepShape`. Część trafia do tokenów (skala ruchu = 1/tempo, `font.family.ui`, `step.radius`), reszta jako `html[data-anim|data-backdrop|data-step-shape]` + zmienne `--x-glow/--x-panel-alpha/--x-speed` (`themeStore.applyExtras`). Stare pliki: `reduceMotion: true` = animacje wyłączone. `theme/palettes.ts`: 10 palet + losowa (szkło zachowuje półprzezroczyste szarości). Jeden krok „Cofnij” dla palety/losowania/resetu (`useThemeUndo`).
+- **Animacje:** `ui/motion.css` — wejścia okien, menu, szuflady, asystenta, list (po kolei), wciśnięcie przycisków, uniesienie kart, „podskok” włączonej kratki, poświata kratek i przycisku Graj (puls), zorza (osobny `div.backdrop-fx` w index.html — pseudo-element body nie był widoczny), obwódka podświetlenia w lekcji. Wszystko liczone od tokenów ruchu, więc „wyłączone” i `prefers-reduced-motion` działają wszędzie. Kolor panelu maluje tylko `.dv-groupview` (zagnieżdżone warstwy dockview dawały pełny kolor przy półprzezroczystości).
+- **Efekty wokalu:** `voice/dsp/creative.ts` — przester (tanh z asymetrią + filtr barwy), filtr (LP/HP/BP z rezonansem), lo-fi (bity + sample&hold), chorus i dubel (stereo, modulowane opóźnienia), phaser (4 all-passy + sprzężenie). `fullOrder()` dokłada brakujące efekty (stare projekty: przed delay/reverb). Presety przechodzą przez `CREATIVE_OFF` i `fullOrder`; 8 nowych presetów (24 razem). Wyłączone efekty kreatywne zwijają gałki.
+- **Centrum nauki:** silnik lekcji z rejestrem `tutorial/lessons/index.ts` (8 lekcji), postęp każdej lekcji w `sb.tutorial.lessons` (zgodność ze starym zapisem), projekt ćwiczebny per lekcja (`practice`: funkcja albo 'none'), `demo` w kroku („✨ Zrób to za mnie”, `tutorial/demo.ts`), `free` (bez przyciemnienia), zwijanie okienka do paska (`TutorialPill`), pasek postępu, `LearningCenter.tsx`. `TutorialCtx` zna przestrzeń, okna, szufladę, motyw (teraz/na starcie kroku), nazwę projektu i pokazane panele. Diagnostyka `window.__sbTutorial` (start/state/demo/check/next).
+- Pasek górny: przy długiej nazwie bitu menu Plik zwijało się do zera (lekcja nie mogła go podświetlić) — elementy nie kurczą się, nazwa programu chowa się poniżej 1560 px. `.app` i `.app__main` mają `overflow: clip` (podświetlanie w lekcji przewijało główny obszar w bok).
+- **Podpowiedzi przy pracy:** `library/hints.ts` (czysta funkcja `panelHint(panel, stan, odhaczone)`, reguły dla 6 paneli, test), `ui/hints/PanelHint.tsx` (dymek w rogu panelu, `sb.hints` = włączone + odhaczone, ukryte w lekcji). Panel w DockArea: `.panel-shell` (pozycja) > `.panel-content` (przewijanie) + dymek.
+- Smoke: `lessons2.cjs` przechodzi wszystkie 8 lekcji klikając „Zrób to za mnie” / przycisk kroku; `tour.cjs` (Pierwszy bit prawdziwymi kliknięciami) dalej przechodzi.
+
 ## Znane problemy / do decyzji
 
 - **Licencje:** wyjątki zatwierdzone przez użytkownika 2026-11-23 (lightningcss MPL-2.0, graceful-fs BlueOak-1.0.0, tslib 0BSD; wszystko narzędzia budowania) — zapisane w `license-exceptions.json`.

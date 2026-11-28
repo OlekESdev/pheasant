@@ -1,4 +1,4 @@
-import type { ThemeAdjust, ThemeFile, TokenGroup } from './types';
+import type { AnimLevel, BackdropStyle, FontId, StepShape, ThemeAdjust, ThemeFile, TokenGroup } from './types';
 
 // Suwaki edytora motywu: przeliczają tokeny względem motywu fabrycznego.
 
@@ -7,7 +7,28 @@ export const ADJUST_RANGES = {
   radius: [0, 2],
   text: [0.85, 1.3],
   blur: [0, 40],
+  speed: [0.5, 2],
+  panelAlpha: [0.35, 1],
+  glow: [0, 1],
 } as const;
+
+export const ANIM_LEVELS: readonly AnimLevel[] = ['off', 'subtle', 'normal', 'lively'];
+export const BACKDROPS: readonly BackdropStyle[] = ['theme', 'solid', 'aurora'];
+export const STEP_SHAPES: readonly StepShape[] = ['theme', 'square', 'rounded', 'round'];
+
+/** Czcionki wbudowane w Windows (bez pobierania czegokolwiek). */
+export const FONTS: Record<FontId, string> = {
+  theme: '',
+  segoe: "'Segoe UI', system-ui, sans-serif",
+  bahnschrift: "Bahnschrift, 'Segoe UI', sans-serif",
+  verdana: 'Verdana, Geneva, sans-serif',
+  trebuchet: "'Trebuchet MS', 'Segoe UI', sans-serif",
+  georgia: "Georgia, 'Times New Roman', serif",
+  consolas: "Consolas, 'Cascadia Mono', monospace",
+  comic: "'Comic Sans MS', 'Segoe Print', cursive",
+};
+
+const STEP_RADIUS: Record<Exclude<StepShape, 'theme'>, string> = { square: '1px', rounded: '6px', round: '999px' };
 
 /** Tokeny komponentów, które rosną i maleją z gęstością. */
 export const DENSITY_KEYS = [
@@ -80,6 +101,13 @@ export function defaultAdjust(factory: ThemeFile): ThemeAdjust {
     blur: px(get(factory.primitive, 'blur.md') ?? '18px') ?? 18,
     blurOn: (get(factory.semantic, 'blur') ?? '').includes('blur.md'),
     reduceMotion: false,
+    anim: 'normal',
+    speed: 1,
+    font: 'theme',
+    panelAlpha: 1,
+    glow: 0.35,
+    backdrop: 'theme',
+    stepShape: 'theme',
   };
 }
 
@@ -88,13 +116,24 @@ export function cleanAdjust(raw: unknown, factory: ThemeFile): ThemeAdjust {
   if (typeof raw !== 'object' || raw === null) return d;
   const r = raw as Record<string, unknown>;
   const num = (k: keyof typeof ADJUST_RANGES) => (typeof r[k] === 'number' && Number.isFinite(r[k]) ? clamp(r[k] as number, ADJUST_RANGES[k]) : d[k]);
+  const pick = <T extends string>(k: string, list: readonly T[], def: T): T => (list.includes(r[k] as T) ? (r[k] as T) : def);
+  const reduceMotion = r['reduceMotion'] === true;
+  let anim = pick('anim', ANIM_LEVELS, d.anim);
+  if (reduceMotion && r['anim'] === undefined) anim = 'off';
   return {
     density: num('density'),
     radius: num('radius'),
     text: num('text'),
     blur: num('blur'),
     blurOn: typeof r['blurOn'] === 'boolean' ? (r['blurOn'] as boolean) : d.blurOn,
-    reduceMotion: typeof r['reduceMotion'] === 'boolean' ? (r['reduceMotion'] as boolean) : d.reduceMotion,
+    reduceMotion: anim === 'off',
+    anim,
+    speed: num('speed'),
+    font: pick('font', Object.keys(FONTS) as FontId[], d.font),
+    panelAlpha: num('panelAlpha'),
+    glow: num('glow'),
+    backdrop: pick('backdrop', BACKDROPS, d.backdrop),
+    stepShape: pick('stepShape', STEP_SHAPES, d.stepShape),
   };
 }
 
@@ -116,8 +155,13 @@ export function applyAdjust(theme: ThemeFile, factory: ThemeFile, adjust: ThemeA
   if (typeof fsize === 'object' && typeof ffont === 'object') scaleGroup(fsize, ffont['size'] as TokenGroup, adjust.text);
   set(t.primitive, 'blur.md', fmtPx(adjust.blur));
   set(t.semantic, 'blur', adjust.blurOn ? '{primitive.blur.md}' : '{primitive.blur.none}');
-  set(t.semantic, 'motion.scale', adjust.reduceMotion ? '0' : '1');
-  t.adjust = { ...adjust };
+  const anim = adjust.reduceMotion ? 'off' : adjust.anim;
+  set(t.semantic, 'motion.scale', anim === 'off' ? '0' : String(Math.round((1 / adjust.speed) * 100) / 100));
+  const ffam = get(factory.primitive, 'font.family.ui');
+  if (ffam !== undefined) set(t.primitive, 'font.family.ui', adjust.font === 'theme' ? ffam : FONTS[adjust.font]);
+  const fstep = get(factory.component, 'step.radius');
+  if (fstep !== undefined) set(t.component, 'step.radius', adjust.stepShape === 'theme' ? fstep : STEP_RADIUS[adjust.stepShape]);
+  t.adjust = { ...adjust, anim, reduceMotion: anim === 'off' };
   t.base = factory.id;
   return t;
 }

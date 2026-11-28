@@ -776,6 +776,7 @@ export function Playlist() {
         <button
           type="button"
           className="button"
+          data-tour="add-sound"
           title={pl.playlist.addSoundHint}
           onClick={() =>
             void pickFile("audio/*,.wav,.mp3,.ogg,.flac,.m4a").then(async (file) => {
@@ -829,6 +830,7 @@ export function Playlist() {
           type="button"
           className="button button--ghost"
           title={pl.playlist.addLaneHint}
+          data-tour="add-lane"
           onClick={onAddLane}
         >
           {pl.playlist.addLane}

@@ -73,14 +73,26 @@ Przestrzeń **Vocal** (Ctrl+4) albo zakładka **Voice Studio** w każdym układz
 - **Edycja fali:** kliknięcie ustawia kursor, przeciąganie klipu przesuwa go, krawędzie przycinają, kropki u góry to wyciszenia (fade). S dzieli klip w miejscu kursora, Delete usuwa, Ctrl + kółko przybliża. Wszystko cofa Ctrl+Z.
 - **Odszumianie i bramka:** usuwa stały szum tła i ścisza oddechy między frazami.
 - **Strojenie (Auto-Tune):** tonacja i skala (przycisk „Z projektu” bierze tonację bitu), szybkość (0 = efekt „robota”), humanize, formant (barwa) i transpozycja.
-- **Rack efektów:** EQ, Compressor, De-esser, Delay, Reverb — włączasz przełącznikiem, kolejność zmieniasz strzałkami. Presety: Podcast, Pop Vocal, Trap Tune, Radio. Na końcu Limiter, który pilnuje, żeby nic nie przesterowało.
+- **Rack efektów:** EQ, Compressor, De-esser, Delay, Reverb oraz efekty kreatywne: **Przester** (od ciepła po krzyk), **Filtr** (telefon, megafon, „spod wody”), **Lo-fi** (mniej bitów, brudny cyfrowy dźwięk), **Chorus**, **Dubel** (głos na lewo i prawo) i **Phaser**. Włączasz przełącznikiem, kolejność zmieniasz strzałkami. 24 presety, m.in. Trap Tune, Drill, Szeroki, Rozmarzony, Kaseta, Przesterowany krzyk, Megafon, Spod wody, Psychodela, Brudny robot. Na końcu Limiter, który pilnuje, żeby nic nie przesterowało.
 - **A/B:** przełącza w trakcie słuchania między wokalem z obróbką (A) a surowym nagraniem (B).
 - **Eksport:** WAV 24-bit (najlepsza jakość) albo OGG (mały plik), sam wokal albo „Razem z bitem”. MP3 nie ma — koder MP3 wymagałby biblioteki na licencji, której projekt nie dopuszcza.
 - Nagrania zapisują się razem z projektem (w folderze projektu, w `samples\`).
 
-## Samouczek
+## Samouczek (Centrum nauki)
 
-Przy pierwszym uruchomieniu program proponuje lekcję „Pierwszy bit” (ok. 15 minut: perkusja → 808 → melodia → mikser → układ utworu → wokal w Voice Studio → eksport, a na koniec krótki przegląd reszty funkcji: szablony, import, kosz, własne dźwięki, automatyzacja, paleta poleceń, ustawienia). Lekcja działa w osobnym projekcie „Pierwszy bit (ćwiczenie)”, więc Twój bit jest bezpieczny. Przerwiesz ją przyciskiem „Przerwij”, a wznowisz lub zaczniesz od nowa z menu **Pomoc**. Najedź myszą na angielskie słowo (Kick, Swing, Reverb…), żeby zobaczyć jego wyjaśnienie po polsku.
+**Pomoc → Centrum nauki** ma 8 lekcji: Wycieczka po programie, Pierwszy bit (ok. 15 minut, od perkusji do eksportu), Dźwięki i mikser, Melodie i piano roll, Układanie utworu, Voice Studio (wokal i wszystkie efekty), Wygląd i skróty, Moje bity i eksport. Przy każdej lekcji widać postęp (✓ ukończona albo „przerwana na kroku…”).
+
+- Ty klikasz, program sprawdza i sam przechodzi dalej. Utkniesz — **„✨ Zrób to za mnie”** wykona krok i błyśnie tam, gdzie kliknął.
+- Przycisk **„–”** zwija okienko lekcji do małego paska w rogu — cały program jest wtedy dostępny bez przyciemnienia.
+- Każda lekcja działa w osobnym projekcie ćwiczebnym, więc Twój bit jest bezpieczny (lekcja „Wygląd” zmienia tylko wygląd). „Przerwij” wraca do Twojego projektu, a lekcję wznowisz z Centrum nauki. Najedź myszą na angielskie słowo (Kick, Swing, Reverb…), żeby zobaczyć jego wyjaśnienie po polsku.
+
+## Podpowiedzi przy pracy
+
+W rogu paneli (sekwencer, piano roll, playlista, mikser, przeglądarka, Voice Studio) pojawiają się krótkie podpowiedzi „co teraz zrobić”, dobrane do tego, co już masz w bicie (np. pusty sekwencer → „kliknij kratki Kick”, jest perkusja → „narysuj bas 808”). „Rozumiem” pokazuje następną, × chowa na chwilę. Wyłączysz je (albo pokażesz od nowa) w menu **Pomoc**. Podczas lekcji są ukryte.
+
+## Wygląd
+
+Ustawienia → Wygląd: gotowe motywy (Graphite, Flat, Glass), **10 palet kolorów** jednym kliknięciem, **🎲 Losuj wygląd**, **↺ Przywróć fabryczny** (duże zmiany można cofnąć), ilość animacji (wyłączone / delikatne / zwykłe / żywe) i ich tempo, poświata włączonych kratek, czcionka (8 czcionek z Windows), tło (z motywu, jednolite albo ruchoma **zorza**), krycie paneli, kształt kratek (kwadraty, zaokrąglone, kółka), gęstość, zaokrąglenia, rozmiar tekstu i rozmycie. Wszystko zapisuje się jako Twój własny motyw w `Dokumenty\Słuchaj Bażancie\Motywy`.
 
 ## Skróty
 
