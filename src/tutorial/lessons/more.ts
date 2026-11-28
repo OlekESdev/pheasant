@@ -549,7 +549,7 @@ export const VOICE: Lesson = {
   id: 'voice',
   title: t('Voice Studio — wokal i efekty', 'Voice Studio — vocals and effects'),
   icon: '🎤',
-  description: t('Presety wokalu, Auto-Tune, efekty (także nowe: przester, filtr, lo-fi, chorus, dubel, phaser), nagrywanie, A/B.', 'Vocal presets, Auto-Tune, effects (including the new ones: distortion, filter, lo-fi, chorus, double, phaser), recording, A/B.'),
+  description: t('Presety wokalu, automatyczne strojenie, efekty (także nowe: przester, filtr, lo-fi, chorus, dubel, phaser), nagrywanie, A/B.', 'Vocal presets, pitch correction, effects (including the new ones: distortion, filter, lo-fi, chorus, double, phaser), recording, A/B.'),
   minutes: 8,
   practice: fromTemplate('trap-140'),
   practiceName: 'Lekcja — wokal (ćwiczenie)',
@@ -573,8 +573,8 @@ export const VOICE: Lesson = {
     {
       id: 'tune',
       target: '[data-tour="voice-tune"]',
-      title: t('Auto-Tune', 'Auto-Tune'),
-      text: t('Karta „Strojenie” to Auto-Tune: dociąga głos do nut z tonacji bitu. Wybierz gotowe strojenie z listy (od „Naturalne” po „Robot”) albo pokręć „Szybkość” — im szybciej, tym bardziej słychać efekt.', 'The “Tuning” card is Auto-Tune: it pulls the voice to the notes of the beat’s key. Pick a tuning preset from the list (from “Natural” to “Robot”) or turn “Speed” — the faster, the more audible the effect.'),
+      title: t('Automatyczne strojenie', 'Pitch correction'),
+      text: t('Karta „Automatyczne strojenie”: dociąga głos do nut z tonacji bitu. Wybierz gotowe strojenie z listy (od „Naturalne” po „Robot”) albo pokręć „Szybkość” — im szybciej, tym bardziej słychać efekt.', 'The “Pitch correction” card pulls the voice to the notes of the beat’s key. Pick a tuning preset from the list (from “Natural” to “Robot”) or turn “Speed” — the faster, the more audible the effect.'),
       check: ({ doc, base }) => JSON.stringify(doc.voice?.settings.tune) !== JSON.stringify(base.voice?.settings.tune),
       demo: () => (flash('[data-tour="voice-tune"]'), run(setVoiceSettings((s) => ({ ...s, tune: { ...s.tune, ...TUNE_PRESETS.hard } }), 'Strojenie'))),
     },
@@ -635,7 +635,7 @@ export const VOICE: Lesson = {
     {
       id: 'done',
       title: t('Brzmisz jak gwiazda! 🎤', 'You sound like a star! 🎤'),
-      text: t('Znasz presety, Auto-Tune i wszystkie efekty. Pobaw się presetami „Megafon”, „Kaseta” czy „Psychodela” na własnym nagraniu.', 'You know the presets, Auto-Tune and all the effects. Play with the “Megaphone”, “Cassette” or “Psychedelic” presets on your own recording.'),
+      text: t('Znasz presety, automatyczne strojenie i wszystkie efekty. Pobaw się presetami „Megafon”, „Kaseta” czy „Psychodela” na własnym nagraniu.', 'You know the presets, pitch correction and all the effects. Play with the “Megaphone”, “Cassette” or “Psychedelic” presets on your own recording.'),
       button: t('Zakończ', 'Finish'),
     },
   ],

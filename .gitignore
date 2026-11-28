@@ -8,3 +8,5 @@ THIRD_PARTY_LICENSES.md
 .env
 .skrot-utworzony
 *.lnk
+release/
+assets/THIRD_PARTY_NOTICES.txt

@@ -205,7 +205,7 @@ export const FIRST_BEAT: Lesson = {
       id: 'vocal',
       target: '.voice',
       title: t('Voice Studio — wokal', 'Voice Studio — vocals'),
-      text: t('Tu nagrywasz głos do bitu. W karcie „Rack efektów” wybierz preset, np. „Trap Tune” — od razu ustawi strojenie (Auto-Tune), EQ, kompresor, de-esser, pogłos i echo.', 'Here you record vocals for the beat. In the “Effects rack” card pick a preset, e.g. “Trap Tune” — it sets tuning (Auto-Tune), EQ, compressor, de-esser, reverb and echo right away.'),
+      text: t('Tu nagrywasz głos do bitu. W karcie „Rack efektów” wybierz preset, np. „Trap Tune” — od razu ustawi automatyczne strojenie głosu, EQ, kompresor, de-esser, pogłos i echo.', 'Here you record vocals for the beat. In the “Effects rack” card pick a preset, e.g. “Trap Tune” — it sets automatic pitch correction, EQ, compressor, de-esser, reverb and echo right away.'),
       workspace: 'vocal',
       panel: 'voice',
       check: ({ doc, base }) => !!doc.voice && JSON.stringify(doc.voice.settings) !== JSON.stringify(base.voice?.settings ?? null),

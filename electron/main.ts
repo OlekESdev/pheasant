@@ -79,7 +79,8 @@ function createWindow(): void {
     mainWindow = null;
   });
 
-  if (process.platform === 'win32') {
+  if (process.platform === 'win32' && !app.isPackaged) {
+    // Wersja z instalatora ma własny skrót i ikonę (ustawia je instalator).
     // Gdy ktoś przypnie okno do paska zadań: ikona bażanta i uruchamianie przez start.vbs (bez czarnego okna).
     const root = path.join(__dirname, '..');
     mainWindow.setAppDetails({

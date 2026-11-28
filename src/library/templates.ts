@@ -314,7 +314,7 @@ export const TEMPLATES: readonly Template[] = [
     id: 'soulchop-88',
     name: 'Soul 88',
     genre: 'Soul',
-    description: t('Organy, chór i ciężki bęben — w stylu starego Kanye.', 'Organ, choir and heavy drums — in the style of old Kanye.'),
+    description: t('Organy, chór i ciężki bęben — w stylu klasycznego soulowego hip-hopu.', 'Organ, choir and heavy drums — in the style of classic soulful hip-hop.'),
     bpm: 88,
     swing: 45,
     key: { root: 10, mode: 'major' },

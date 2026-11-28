@@ -72,7 +72,7 @@ Przestrzeń **Vocal** (Ctrl+4) albo zakładka **Voice Studio** w każdym układz
 - **Nagrywanie:** wybierz mikrofon, kliknij „Włącz mikrofon”, ustaw Gain tak, żeby wskaźnik przy najgłośniejszym śpiewie dochodził do żółtego. Czerwony przycisk (albo R) nagrywa. „Z bitem” — nagrywasz do bitu od początku utworu (koniecznie w słuchawkach); program sam wyrównuje opóźnienie, a jeśli głos jest lekko przesunięty, popraw „Korektę (ms)”. Bez „Z bitem” nagrywasz sam głos od kursora. Jeśli Windows blokuje mikrofon: Ustawienia → Prywatność → Mikrofon → zezwól aplikacjom klasycznym.
 - **Edycja fali:** kliknięcie ustawia kursor, przeciąganie klipu przesuwa go, krawędzie przycinają, kropki u góry to wyciszenia (fade). S dzieli klip w miejscu kursora, Delete usuwa, Ctrl + kółko przybliża. Wszystko cofa Ctrl+Z.
 - **Odszumianie i bramka:** usuwa stały szum tła i ścisza oddechy między frazami.
-- **Strojenie (Auto-Tune):** tonacja i skala (przycisk „Z projektu” bierze tonację bitu), szybkość (0 = efekt „robota”), humanize, formant (barwa) i transpozycja.
+- **Automatyczne strojenie:** tonacja i skala (przycisk „Z projektu” bierze tonację bitu), szybkość (0 = efekt „robota”), humanize, formant (barwa) i transpozycja.
 - **Rack efektów:** EQ, Compressor, De-esser, Delay, Reverb oraz efekty kreatywne: **Przester** (od ciepła po krzyk), **Filtr** (telefon, megafon, „spod wody”), **Lo-fi** (mniej bitów, brudny cyfrowy dźwięk), **Chorus**, **Dubel** (głos na lewo i prawo) i **Phaser**. Włączasz przełącznikiem, kolejność zmieniasz strzałkami. 24 presety, m.in. Trap Tune, Drill, Szeroki, Rozmarzony, Kaseta, Przesterowany krzyk, Megafon, Spod wody, Psychodela, Brudny robot. Na końcu Limiter, który pilnuje, żeby nic nie przesterowało.
 - **A/B:** przełącza w trakcie słuchania między wokalem z obróbką (A) a surowym nagraniem (B).
 - **Eksport:** WAV 24-bit (najlepsza jakość) albo OGG (mały plik), sam wokal albo „Razem z bitem”. MP3 nie ma — koder MP3 wymagałby biblioteki na licencji, której projekt nie dopuszcza.
@@ -152,3 +152,15 @@ Skopiuj cały ten folder na pendrive lub dysk w chmurze. Folderów `node_modules
 ## Licencja
 
 Wszelkie prawa zastrzeżone, szczegóły w pliku [LICENSE](LICENSE). Bity i utwory zrobione w programie należą do Ciebie.
+
+
+## Wydanie dla innych (instalator)
+
+Program jest darmowy dla innych (licencja w pliku `LICENSE`, punkt 3a: wolno instalować i używać, także do bitów na sprzedaż; nie wolno rozpowszechniać ani przerabiać — zamiast pliku podaje się link do oficjalnej strony pobierania).
+
+1. Kliknij dwa razy **`zbuduj-instalator.bat`**. Po kilku minutach otworzy się folder `release` z plikiem **`Sluchaj-Bazancie-Setup-<wersja>.exe`**.
+2. Ten jeden plik wrzucasz na stronę wydań (GitHub Releases). Inni pobierają go, klikają dwa razy → Dalej → Zainstaluj; program dostaje ikonę na pulpicie i w menu Start. Nie potrzebują Node.js.
+3. Instalator nie jest podpisany certyfikatem, więc Windows przy pierwszym uruchomieniu pokaże „System Windows ochronił ten komputer” → „Więcej informacji” → „Uruchom mimo to”. Podpis kosztuje (certyfikat do podpisywania kodu) i można go dodać później.
+4. Nowa wersja: zmień numer `version` w `package.json`, zbuduj instalator jeszcze raz i dodaj nowe wydanie. Program sam się nie aktualizuje i nie łączy z internetem — użytkownik pobiera nową wersję ręcznie.
+
+Bity i projekty użytkowników są w ich folderze Dokumenty\Słuchaj Bażancie i nie trafiają do instalatora.
