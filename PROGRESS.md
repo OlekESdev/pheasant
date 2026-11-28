@@ -174,3 +174,4 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 
 ## Pętla w tle
 - Przy każdej wbudowanej pętli w przeglądarce dźwięków jest przycisk „🔁 Tło”: dodaje całą pętlę (bez cięcia) i układa ją klip za klipem na wolnej ścieżce playlisty, od początku do końca utworu. Jedno Ctrl+Z cofa całość. Test: `arrangement.test.ts`.
+- „🔁 Do patternu”: cała pętla (bez cięcia) jako dźwięk w bieżącym patternie, uderzany na początku i co długość pętli. Test: `arrangement.test.ts`.

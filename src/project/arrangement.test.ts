@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addBackgroundLoop,
   addClip,
+  addLoopToPattern,
   addLane,
   addPattern,
   duplicatePattern,
@@ -127,5 +128,16 @@ describe('pętla w tle', () => {
     expect(mine.every((c) => c.length === 32)).toBe(true);
     const used = Math.max(...doc.arrangement.clips.map((c) => c.track)) + 1;
     expect(mine[0]!.track).toBe(Math.min(doc.arrangement.tracks - 1, used));
+  });
+});
+
+describe('pętla w patternie', () => {
+  it('uderza całą pętlę na początku patternu i co jej długość', () => {
+    const doc = createDefaultProject();
+    const input = { name: 'Pętla', kind: 'sampler' as const, sample: { source: { type: 'loop' as const, style: 'soul' as const, seed: 1, root: 0, mode: 'minor' as const, bpm: 140, bars: 2 }, slices: [{ start: 0, pitch: 0, reverse: false }] }, note: 48 };
+    const d = addLoopToPattern(input, 32, 'ch-lp').apply(doc);
+    const pat = d.patterns.find((p) => p.id === d.activePatternId)!;
+    const hits = (pat.steps['ch-lp'] ?? []).flatMap((v, i) => (v > 0 ? [i] : []));
+    expect(hits).toEqual(Array.from({ length: Math.ceil(pat.length / 32) }, (_, k) => k * 32));
   });
 });

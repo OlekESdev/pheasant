@@ -581,6 +581,18 @@ export const addBackgroundLoop = (input: NewChannelInput, loopSteps: number, min
   },
 });
 
+/** Pętla w patternie: nowy dźwięk z całą pętlą (bez cięcia), uderzany na początku patternu i co długość pętli. */
+export const addLoopToPattern = (input: NewChannelInput, loopSteps: number, channelId = newId('ch')): Command => ({
+  label: 'Pętla w patternie',
+  apply: (doc) => {
+    let next = addChannel(input, channelId).apply(doc);
+    const pattern = next.patterns.find((p) => p.id === next.activePatternId);
+    if (!pattern) return next;
+    for (let step = 0; step < pattern.length; step += Math.max(1, loopSteps)) next = setStep(channelId, step, 100).apply(next);
+    return next;
+  },
+});
+
 export const updateClips = (clips: Clip[], mergeKey?: string): Command => ({
   label: 'Zmiana klipów',
   ...(mergeKey ? { mergeKey } : {}),

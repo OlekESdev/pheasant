@@ -6,7 +6,7 @@ import { CHARACTERS, GENRES } from '../../library/factory';
 import { CATEGORIES, searchPresets, type SoundCategory, type SoundPreset } from '../../library/presets';
 import { MAX_IMPORT_BYTES, saveSample } from '../../library/sampleStore';
 import { pl } from '../../locale/pl';
-import { addBackgroundLoop, addChannel, setBpm } from '../../project/commands';
+import { addBackgroundLoop, addChannel, addLoopToPattern, setBpm } from '../../project/commands';
 import { barSlices, detectTempo } from '../../import/tempo';
 import { newId } from '../../project/ids';
 import { useProject } from '../../project/store';
@@ -42,6 +42,17 @@ function addSampler(name: string, source: SampleSource, slices: Slice[], volume 
   const s = useProject.getState();
   s.dispatch(addChannel({ name, kind: 'sampler', sample: { source, slices }, note: 48, volume }, id));
   s.selectChannel(id);
+}
+
+/** Cała pętla (bez cięcia) w bieżącym patternie. */
+function addLoopInPattern(p: SoundPreset): void {
+  const source = loopSource(p);
+  const bars = source.type === 'loop' ? source.bars : 2;
+  const id = newId('ch');
+  const s = useProject.getState();
+  s.dispatch(addLoopToPattern({ name: p.name, kind: 'sampler', sample: { source, slices: [{ start: 0, pitch: 0, reverse: false }] }, note: 48, ...(p.volume !== undefined ? { volume: p.volume } : {}) }, bars * 16, id));
+  s.selectChannel(id);
+  void getEngine()?.sampleBuffer(source);
 }
 
 /** Cała pętla (bez cięcia) powtarzana przez cały utwór. */
@@ -272,6 +283,17 @@ export function SoundBrowser() {
               </span>
               <span className="sound__tags">{p.tags.slice(0, 3).join(' · ')}</span>
             </button>
+            {p.loop && (
+              <button
+                type="button"
+                className="sound__add sound__add--bg"
+                title={pl.browser.patternHint}
+                aria-label={`${pl.browser.pattern}: ${p.name}`}
+                onClick={() => (addLoopInPattern(p), setMessage(pl.browser.patternDone))}
+              >
+                {pl.browser.pattern}
+              </button>
+            )}
             {p.loop && (
               <button
                 type="button"
