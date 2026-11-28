@@ -3,7 +3,7 @@
   "productName": "Słuchaj Bażancie",
   "version": "0.1.0",
   "private": true,
-  "description": "Słuchaj Bażancie — osobisty program do robienia bitów",
+  "description": "Słuchaj Bażancie — darmowy program do robienia bitów na Windows",
   "author": "OlekESdev",
   "license": "SEE LICENSE IN LICENSE",
   "main": "dist-electron/main.js",
