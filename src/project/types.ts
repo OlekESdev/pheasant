@@ -170,7 +170,8 @@ export interface Clip {
 export type AutoParam = 'volume' | 'pan' | 'filter' | 'reverb' | 'delay';
 export const AUTO_PARAMS: readonly AutoParam[] = ['volume', 'pan', 'filter', 'reverb', 'delay'];
 
-export type AutoTarget = { kind: 'channel'; channelId: string; param: AutoParam } | { kind: 'master'; param: 'volume' };
+export type MasterAutoParam = 'volume' | 'filter';
+export type AutoTarget = { kind: 'channel'; channelId: string; param: AutoParam } | { kind: 'master'; param: MasterAutoParam };
 
 /** Punkt automatyzacji: krok utworu i wartość 0…1. */
 export interface AutoPoint {

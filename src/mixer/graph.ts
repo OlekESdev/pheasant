@@ -82,6 +82,8 @@ export class MixerGraph {
   private readonly channels = new Map<string, ChannelNodes>();
   private readonly groups = new Map<GroupId, { node: AudioWorkletNode; last: string }>();
   private readonly master: AudioWorkletNode;
+  /** Filtr całego bitu przed masterem (automatyzacja „Master: filtr”, przejścia). */
+  private readonly masterLpf: BiquadFilterNode;
   private readonly reverb: AudioWorkletNode;
   private readonly delay: AudioWorkletNode;
   private readonly revSend: GainNode;
@@ -105,6 +107,11 @@ export class MixerGraph {
     this.master = node(ctx, 'sb-master', initial ? { params: masterParams(initial.mixer.master) } : undefined);
     this.master.connect(destination);
     this.listen(this.master, 'master');
+    this.masterLpf = ctx.createBiquadFilter();
+    this.masterLpf.type = 'lowpass';
+    this.masterLpf.frequency.value = 20000;
+    this.masterLpf.Q.value = 0.7;
+    this.masterLpf.connect(this.master);
 
     const fx = initial?.mixer.fx;
     this.reverb = node(ctx, 'sb-reverb', fx ? { size: fx.reverbSize, damp: fx.reverbDamp } : undefined);
@@ -121,12 +128,12 @@ export class MixerGraph {
     this.delSend.connect(this.delay);
     this.reverb.connect(this.revReturn);
     this.delay.connect(this.delReturn);
-    this.revReturn.connect(this.master);
-    this.delReturn.connect(this.master);
+    this.revReturn.connect(this.masterLpf);
+    this.delReturn.connect(this.masterLpf);
 
     for (const g of GROUP_IDS) {
       const n = node(ctx, 'sb-strip', initial ? { params: busParams(initial.mixer.groups[g]) } : undefined);
-      n.connect(this.master);
+      n.connect(this.masterLpf);
       this.listen(n, `group:${g}`);
       this.groups.set(g, { node: n, last: '' });
     }
@@ -257,6 +264,7 @@ export class MixerGraph {
       const p = this.master.parameters.get('autoGain');
       return p ? { param: p, map: autoToGain } : null;
     }
+    if (key === 'master:filter') return { param: this.masterLpf.frequency, map: autoToCutoff };
     const i = key.lastIndexOf(':');
     const n = this.channels.get(key.slice(0, i));
     if (!n) return null;

@@ -151,7 +151,7 @@ function validateMixer(v: unknown): MixerState {
 
 function validateTarget(v: unknown, channelIds: Set<string>): AutoTarget | null {
   if (!isObj(v)) return null;
-  if (v['kind'] === 'master') return { kind: 'master', param: 'volume' };
+  if (v['kind'] === 'master') return { kind: 'master', param: v['param'] === 'filter' ? 'filter' : 'volume' };
   if (v['kind'] === 'channel' && typeof v['channelId'] === 'string' && channelIds.has(v['channelId']) && AUTO_PARAMS.includes(v['param'] as AutoParam)) {
     return { kind: 'channel', channelId: v['channelId'], param: v['param'] as AutoParam };
   }

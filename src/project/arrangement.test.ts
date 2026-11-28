@@ -3,6 +3,7 @@ import {
   addBackgroundLoop,
   addClip,
   addLoopToPattern,
+  addTransition,
   addLane,
   addPattern,
   duplicatePattern,
@@ -139,5 +140,28 @@ describe('pętla w patternie', () => {
     const pat = d.patterns.find((p) => p.id === d.activePatternId)!;
     const hits = (pat.steps['ch-lp'] ?? []).flatMap((v, i) => (v > 0 ? [i] : []));
     expect(hits).toEqual(Array.from({ length: Math.ceil(pat.length / 32) }, (_, k) => k * 32));
+  });
+});
+
+describe('płynne przejścia', () => {
+  it('wyciszenie przed klipem tworzy linię głośności mastera, która wraca do pełna w granicy', () => {
+    const d = addTransition('fadeOut', 64, 16, 'l1').apply(createDefaultProject());
+    const lane = d.arrangement.lanes.find((l) => l.id === 'l1')!;
+    expect(lane.target).toEqual({ kind: 'master', param: 'volume' });
+    expect(lane.points).toEqual([{ step: 48, value: 1 }, { step: 63.75, value: 0 }, { step: 64, value: 1 }]);
+  });
+  it('zamulenie używa filtra mastera, a drugie przejście dopisuje się do tej samej linii', () => {
+    let d = addTransition('filterOut', 64, 16, 'f1').apply(createDefaultProject());
+    d = addTransition('filterOut', 128, 16, 'f2').apply(d);
+    const lanes = d.arrangement.lanes.filter((l) => l.target.kind === 'master' && l.target.param === 'filter');
+    expect(lanes).toHaveLength(1);
+    expect(lanes[0]!.points).toHaveLength(6);
+    expect(validateProject(JSON.parse(JSON.stringify(d)))!.arrangement.lanes[0]!.target).toEqual({ kind: 'master', param: 'filter' });
+  });
+  it('nowe przejście w tym samym miejscu zastępuje stare punkty', () => {
+    let d = addTransition('dip', 64, 16, 'a').apply(createDefaultProject());
+    d = addTransition('fadeOut', 64, 16, 'b').apply(d);
+    const lane = d.arrangement.lanes.find((l) => l.target.kind === 'master' && l.target.param === 'volume')!;
+    expect(lane.points.some((p) => p.value === 0.45)).toBe(false);
   });
 });

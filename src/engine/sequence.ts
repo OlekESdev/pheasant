@@ -132,7 +132,7 @@ export function laneValueAt(points: readonly AutoPoint[], step: number): number 
 }
 
 export function laneKey(lane: Pick<AutoLane, 'target'>): string {
-  return lane.target.kind === 'master' ? 'master:volume' : `${lane.target.channelId}:${lane.target.param}`;
+  return lane.target.kind === 'master' ? `master:${lane.target.param}` : `${lane.target.channelId}:${lane.target.param}`;
 }
 
 /** Wartości wszystkich aktywnych linii automatyzacji w kroku utworu. */

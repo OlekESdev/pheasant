@@ -658,3 +658,49 @@ export const removeLane = (laneId: string): Command => ({
   label: 'Usunięcie automatyzacji',
   apply: (doc) => mapArrangement(doc, (a) => ({ ...a, lanes: a.lanes.filter((l) => l.id !== laneId) })),
 });
+
+// ---------- Płynne przejścia ----------
+
+export type TransitionKind = 'fadeIn' | 'fadeOut' | 'filterIn' | 'filterOut' | 'stop' | 'dip';
+export const TRANSITION_KINDS: readonly TransitionKind[] = ['fadeIn', 'fadeOut', 'filterIn', 'filterOut', 'stop', 'dip'];
+
+/**
+ * Punkty przejścia wokół granicy `at` (krok utworu), długość `len` kroków.
+ * Wartości 1 = neutralnie (pełna głośność / otwarty filtr), więc poza przejściem nic się nie zmienia.
+ */
+export function transitionPoints(kind: TransitionKind, at: number, len: number): { param: 'volume' | 'filter'; points: AutoPoint[] } {
+  const q = 0.25;
+  const a = Math.max(0, at - len);
+  switch (kind) {
+    case 'fadeIn': // pojawia się od ciszy
+      return { param: 'volume', points: [...(at > 0 ? [{ step: at - q, value: 1 }] : []), { step: at, value: 0 }, { step: at + len, value: 1 }] };
+    case 'fadeOut': // gaśnie do ciszy i wraca w granicy
+      return { param: 'volume', points: [{ step: a, value: 1 }, { step: at - q, value: 0 }, { step: at, value: 1 }] };
+    case 'filterIn': // zamulony dźwięk powoli się otwiera
+      return { param: 'filter', points: [...(at > 0 ? [{ step: at - q, value: 1 }] : []), { step: at, value: 0.3 }, { step: at + len, value: 1 }] };
+    case 'filterOut': // dźwięk się zamula przed wejściem, potem nagle pełny
+      return { param: 'filter', points: [{ step: a, value: 1 }, { step: at - q, value: 0.3 }, { step: at, value: 1 }] };
+    case 'stop': // krótka cisza tuż przed wejściem (ostatnia ćwierćnuta)
+      return { param: 'volume', points: [{ step: Math.max(0, at - 4 - q), value: 1 }, { step: Math.max(0, at - 4), value: 0 }, { step: at - q, value: 0 }, { step: at, value: 1 }] };
+    case 'dip': // przyciszenie wokół granicy, potem powrót
+    default:
+      return { param: 'volume', points: [{ step: a, value: 1 }, { step: at, value: 0.45 }, { step: at + len, value: 1 }] };
+  }
+}
+
+/** Dodaje płynne przejście na linii automatyzacji mastera (tworzy ją, jeśli trzeba). Zastępuje stare punkty w tym zakresie. */
+export const addTransition = (kind: TransitionKind, at: number, len: number, laneId = newId('lane')): Command => ({
+  label: 'Płynne przejście',
+  apply: (doc) => {
+    const { param, points } = transitionPoints(kind, Math.max(0, Math.round(at)), Math.max(4, Math.round(len)));
+    const lo = points[0]!.step;
+    const hi = points[points.length - 1]!.step;
+    const existing = doc.arrangement.lanes.find((l) => l.target.kind === 'master' && l.target.param === param);
+    if (existing) {
+      const kept = existing.points.filter((p) => p.step < lo || p.step > hi);
+      return mapArrangement(doc, (ar) => ({ ...ar, lanes: ar.lanes.map((l) => (l.id === existing.id ? { ...l, points: cleanPoints([...kept, ...points]) } : l)) }));
+    }
+    const lane: AutoLane = { id: laneId, target: { kind: 'master', param }, points: cleanPoints(points) };
+    return mapArrangement(doc, (ar) => ({ ...ar, lanes: [...ar.lanes, lane] }));
+  },
+});

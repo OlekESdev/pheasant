@@ -8,12 +8,15 @@ import { pl } from "../../locale/pl";
 import {
   addClip,
   addLane,
+  addTransition,
   removeClips,
   removeLane,
   setLanePoints,
   setLaneTarget,
   setTrackCount,
   updateClips,
+  TRANSITION_KINDS,
+  type TransitionKind,
 } from "../../project/commands";
 import { newId } from "../../project/ids";
 import { useProject } from "../../project/store";
@@ -58,11 +61,12 @@ const SNAPS = [
 ];
 
 function targetKey(t: AutoTarget): string {
-  return t.kind === "master" ? "master" : `${t.channelId}|${t.param}`;
+  return t.kind === "master" ? (t.param === "filter" ? "master|filter" : "master") : `${t.channelId}|${t.param}`;
 }
 
 function parseTarget(key: string): AutoTarget {
   if (key === "master") return { kind: "master", param: "volume" };
+  if (key === "master|filter") return { kind: "master", param: "filter" };
   const [channelId = "", param = "volume"] = key.split("|");
   return {
     kind: "channel",
@@ -723,7 +727,29 @@ export function Playlist() {
       key: "master",
       label: `${pl.playlist.master}: ${pl.autoParams["volume"]}`,
     },
+    {
+      key: "master|filter",
+      label: `${pl.playlist.master}: ${pl.autoParams["filter"]}`,
+    },
   ];
+
+  // ---------- Płynne przejścia ----------
+  const [transLen, setTransLen] = useState(16);
+  const onTransition = (kind: TransitionKind) => {
+    const c = clips.find((cl) => cl.id === selectedClip);
+    const end = clips.reduce((m, cl) => Math.max(m, cl.start + cl.length), 0);
+    let at: number | null = null;
+    if (c) at = kind === "fadeOut" ? c.start + c.length : c.start;
+    else if (kind === "fadeIn") at = 0;
+    else if (kind === "fadeOut" && end > 0) at = end;
+    if (at === null || (at === 0 && kind !== "fadeIn" && kind !== "filterIn")) {
+      setMessage(pl.playlist.transitionPick);
+      return;
+    }
+    dispatch(addTransition(kind, at, transLen));
+    if (playMode !== "song") setPlayMode("song");
+    setMessage(pl.playlist.transitionDone(pl.playlist.transitions[kind] ?? kind));
+  };
 
   const onAddLane = () => {
     const ch = doc.channels.find((c) => c.id === selectedChannelId);
@@ -835,6 +861,33 @@ export function Playlist() {
         >
           {pl.playlist.addLane}
         </button>
+        <span className="piano__sep" />
+        <label className="piano__field" title={pl.playlist.transitionHint} data-tour="transition">
+          <span>{pl.playlist.transition}</span>
+          <select
+            value=""
+            onChange={(e) => {
+              const k = e.currentTarget.value as TransitionKind;
+              if (k) onTransition(k);
+            }}
+          >
+            <option value="">{pl.playlist.transitionPlaceholder}</option>
+            {TRANSITION_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {pl.playlist.transitions[k]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="piano__field" title={pl.playlist.transitionLenHint}>
+          <select value={transLen} onChange={(e) => setTransLen(Number(e.currentTarget.value))}>
+            <option value={4}>{pl.playlist.transitionLen(4)}</option>
+            <option value={8}>{pl.playlist.transitionLen(8)}</option>
+            <option value={16}>{pl.playlist.transitionLen(16)}</option>
+            <option value={32}>{pl.playlist.transitionLen(32)}</option>
+            <option value={64}>{pl.playlist.transitionLen(64)}</option>
+          </select>
+        </label>
         <span className="seq__toolbar-spacer" />
         <span className={`playlist__hint${message ? " playlist__hint--msg" : ""}`}>{message ?? pl.playlist.hint}</span>
       </div>

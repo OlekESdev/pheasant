@@ -88,6 +88,8 @@ Przestrzeń **Vocal** (Ctrl+4) albo zakładka **Voice Studio** w każdym układz
 
 ## Podpowiedzi przy pracy
 
+**Płynne przejścia na playliście:** kliknij klip (np. początek refrenu), wybierz „✨ Przejście” i długość (od 1 uderzenia do 4 taktów). Do wyboru: pojawianie się od ciszy, wyciszenie, otwieranie filtra, zamulenie przed wejściem, cisza tuż przed wejściem (stop) i przyciszenie na zmianę części. Przejście trafia na linię automatyzacji mastera (głośność albo nowy filtr całego bitu), więc możesz je potem poprawić myszką. Cofniesz Ctrl+Z.
+
 W rogu paneli (sekwencer, piano roll, playlista, mikser, przeglądarka, Voice Studio) pojawiają się krótkie podpowiedzi „co teraz zrobić”, dobrane do tego, co już masz w bicie (np. pusty sekwencer → „kliknij kratki Kick”, jest perkusja → „narysuj bas 808”). „Rozumiem” pokazuje następną, × chowa na chwilę. Wyłączysz je (albo pokażesz od nowa) w menu **Pomoc**. Podczas lekcji są ukryte.
 
 ## Wygląd

@@ -175,3 +175,7 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 ## Pętla w tle
 - Przy każdej wbudowanej pętli w przeglądarce dźwięków jest przycisk „🔁 Tło”: dodaje całą pętlę (bez cięcia) i układa ją klip za klipem na wolnej ścieżce playlisty, od początku do końca utworu. Jedno Ctrl+Z cofa całość. Test: `arrangement.test.ts`.
 - „🔁 Do patternu”: cała pętla (bez cięcia) jako dźwięk w bieżącym patternie, uderzany na początku i co długość pętli. Test: `arrangement.test.ts`.
+
+## Płynne przejścia (playlista)
+- „✨ Przejście” w pasku playlisty: 6 rodzajów (pojawianie się, wyciszenie, otwieranie filtra, zamulenie przed wejściem, stop, przyciszenie), długość 1 uderzenie–4 takty. Przejście liczone wokół zaznaczonego klipu; bez zaznaczenia: pojawianie się na początku, wyciszenie na końcu utworu.
+- Nowy filtr całego bitu (dolnoprzepustowy przed masterem) i cel automatyzacji „Master: Filtr”. Nowe przejście zastępuje stare punkty w tym samym zakresie. Testy: `arrangement.test.ts`.
