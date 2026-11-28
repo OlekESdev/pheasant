@@ -566,6 +566,21 @@ export const addClip = (clip: Clip, mergeKey?: string): Command => ({
       : doc,
 });
 
+/** Pętla w tle: nowy dźwięk + klipy ułożone jeden za drugim na wolnej ścieżce, od początku do końca utworu. */
+export const addBackgroundLoop = (input: NewChannelInput, loopSteps: number, minSteps = 64, channelId = newId('ch')): Command => ({
+  label: 'Pętla w tle na cały utwór',
+  apply: (doc) => {
+    let next = addChannel(input, channelId).apply(doc);
+    const end = doc.arrangement.clips.reduce((m, c) => Math.max(m, c.start + c.length), 0);
+    const cover = Math.max(minSteps, Math.ceil(end / 16) * 16);
+    const track = Math.min(doc.arrangement.tracks - 1, doc.arrangement.clips.reduce((m, c) => Math.max(m, c.track + 1), 0));
+    for (let start = 0; start < cover; start += loopSteps) {
+      next = addClip({ id: newId('clip'), patternId: '', channelId, track, start, length: loopSteps }).apply(next);
+    }
+    return next;
+  },
+});
+
 export const updateClips = (clips: Clip[], mergeKey?: string): Command => ({
   label: 'Zmiana klipów',
   ...(mergeKey ? { mergeKey } : {}),

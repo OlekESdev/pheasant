@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addBackgroundLoop,
   addClip,
   addLane,
   addPattern,
@@ -112,5 +113,19 @@ describe('migracja v3 → v4', () => {
     expect(d.arrangement.clips).toHaveLength(1);
     expect(d.arrangement.lanes.map((l) => l.id)).toEqual(['m']);
     expect(d.arrangement.lanes[0]!.points).toEqual([{ step: 3, value: 1 }]);
+  });
+});
+
+describe('pętla w tle', () => {
+  it('układa klipy jeden za drugim od początku do końca utworu na wolnej ścieżce', () => {
+    const doc = createDefaultProject();
+    const input = { name: 'Pętla', kind: 'sampler' as const, sample: { source: { type: 'loop' as const, style: 'soul' as const, seed: 1, root: 0, mode: 'minor' as const, bpm: 140, bars: 2 }, slices: [{ start: 0, pitch: 0, reverse: false }] }, note: 48 };
+    const d = addBackgroundLoop(input, 32, 64, 'ch-bg').apply(doc);
+    const mine = d.arrangement.clips.filter((c) => c.channelId === 'ch-bg');
+    expect(d.channels.some((c) => c.id === 'ch-bg')).toBe(true);
+    expect(mine.map((c) => c.start)).toEqual([0, 32]);
+    expect(mine.every((c) => c.length === 32)).toBe(true);
+    const used = Math.max(...doc.arrangement.clips.map((c) => c.track)) + 1;
+    expect(mine[0]!.track).toBe(Math.min(doc.arrangement.tracks - 1, used));
   });
 });

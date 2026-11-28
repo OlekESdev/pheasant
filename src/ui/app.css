@@ -3403,3 +3403,10 @@ html:not([data-anim='off']) .voice__fx .voice__row {
 .app__main {
   overflow: clip;
 }
+
+.sound__add--bg {
+  width: auto;
+  padding: 0 var(--p-space-2);
+  font-size: var(--p-font-size-xs);
+  white-space: nowrap;
+}

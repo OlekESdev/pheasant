@@ -32,7 +32,7 @@ Kliknij dwukrotnie `start.bat`.
 
 ## Biblioteka dźwięków
 
-Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle do cięcia) — wszystkie powstają w programie (synteza własna), więc możesz ich używać w bitach na sprzedaż. Szukaj po nazwie, tagu albo po polsku (np. „ciemny 808”, „brudny werbel”), filtruj gatunkiem i charakterem. Znaczek ♪ oznacza dźwięk grający w tonacji projektu.
+Około 400 dźwięków wbudowanych (perkusja, 808, syntezatory, efekty, pętle do cięcia) — wszystkie powstają w programie (synteza własna), więc możesz ich używać w bitach na sprzedaż. Szukaj po nazwie, tagu albo po polsku (np. „ciemny 808”, „brudny werbel”), filtruj gatunkiem i charakterem. Znaczek ♪ oznacza dźwięk grający w tonacji projektu. Przy pętlach jest przycisk „🔁 Tło”: cała pętla gra w tle od początku do końca utworu (w trybie Utwór), bez cięcia na kawałki.
 
 **Import CC0:** pobierz pliki na licencji CC0 (np. z Freesound z filtrem „Creative Commons 0”), kliknij „Import CC0…”, wpisz adres strony i autora, potwierdź licencję. Program zapisze plik i wpis w rejestrze z sumą SHA-256. Zwykły „Importuj audio…” nadal działa dla Twoich własnych nagrań — pamiętaj, że sample z cudzych płyt wymagają zgody właściciela praw.
 

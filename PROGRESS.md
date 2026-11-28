@@ -171,3 +171,6 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 
 - Testowanie okna w workspace: Electron nie startuje jako root z sandboxem; uruchamiać jako zwykły użytkownik pod `xvfb-run`.
 - Preload musi być CommonJS (sandbox) — dlatego `tsconfig.electron.json` używa `module: Node16` bez `"type": "module"` w package.json.
+
+## Pętla w tle
+- Przy każdej wbudowanej pętli w przeglądarce dźwięków jest przycisk „🔁 Tło”: dodaje całą pętlę (bez cięcia) i układa ją klip za klipem na wolnej ścieżce playlisty, od początku do końca utworu. Jedno Ctrl+Z cofa całość. Test: `arrangement.test.ts`.
