@@ -439,7 +439,7 @@ export const ARRANGE: Lesson = {
     {
       id: 'intro',
       title: t('Z pętli robimy utwór', 'From a loop to a song'),
-      text: t('Masz gotowy refren w dwóch wersjach (patterny „Refren” i „Refren B”), ale pustą playlistę. Ułożysz z nich cały utwór: intro, zwrotki, refreny, zakończenie.', 'You have a chorus ready in two versions (patterns “Refren” and “Refren B”), but an empty playlist. You’ll build a whole song from them: intro, verses, choruses, outro.'),
+      text: t('Masz gotowy refren w dwóch wersjach (patterny „Refren” i „Refren B”), ale pustą playlistę. Ułożysz z nich cały utwór: intro, zwrotki, refreny, zakończenie.', 'You have a chorus ready in two versions (patterns “Chorus” and “Chorus B”), but an empty playlist. You’ll build a whole song from them: intro, verses, choruses, outro.'),
       button: t('Zaczynamy', 'Let’s go'),
       workspace: 'arrange',
       panel: 'playlist',

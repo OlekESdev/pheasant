@@ -1,6 +1,6 @@
 # Instrukcja — Słuchaj Bażancie
 
-Opis wszystkich funkcji programu. Krótkie wprowadzenie jest w [README](../README.md).
+Opis wszystkich funkcji programu (wersja angielska: [MANUAL.md](MANUAL.md)).
 
 ## Gdzie co jest zapisane
 

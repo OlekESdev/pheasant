@@ -199,5 +199,6 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 - Do decyzji użytkownika: licencje narzędzi electron-buildera spoza listy (BlueOak-1.0.0, Python-2.0, WTFPL — wszystkie liberalne, tylko budowanie); `npm audit`: 6 umiarkowanych w narzędziach budowania (nie trafiają do programu).
 
 ## Porządek w repozytorium (2026-11-29)
-- README to teraz krótki opis aplikacji (zrzut ekranu `docs/screenshot.png`, pobieranie, funkcje, licencja, akapit po angielsku). Pełna instrukcja: `docs/INSTRUKCJA.md`; uruchamianie ze źródeł, instalator i struktura kodu: `docs/BUDOWANIE.md`; ten dziennik: `docs/PROGRESS.md`.
+- README to teraz krótki opis aplikacji (zrzut ekranu `docs/screenshot.png`, pobieranie, funkcje, licencja, akapit po angielsku). Pełna instrukcja: `docs/MANUAL.md` (EN) i `docs/INSTRUKCJA-PL.md`; uruchamianie ze źródeł, instalator i struktura kodu: `docs/BUILDING.md`; ten dziennik: `docs/PROGRESS.md`.
 - Opis i tematy repozytorium ustawione (przez przeglądarkę). Wydanie v0.1.0: formularz przygotowany, instalator dołącza i publikuje właściciel (z tej sesji nie można tworzyć wydań ani wgrać pliku). Wyjątki licencji narzędzi electron-buildera — zgoda użytkownika jest, wpis do license-exceptions.json do zrobienia (zapis zablokowany w tej sesji).
+- GitHub po angielsku (decyzja użytkownika): README, `docs/MANUAL.md`, `docs/BUILDING.md`, zrzut ekranu z angielskiej wersji, opis repozytorium i wydania po angielsku. Nazwy patternów z szablonów („Refren”, „Zwrotka”) i status „Nowy projekt” tłumaczone w wersji angielskiej.

@@ -4,6 +4,7 @@ import { newId } from '../project/ids';
 import { MAX_STEPS, type Channel, type Clip, type Note, type Pattern, type ProjectDoc } from '../project/types';
 import { buildIdea, DEFAULT_OCTAVE, type IdeaKind, type IdeaNote } from './ideas';
 import { findPreset, type SoundCategory } from './presets';
+import { t } from '../locale/lang';
 
 // Komendy „zrób to za mnie”: wstawienie gotowej melodii/akordów/basu, gotowego rytmu i ułożenie całego utworu.
 
@@ -114,7 +115,7 @@ export function applyGroove(rows: readonly GrooveRow[], ids: IdGen = newId): Com
 const avgPitch = (n: readonly Note[]) => n.reduce((s, x) => s + x.pitch, 0) / Math.max(1, n.length);
 
 export const INTRO_NAME = 'Intro';
-export const VERSE_NAME = 'Zwrotka';
+export const VERSE_NAME = t('Zwrotka', 'Verse');
 
 /**
  * Układa cały utwór z bieżącego patternu (refren): Intro (bez bębnów i basu) → refren → 2× zwrotka (bez głównej melodii,

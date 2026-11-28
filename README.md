@@ -2,46 +2,43 @@
 
 # Słuchaj Bażancie
 
-Darmowy program do robienia bitów na Windows. Step sequencer, piano roll, playlista, mikser i nagrywanie wokalu w jednym oknie, z lekcjami dla osób, które nigdy nie robiły muzyki. Działa bez internetu i bez zakładania konta.
+A free beat-making app for Windows. Step sequencer, piano roll, playlist, mixer and vocal recording in one window, with built-in lessons for people who have never made music before. It works offline and needs no account.
 
 ![Słuchaj Bażancie](docs/screenshot.png)
 
-## Pobieranie
+## Download
 
-Najnowszy instalator jest w zakładce [Releases](../../releases/latest). Pobierz plik `Sluchaj-Bazancie-Setup-<wersja>.exe`, uruchom go i przejdź przez instalację.
+Get the latest installer from [Releases](../../releases/latest). Download `Sluchaj-Bazancie-Setup-<version>.exe`, run it and follow the steps.
 
-Instalator nie ma podpisu cyfrowego, więc Windows przy pierwszym uruchomieniu może pokazać okno „System Windows ochronił ten komputer”. Kliknij wtedy „Więcej informacji”, a potem „Uruchom mimo to”.
+The installer isn't code-signed, so on first launch Windows may show "Windows protected your PC". Click "More info", then "Run anyway".
 
-**Wymagania:** Windows 10 lub 11, 64-bit.
+**Requirements:** Windows 10 or 11, 64-bit.
 
-## Co jest w środku
+The interface is available in English and Polish (Settings → Language).
 
-- **Perkusja i melodie** — step sequencer do rytmów, piano roll z blokadą skali i akordami jednym kliknięciem, 808 z glide, rolki hi-hatów, swing.
-- **Utwór** — playlista z patternami, pojedynczymi dźwiękami (np. producer tag), automatyzacją i gotowymi przejściami.
-- **Mikser** — kanały z EQ, kompresorem i saturacją, grupy, pogłos i echo, master z limiterem i miernikiem LUFS.
-- **Wokal** — nagrywanie z mikrofonu, cięcie na fali, automatyczne strojenie, odszumianie i ponad 20 presetów efektów.
-- **Dźwięki** — prawie 900 dźwięków generowanych przez program, które możesz używać w bitach na sprzedaż, oraz import własnych sampli i plików CC0.
-- **Gotowce** — 27 gotowych bitów w 10 gatunkach i generator melodii, akordów, basu i rytmów pasujących do tonacji.
-- **Nauka** — 8 lekcji krok po kroku z przyciskiem „Zrób to za mnie”, podpowiedzi przy pracy i słowniczek pojęć.
-- **Eksport** — WAV 24-bit całego utworu, pętli albo osobnych ścieżek (stemy).
-- **Po swojemu** — motywy, palety kolorów, animacje, własne skróty i okienka, które można dowolnie przestawiać.
-- **Język** — polski i angielski.
-- **Import** — pliki MIDI i projekty FL Studio (.flp).
+## Features
 
-Pełny opis funkcji i skrótów klawiszowych: [docs/INSTRUKCJA.md](docs/INSTRUKCJA.md).
+- **Drums and melodies** — step sequencer for rhythms, piano roll with scale lock and one-click chords, 808 glide, hi-hat rolls, swing.
+- **Arrangement** — playlist with patterns, single sounds (e.g. a producer tag), automation and ready-made transitions.
+- **Mixer** — channels with EQ, compression and saturation, group buses, reverb and delay, master with limiter and LUFS meter.
+- **Vocals** — microphone recording, waveform editing, pitch correction, noise reduction and 20+ effect presets.
+- **Sounds** — almost 900 sounds synthesized by the app, free to use in beats you sell, plus import of your own samples and CC0 files.
+- **Starting points** — 27 ready-made beats in 10 genres and a generator for melodies, chords, bass lines and drum grooves that fit the key.
+- **Learning** — 8 step-by-step lessons with a "Do it for me" button, contextual tips and a glossary.
+- **Export** — 24-bit WAV of the whole song, a seamless loop or separate stems.
+- **Your way** — themes, colour palettes, animations, custom shortcuts and freely rearrangeable windows.
+- **Import** — MIDI files and FL Studio projects (.flp).
 
-## Twoje bity
+Full feature guide and keyboard shortcuts: [docs/MANUAL.md](docs/MANUAL.md).
 
-Projekty zapisują się same w folderze `Dokumenty\Słuchaj Bażancie`. Bity zrobione w programie należą do Ciebie i możesz je publikować i sprzedawać. Za sample z cudzych nagrań odpowiadasz sam — do ich sprzedaży potrzebna jest zgoda właściciela praw.
+## Your beats
 
-## Uruchamianie ze źródeł
+Projects save automatically to `Documents\Słuchaj Bażancie`. Beats you make belong to you — you can publish and sell them. Samples taken from other people's recordings are your responsibility and need the rights holder's permission before you sell a beat that uses them.
 
-Zobacz [docs/BUDOWANIE.md](docs/BUDOWANIE.md). Program jest napisany w TypeScript (Electron, React, Web Audio); syntezatory, efekty i silnik dźwięku są napisane od zera.
+## Building from source
 
-## Licencja
+See [docs/BUILDING.md](docs/BUILDING.md). The app is written in TypeScript (Electron, React, Web Audio); the synthesizers, effects and audio engine are written from scratch.
 
-Program można za darmo pobrać, zainstalować i używać, także do tworzenia muzyki na sprzedaż. Nie wolno go rozpowszechniać ani modyfikować — zamiast pliku udostępnij link do tej strony. Pełna treść: [LICENSE](LICENSE).
+## License
 
----
-
-**English:** Słuchaj Bażancie is a free beat-making app for Windows with a step sequencer, piano roll, playlist, mixer and vocal recording, plus step-by-step lessons for beginners. It works offline and the interface is available in English (Settings → Language). Download the installer from [Releases](../../releases/latest).
+Free to download, install and use, including for making music you sell. Redistribution and modification are not allowed — share a link to this page instead of the file. Full text: [LICENSE](LICENSE).

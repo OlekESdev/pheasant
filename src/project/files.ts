@@ -240,7 +240,7 @@ export async function newProject(from?: ProjectDoc): Promise<void> {
   } catch {
     // brak pamięci przeglądarki
   }
-  status('Nowy projekt');
+  status(t('Nowy projekt', 'New project'));
 }
 
 export function isDirty(): boolean {

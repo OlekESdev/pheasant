@@ -611,7 +611,7 @@ export const TEMPLATES: readonly Template[] = [
 
 export const TEMPLATE_GENRES: readonly string[] = [...new Set(TEMPLATES.map((t) => t.genre))];
 
-export const HOOK_NAME = 'Refren';
+export const HOOK_NAME = t('Refren', 'Chorus');
 
 /** Nowy projekt z gotowego bitu: refren (8 taktów w dwóch patternach), intro, zwrotka i ułożona playlista. */
 export function projectFromTemplate(t: Template): ProjectDoc {
