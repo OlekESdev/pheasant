@@ -75,7 +75,7 @@ export class VoicePlayer {
    * @param gate długość w sekundach; null = dźwięk wybrzmiewa sam (perkusja z kroków).
    * @param dest inne wyjście (odsłuch), z pominięciem kanału.
    */
-  playNote(ch: Channel, pitch: number, time: number, gate: number | null, velocity: number, slide: boolean, dest?: AudioNode): Voice | null {
+  playNote(ch: Channel, pitch: number, time: number, gate: number | null, velocity: number, slide: boolean, dest?: AudioNode, loopSec?: number): Voice | null {
     const strip = dest ? undefined : this.strips.get(ch.id);
     const target = dest ?? strip?.input;
     if (!target) return null;
@@ -95,7 +95,7 @@ export class VoicePlayer {
       return ref;
     }
 
-    if (gen.engine === 'sampler') return this.playSample(ch, strip, target, pitch, time, gate, velocity);
+    if (gen.engine === 'sampler') return this.playSample(ch, strip, target, pitch, time, gate, velocity, loopSec);
 
     const tonal = gen.tonal;
     const glideTime = ch.params['glide'] ?? 0.09;
@@ -150,7 +150,7 @@ export class VoicePlayer {
     return voice;
   }
 
-  private playSample(ch: Channel, strip: Strip | undefined, target: AudioNode, pitch: number, time: number, gate: number | null, velocity: number): Voice | null {
+  private playSample(ch: Channel, strip: Strip | undefined, target: AudioNode, pitch: number, time: number, gate: number | null, velocity: number, loopSec?: number): Voice | null {
     const sample = ch.sample;
     if (!sample) return null;
     const full = this.samples.get(sample.source);
@@ -195,8 +195,15 @@ export class VoicePlayer {
     }
     node.connect(g);
     g.connect(target);
-    src.start(time, offset, sliceLen);
-    const natural = sliceLen / rate;
+    // Połączone klipy: ten sam dźwięk zapętla się bez ponownego startu (bez przerwy i kliknięcia na łączeniu).
+    const looping = loopSec !== undefined && gate !== null && !reverse;
+    if (looping) {
+      src.loop = true;
+      src.loopStart = offset;
+      src.loopEnd = offset + Math.min(sliceLen, loopSec * rate);
+      src.start(time, offset);
+    } else src.start(time, offset, sliceLen);
+    const natural = looping ? gate + 1 : sliceLen / rate;
     const voice: BufferVoice = { type: 'buffer', src, gain: g, start: time, end: time + natural, velocity, basePitch: pitch, pitch, release };
     if (gate !== null && gate < natural) this.setGate(voice, time + gate);
     else {

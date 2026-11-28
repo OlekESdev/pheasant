@@ -1,6 +1,6 @@
 import { CHROMATIC_ROOT, SLICE_ROOT } from '../instruments/generators/sampler';
 import { getGenerator } from '../instruments/registry';
-import { TICKS_PER_STEP, type AutoLane, type AutoPoint, type Channel, type Note, type Pattern, type ProjectDoc } from '../project/types';
+import { TICKS_PER_STEP, type AutoLane, type AutoPoint, type Channel, type Clip, type Note, type Pattern, type ProjectDoc } from '../project/types';
 
 // Czysta logika: co gra na danym kroku (pattern albo cały utwór) i jakie są wartości automatyzacji.
 // Używana przez odtwarzanie na żywo i przez eksport, więc oba brzmią tak samo.
@@ -16,6 +16,8 @@ export interface SeqEvent {
   lengthTicks: number | null;
   velocity: number;
   slide: boolean;
+  /** Klipy audio połączone jeden za drugim: dźwięk gra bez przerwy i zapętla się co tyle ticków. */
+  loopTicks?: number;
 }
 
 /** Domyślna wysokość nuty dla kroku w step sequencerze. */
@@ -73,6 +75,22 @@ function notesByStep(notes: Note[]): Map<number, Note[]> {
   return idx;
 }
 
+/**
+ * Klipy audio tego samego dźwięku stykające się ze sobą grają jako jeden ciągły dźwięk.
+ * Zwraca długość całego łańcucha (w krokach) dla pierwszego klipu albo 0, gdy klip jest dalszym ciągiem poprzedniego.
+ */
+export function audioChain(clips: readonly Clip[], c: Clip): number {
+  const same = clips.filter((x) => x.channelId === c.channelId && x.id !== c.id);
+  if (same.some((x) => x.start < c.start && x.start + x.length === c.start)) return 0;
+  let end = c.start + c.length;
+  for (;;) {
+    const next = same.find((x) => x.start === end);
+    if (!next) break;
+    end = next.start + next.length;
+  }
+  return end - c.start;
+}
+
 /** Wysokość, na której klip audio gra dźwięk w oryginale (cały plik, bez przestrajania). */
 export function audioClipPitch(ch: Channel): number {
   if (getGenerator(ch.kind).engine === 'sampler') return ch.sample && ch.sample.slices.length > 1 ? SLICE_ROOT : CHROMATIC_ROOT;
@@ -88,7 +106,17 @@ export function eventsAt(doc: ProjectDoc, mode: PlayMode, position: number): Seq
       if (!c.channelId || c.start !== position) continue;
       const ch = doc.channels.find((x) => x.id === c.channelId);
       if (!ch || (anySolo ? !ch.solo : ch.mute)) continue;
-      events.push({ channel: ch, pitch: audioClipPitch(ch), offsetTicks: 0, lengthTicks: c.length * TICKS_PER_STEP, velocity: 1, slide: false });
+      const chain = audioChain(doc.arrangement.clips, c);
+      if (!chain) continue; // dalszy ciąg klipu przed nim: gra już ten sam dźwięk
+      events.push({
+        channel: ch,
+        pitch: audioClipPitch(ch),
+        offsetTicks: 0,
+        lengthTicks: chain * TICKS_PER_STEP,
+        velocity: 1,
+        slide: false,
+        ...(chain > c.length ? { loopTicks: c.length * TICKS_PER_STEP } : {}),
+      });
     }
   }
   for (const { pattern, step } of slicesAt(doc, mode, position)) {

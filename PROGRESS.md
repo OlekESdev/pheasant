@@ -179,3 +179,9 @@ Dziennik pracy dla kolejnych sesji. Czytaj na początku każdego czatu.
 ## Płynne przejścia (playlista)
 - „✨ Przejście” w pasku playlisty: 6 rodzajów (pojawianie się, wyciszenie, otwieranie filtra, zamulenie przed wejściem, stop, przyciszenie), długość 1 uderzenie–4 takty. Przejście liczone wokół zaznaczonego klipu; bez zaznaczenia: pojawianie się na początku, wyciszenie na końcu utworu.
 - Nowy filtr całego bitu (dolnoprzepustowy przed masterem) i cel automatyzacji „Master: Filtr”. Nowe przejście zastępuje stare punkty w tym samym zakresie. Testy: `arrangement.test.ts`.
+
+## Klipy bez przerwy
+- Stykające się klipy audio tego samego dźwięku grają jako jeden ciągły głos (`audioChain` w `sequence.ts`, `loopTicks` → `AudioBufferSourceNode.loop` w `voices.ts`): bez ponownego startu, wyciszenia i kliknięcia na łączeniu.
+- Generator pętli renderuje z zapasem 2,5 s i dokłada ogon na początek (`foldTail`), bez wyciszania brzegów — koniec pętli przechodzi w jej początek płynnie.
+- Poprawka: uderzenia samplera w step sequencerze grają cały dźwięk (wcześniej były ucinane po jednym kroku, przez co pętla „Do patternu” grała tylko początek).
+- `__sbRender` przyjmuje `probe` (sekundy) i zwraca głośność w oknach 10 ms (test łączeń). Testy: `audioClip.test.ts`, `loops.test.ts`.

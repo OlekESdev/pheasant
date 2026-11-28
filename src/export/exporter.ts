@@ -101,12 +101,22 @@ export async function runExport(opts: ExportOptions): Promise<void> {
 }
 
 /** Diagnostyka (testy automatyczne): nagrywa bez zapisu i zwraca głośność. */
-(window as unknown as { __sbRender?: unknown }).__sbRender = async (mode: PlayMode, kind: ExportKind, group?: string) => {
+(window as unknown as { __sbRender?: unknown }).__sbRender = async (mode: PlayMode, kind: ExportKind, group?: string, probe?: number[]) => {
   const engine = getEngine();
   const doc = useProject.getState().doc;
   const src = group ? stemDoc(doc, group as Parameters<typeof stemDoc>[1]) : doc;
   const t = performance.now();
   const r = await renderProject(src, mode, kind, engine ? { cache: engine.cache, samples: engine.samples } : {});
   const wav = encodeWav24(r.channels, r.sampleRate);
-  return { lufs: r.lufs, peak: r.peak, frames: r.channels[0].length, bytes: wav.byteLength, ms: Math.round(performance.now() - t) };
+  // probe: sekundy, wokół których mierzymy głośność w oknach 10 ms (sprawdzanie przerw na łączeniach)
+  const rms = (probe ?? []).map((sec) =>
+    Array.from({ length: 9 }, (_, k) => {
+      const a = Math.max(0, Math.round((sec + (k - 4) * 0.01) * r.sampleRate));
+      const ch = r.channels[0];
+      let sum = 0;
+      for (let i = a; i < a + Math.round(0.01 * r.sampleRate) && i < ch.length; i++) sum += ch[i]! * ch[i]!;
+      return Math.round(Math.sqrt(sum / (0.01 * r.sampleRate)) * 1000) / 1000;
+    }),
+  );
+  return { lufs: r.lufs, peak: r.peak, frames: r.channels[0].length, bytes: wav.byteLength, ms: Math.round(performance.now() - t), rms };
 };

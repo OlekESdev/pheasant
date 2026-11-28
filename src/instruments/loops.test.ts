@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { peak } from './dsp/util';
-import { loopDuration, renderLoop, type LoopStyleId } from './loops';
+import { foldTail, loopDuration, renderLoop, type LoopStyleId } from './loops';
 import { detectOnsets, gridSlices } from './slicer';
 
 const SR = 44_100;
@@ -24,6 +24,20 @@ describe('generator pętli', () => {
     const c = renderLoop({ style: 'guitar', seed: 2, root: 0, mode: 'major', bpm: 100, bars: 1 }, SR);
     expect(a).toEqual(b);
     expect(c).not.toEqual(a);
+  });
+});
+
+describe('pętla bez przerwy', () => {
+  it('ogon za końcem trafia na początek', () => {
+    const buf = new Float32Array([1, 1, 1, 1, 0.5, 0.25]);
+    expect(Array.from(foldTail(buf, 4))).toEqual([1.5, 1.25, 1, 1]);
+  });
+  it('koniec pętli przechodzi w początek bez skoku i bez wyciszenia', () => {
+    const buf = renderLoop({ style: 'strings', seed: 3, root: 0, mode: 'minor', bpm: 90, bars: 2 }, SR);
+    const end = Math.abs(buf[buf.length - 1]!);
+    const rms = Math.sqrt(buf.slice(-2000).reduce((s, v) => s + v * v, 0) / 2000);
+    expect(rms).toBeGreaterThan(0.01); // na końcu nadal gra (nie ma wyciszenia do zera)
+    expect(Math.abs(buf[0]! - buf[buf.length - 1]!)).toBeLessThan(Math.max(0.2, end + 0.2));
   });
 });
 

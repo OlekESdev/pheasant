@@ -17,8 +17,9 @@ export function scheduleStep(doc: ProjectDoc, mode: PlayMode, position: number, 
     const t = time + (e.offsetTicks / TICKS_PER_STEP) * dur;
     let gate: number | null = null;
     if (e.lengthTicks !== null) gate = (e.lengthTicks / TICKS_PER_STEP) * dur;
-    else if (getGenerator(e.channel.kind).engine !== 'buffer') gate = dur;
-    voices.playNote(e.channel, e.pitch, t, gate, e.velocity, e.slide);
+    else if (getGenerator(e.channel.kind).engine === 'synth') gate = dur;
+    const loop = e.loopTicks ? (e.loopTicks / TICKS_PER_STEP) * dur : undefined;
+    voices.playNote(e.channel, e.pitch, t, gate, e.velocity, e.slide, undefined, loop);
     if (kickIds.has(e.channel.id)) mixer?.duckAt(t, e.velocity, kickIds);
   }
   return events.length;

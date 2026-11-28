@@ -1,6 +1,6 @@
 import { Biquad } from './dsp/biquad';
 import { mulberry32, type Rng } from './dsp/random';
-import { applyFades, midiToFreq, normalize, sanitize } from './dsp/util';
+import { midiToFreq, normalize, sanitize } from './dsp/util';
 
 // Generator ORYGINALNYCH pętli do cięcia (soul, chór, smyczki, lo-fi piano, gitara).
 // Wszystko powstaje z syntezy, więc nie ma cudzych praw autorskich.
@@ -203,12 +203,14 @@ export function renderLoop(spec: LoopSpec, sampleRate: number): Float32Array {
   const rng = mulberry32(spec.seed * 7919 + spec.root * 31 + (spec.mode === 'major' ? 1 : 0));
   const beat = 60 / spec.bpm;
   const total = loopDuration(spec);
-  const out = new Float32Array(Math.ceil(total * sr));
+  const loopLen = Math.ceil(total * sr);
+  // Bufor z zapasem na wybrzmienie: ogon z końca dokładamy potem na początek, więc pętla łączy się bez przerwy.
+  const out = new Float32Array(loopLen + Math.ceil(LOOP_TAIL_SEC * sr));
   const progs = PROGRESSIONS[spec.mode];
   const prog = progs[Math.floor(rng() * progs.length)]!;
   const chordsCount = Math.max(2, spec.bars * 2);
   const chordLen = total / chordsCount;
-  const at = (sec: number) => Math.min(out.length - 1, Math.max(0, Math.round(sec * sr)));
+  const at = (sec: number) => Math.min(loopLen - 1, Math.max(0, Math.round(sec * sr)));
 
   for (let c = 0; c < chordsCount; c++) {
     const degree = prog[c % prog.length]!;
@@ -299,5 +301,15 @@ export function renderLoop(spec: LoopSpec, sampleRate: number): Float32Array {
       filterInPlace(result, new Biquad(sr, 'highpass', 80, 0.7));
       break;
   }
-  return applyFades(normalize(sanitize(result)), sr, 1, 15);
+  return normalize(sanitize(foldTail(result, loopLen)));
+}
+
+/** Zapas na wybrzmienie nut z końca pętli (sekundy). */
+const LOOP_TAIL_SEC = 2.5;
+
+/** Ogon za końcem pętli dodany do jej początku: koniec przechodzi w początek płynnie, bez cięcia i wyciszenia. */
+export function foldTail(buf: Float32Array, loopLen: number): Float32Array {
+  const out = buf.slice(0, loopLen);
+  for (let i = loopLen; i < buf.length; i++) out[(i - loopLen) % loopLen]! += buf[i]!;
+  return out;
 }

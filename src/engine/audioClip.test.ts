@@ -50,3 +50,23 @@ describe('klip audio na playliście (producer tag)', () => {
     expect(doc.arrangement.clips.find((c) => c.id === 'a1')).toMatchObject({ channelId: 'ch-tag', start: 80 });
   });
 });
+
+describe('połączone klipy tego samego dźwięku', () => {
+  it('stykające się klipy grają jako jeden ciągły, zapętlony dźwięk', () => {
+    let doc = withTag();
+    doc = addClip({ id: 'a2', patternId: '', channelId: 'ch-tag', track: 2, start: 89, length: 9 }).apply(doc);
+    doc = addClip({ id: 'a3', patternId: '', channelId: 'ch-tag', track: 3, start: 98, length: 9 }).apply(doc);
+    const first = eventsAt(doc, 'song', 80).filter((e) => e.channel.id === 'ch-tag');
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({ lengthTicks: 27 * 12, loopTicks: 9 * 12 });
+    expect(eventsAt(doc, 'song', 89).some((e) => e.channel.id === 'ch-tag')).toBe(false);
+    expect(eventsAt(doc, 'song', 98).some((e) => e.channel.id === 'ch-tag')).toBe(false);
+  });
+  it('klip z przerwą przed sobą zaczyna od nowa, a pojedynczy klip się nie zapętla', () => {
+    let doc = withTag();
+    doc = addClip({ id: 'a2', patternId: '', channelId: 'ch-tag', track: 2, start: 100, length: 9 }).apply(doc);
+    const e = eventsAt(doc, 'song', 100).filter((x) => x.channel.id === 'ch-tag');
+    expect(e).toHaveLength(1);
+    expect(e[0]!.loopTicks).toBeUndefined();
+  });
+});
